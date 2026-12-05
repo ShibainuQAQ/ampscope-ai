@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -48,4 +49,41 @@ class Settings(BaseSettings):
         return self.data_dir / "history.db"
 
 
-settings = Settings()
+def load_settings() -> Settings:
+    if not getattr(sys, "frozen", False):
+        return Settings()
+
+    current_dir = Path.cwd()
+    executable_dir = Path(sys.executable).parent
+    repo_root = executable_dir.parent.parent
+    in_checkout = (
+        executable_dir.parent.name == "backend"
+        and (executable_dir.parent / "launcher.py").is_file()
+    )
+    default_home = repo_root if in_checkout else (
+        Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "AmpScope AI"
+    )
+    candidates = (current_dir, default_home, executable_dir)
+    env_file = next((path / ".env" for path in candidates if (path / ".env").is_file()), None)
+    config = Settings(_env_file=env_file)
+    if "data_dir" in config.model_fields_set:
+        if not config.data_dir.is_absolute():
+            base = current_dir if "DATA_DIR" in os.environ or env_file is None else env_file.parent
+            config.data_dir = base / config.data_dir
+        return config
+
+    default_data = default_home / "data"
+    legacy_data = executable_dir / "data"
+    legacy_history = (legacy_data / "history.db").is_file()
+    default_history = (default_data / "history.db").is_file()
+    use_legacy = (legacy_history and not default_history) or (
+        legacy_data.is_dir() and not default_data.exists()
+    )
+    if use_legacy:
+        config.data_dir = legacy_data
+    else:
+        config.data_dir = default_data
+    return config
+
+
+settings = load_settings()

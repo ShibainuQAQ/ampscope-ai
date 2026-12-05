@@ -1,12 +1,25 @@
+import logging
+import sqlite3
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import analysis, diagnosis, health, history, report, upload
 from app.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+
+async def storage_error(_request: Request, exc: Exception) -> JSONResponse:
+    logger.error("Local data access failed", exc_info=exc)
+    detail = f"无法访问本地数据目录：{settings.data_dir}。请检查目录权限和磁盘空间。"
+    return JSONResponse(
+        status_code=503,
+        content={"detail": detail},
+    )
 
 
 def _mount_frontend(app: FastAPI, static_dir: Path) -> None:
@@ -44,6 +57,8 @@ def create_app() -> FastAPI:
         description="放大电路波形交互式诊断工作台后端服务",
         version="0.1.0",
     )
+    app.add_exception_handler(OSError, storage_error)
+    app.add_exception_handler(sqlite3.Error, storage_error)
 
     app.add_middleware(
         CORSMiddleware,
