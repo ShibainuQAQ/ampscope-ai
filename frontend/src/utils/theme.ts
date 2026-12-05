@@ -4,12 +4,23 @@ import type { FrostMode, UiTheme } from './frost'
 const THEME_KEY = 'ampscope_ui_theme'
 const FROST_KEY = 'ampscope_frost_mode'
 const MASCOTS_KEY = 'ampscope_mascots_enabled'
+
+const THEME_CYCLE: UiTheme[] = ['claude', 'parchment', 'graphite', 'ocean']
 const FROST_CYCLE: FrostMode[] = ['full', 'frame', 'off']
+
+export const THEME_LABELS: Record<UiTheme, string> = {
+  claude: 'Claude 暖炭',
+  parchment: 'Claude 羊皮纸',
+  graphite: '石墨',
+  ocean: '深蓝',
+}
 
 function readTheme(): UiTheme {
   try {
     const val = localStorage.getItem(THEME_KEY)
-    if (val === 'claude' || val === 'ocean') return val
+    if (val === 'claude' || val === 'parchment' || val === 'graphite' || val === 'ocean') {
+      return val
+    }
   } catch {
     // Ignore storage errors
   }
@@ -23,7 +34,7 @@ function readFrostMode(): FrostMode {
   } catch {
     // Ignore storage errors
   }
-  return 'off'
+  return 'full'
 }
 
 function readMascotsEnabled(): boolean {
@@ -34,7 +45,7 @@ function readMascotsEnabled(): boolean {
   } catch {
     // Ignore storage errors
   }
-  return false
+  return true
 }
 
 function applyThemeAttribute(theme: UiTheme): void {
@@ -50,7 +61,8 @@ export const mascotsEnabled = ref<boolean>(readMascotsEnabled())
 applyThemeAttribute(uiTheme.value)
 
 export function toggleUiTheme(): void {
-  const next: UiTheme = uiTheme.value === 'claude' ? 'ocean' : 'claude'
+  const idx = THEME_CYCLE.indexOf(uiTheme.value)
+  const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length] ?? 'claude'
   uiTheme.value = next
   applyThemeAttribute(next)
   try {

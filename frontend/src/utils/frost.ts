@@ -1,5 +1,5 @@
 export type FrostMode = 'full' | 'frame' | 'off'
-export type UiTheme = 'claude' | 'ocean'
+export type UiTheme = 'claude' | 'parchment' | 'graphite' | 'ocean'
 
 interface FrostPalette {
   hazeRgb: string
@@ -14,17 +14,6 @@ interface FrostPalette {
 }
 
 const FROST_PALETTES: Record<UiTheme, FrostPalette> = {
-  ocean: {
-    hazeRgb: '196,224,255',
-    hazeAlpha0: 0.13,
-    hazeAlpha1: 0.05,
-    speckRgb: '230,242,255',
-    speckAlphaScale: 1,
-    fernRgb: '226,240,255',
-    fernAlphaScale: 1,
-    rimRgb: '235,246,255',
-    rimAlpha: 0.42,
-  },
   claude: {
     hazeRgb: '245,230,216',
     hazeAlpha0: 0.12,
@@ -35,6 +24,39 @@ const FROST_PALETTES: Record<UiTheme, FrostPalette> = {
     fernAlphaScale: 1,
     rimRgb: '238,184,156',
     rimAlpha: 0.4,
+  },
+  parchment: {
+    hazeRgb: '110,136,168',
+    hazeAlpha0: 0.13,
+    hazeAlpha1: 0.05,
+    speckRgb: '78,104,138',
+    speckAlphaScale: 0.85,
+    fernRgb: '68,94,128',
+    fernAlphaScale: 1,
+    rimRgb: '140,118,96',
+    rimAlpha: 0.36,
+  },
+  graphite: {
+    hazeRgb: '192,232,218',
+    hazeAlpha0: 0.11,
+    hazeAlpha1: 0.04,
+    speckRgb: '226,245,238',
+    speckAlphaScale: 1,
+    fernRgb: '214,240,228',
+    fernAlphaScale: 1,
+    rimRgb: '161,222,192',
+    rimAlpha: 0.38,
+  },
+  ocean: {
+    hazeRgb: '196,224,255',
+    hazeAlpha0: 0.13,
+    hazeAlpha1: 0.05,
+    speckRgb: '230,242,255',
+    speckAlphaScale: 1,
+    fernRgb: '226,240,255',
+    fernAlphaScale: 1,
+    rimRgb: '235,246,255',
+    rimAlpha: 0.42,
   },
 }
 

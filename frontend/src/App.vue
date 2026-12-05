@@ -1,10 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import FrostOverlay from './components/FrostOverlay.vue'
 import MascotStage from './components/MascotStage.vue'
+import PointerHalo from './components/PointerHalo.vue'
 import { useSessionStore } from './stores/session'
-import { cycleFrostMode, frostMode, mascotsEnabled, toggleMascots, toggleUiTheme, uiTheme } from './utils/theme'
+import {
+  THEME_LABELS,
+  cycleFrostMode,
+  frostMode,
+  mascotsEnabled,
+  toggleMascots,
+  toggleUiTheme,
+  uiTheme,
+} from './utils/theme'
 
 const router = useRouter()
 const store = useSessionStore()
@@ -17,6 +26,18 @@ const samples = [
 ]
 const sampleLoading = ref(false)
 const openError = ref('')
+const entering = ref(true)
+let entryTimer = 0
+
+onMounted(() => {
+  entryTimer = window.setTimeout(() => {
+    entering.value = false
+  }, 1050)
+})
+
+onBeforeUnmount(() => {
+  window.clearTimeout(entryTimer)
+})
 
 async function openCsv(file: File) {
   openError.value = ''
@@ -52,31 +73,70 @@ async function loadSample(event: Event) {
 </script>
 
 <template>
-  <div class="app-container">
+  <div class="app-container" :class="{ 'is-entering': entering }">
+    <PointerHalo />
     <FrostOverlay v-if="frostMode !== 'off'" :mode="frostMode" :theme="uiTheme" />
     <MascotStage v-if="mascotsEnabled" :enabled="mascotsEnabled" />
     <header class="top-nav">
-      <div class="brand">
-        <img src="/ampscope-logo.png" alt="" width="40" height="40" />
-        <span>AmpScope <small>AI</small></span>
-      </div>
+      <RouterLink
+        to="/"
+        class="brand icon-control"
+        :class="{ editorial: uiTheme === 'claude' || uiTheme === 'parchment' }"
+      >
+        <img
+          class="brand-logo motion-icon"
+          src="/ampscope-logo.png"
+          alt=""
+          width="36"
+          height="36"
+        />
+        <span class="brand-name">AmpScope</span>
+        <small>AI</small>
+      </RouterLink>
       <nav class="nav-links" aria-label="工作区">
         <RouterLink to="/" class="nav-link">工作台</RouterLink>
         <RouterLink to="/history" class="nav-link">诊断历史</RouterLink>
       </nav>
       <div class="tools">
         <input ref="picker" type="file" accept=".csv,text/csv" hidden @change="onPick" />
-        <button class="btn-primary" :disabled="store.uploading || sampleLoading" @click="picker?.click()">打开 CSV</button>
-        <select class="sample-picker" aria-label="载入样本" :disabled="store.uploading || sampleLoading" @change="loadSample">
+        <button
+          class="btn-primary icon-control"
+          :disabled="store.uploading || sampleLoading"
+          @click="picker?.click()"
+        >
+          <span class="motion-icon folder-icon" aria-hidden="true" />打开 CSV
+        </button>
+        <select
+          class="sample-picker"
+          aria-label="载入样本"
+          :disabled="store.uploading || sampleLoading"
+          @change="loadSample"
+        >
           <option value="">{{ sampleLoading ? '正在载入…' : '载入样本' }}</option>
-          <option v-for="sample in samples" :key="sample.file" :value="sample.file">{{ sample.label }}</option>
+          <option v-for="sample in samples" :key="sample.file" :value="sample.file">
+            {{ sample.label }}
+          </option>
         </select>
+        <button
+          type="button"
+          class="theme-chip"
+          title="切换主题配色（Claude 暖炭 / Claude 羊皮纸 / 石墨 / 深蓝）"
+          @click="toggleUiTheme"
+        >
+          主题 · {{ THEME_LABELS[uiTheme] }}
+        </button>
         <details class="settings">
           <summary>外观</summary>
           <div class="settings-menu">
-            <button class="btn-secondary" @click="toggleUiTheme">配色 · {{ uiTheme === 'claude' ? '石墨' : '深蓝' }}</button>
-            <button class="btn-secondary" @click="toggleMascots">桌宠 · {{ mascotsEnabled ? '开启' : '关闭' }}</button>
-            <button class="btn-secondary" @click="cycleFrostMode">结霜 · {{ { full: '全界面', frame: '外框', off: '关闭' }[frostMode] }}</button>
+            <button type="button" class="btn-secondary" @click="toggleUiTheme">
+              配色 · {{ THEME_LABELS[uiTheme] }}
+            </button>
+            <button type="button" class="btn-secondary" @click="toggleMascots">
+              桌宠 · {{ mascotsEnabled ? '开启' : '关闭' }}
+            </button>
+            <button type="button" class="btn-secondary" @click="cycleFrostMode">
+              结霜 · {{ { full: '全界面', frame: '外框', off: '关闭' }[frostMode] }}
+            </button>
           </div>
         </details>
       </div>
@@ -89,20 +149,157 @@ async function loadSample(event: Event) {
 </template>
 
 <style scoped>
-.app-container { min-height: 100dvh; }
-.top-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; min-height: 65px; padding: 6px clamp(12px, 2vw, 28px); background: var(--as-nav-bg); border-bottom: 1px solid var(--as-border); }
-.brand { display: flex; align-items: center; gap: 4px; color: var(--as-text); font-size: 18px; font-weight: 650; letter-spacing: -.04em; white-space: nowrap; }
-.brand img { flex: none; }
-.brand small { margin-left: 3px; color: var(--as-accent-soft); font: 600 11px var(--as-mono); }
-.nav-links, .tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.tools { margin-left: auto; }
-.nav-link { position: relative; padding: 12px 10px; color: var(--as-muted); text-decoration: none; font-size: 13px; }
-.nav-link:hover, .nav-link.router-link-active { color: var(--as-text); }
-.nav-link.router-link-active::after { content: ''; position: absolute; bottom: 4px; left: 10px; right: 10px; height: 2px; background: var(--as-accent-soft); }
-.sample-picker, summary { padding: 6px 9px; font-size: 13px; color: var(--as-text-sec); background: var(--as-sub-bg); border: 1px solid var(--as-border-strong); border-radius: 5px; cursor: pointer; }
-.settings { position: relative; }
-.settings-menu { position: absolute; right: 0; top: calc(100% + 6px); display: grid; gap: 4px; min-width: 140px; padding: 6px; background: var(--as-card-bg); border: 1px solid var(--as-border-strong); border-radius: 6px; }
-.main-content { padding: clamp(10px, 1.5vw, 24px) clamp(12px, 2vw, 28px) 24px; }
-.open-error { color: #ffb7a9; }
-@media (max-width: 650px) { .top-nav { gap: 4px 10px; } .tools { margin-left: 0; } }
+.app-container {
+  min-height: 100dvh;
+  padding-bottom: 52px;
+}
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  min-height: 62px;
+  padding: 6px clamp(12px, 2vw, 28px);
+  background: var(--as-nav-bg);
+  border-bottom: 1px solid var(--as-border);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--as-text);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand.editorial .brand-name {
+  font-family: var(--as-serif);
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.icon-control.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.folder-icon {
+  position: relative;
+  width: 14px;
+  height: 10px;
+  margin-top: 3px;
+  border: 1.4px solid currentColor;
+  border-radius: 2px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.folder-icon::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -4px;
+  width: 7px;
+  height: 4px;
+  border: 1.4px solid currentColor;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+}
+.brand-logo {
+  flex: none;
+  border-radius: 7px;
+  background: #1b2023;
+}
+.brand small {
+  margin-left: 1px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--as-muted);
+  background: var(--as-sub-bg);
+  border: 1px solid var(--as-border);
+  font: 500 10px var(--as-mono);
+  letter-spacing: 0.04em;
+}
+.nav-links,
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tools {
+  margin-left: auto;
+}
+.nav-link {
+  position: relative;
+  padding: 12px 10px;
+  color: var(--as-muted);
+  text-decoration: none;
+  font-size: 13px;
+}
+.nav-link:hover,
+.nav-link.router-link-active {
+  color: var(--as-text);
+}
+.nav-link.router-link-active::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  background: var(--as-accent-soft);
+}
+.sample-picker,
+.theme-chip,
+summary {
+  padding: 6px 10px;
+  font-family: var(--as-sans);
+  font-size: 13px;
+  color: var(--as-text-sec);
+  background: var(--as-sub-bg);
+  border: 1px solid var(--as-border-strong);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.theme-chip:hover,
+summary:hover {
+  color: var(--as-text);
+  border-color: var(--as-muted);
+}
+.settings {
+  position: relative;
+  z-index: 60;
+}
+.settings-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 65;
+  display: grid;
+  gap: 5px;
+  min-width: 162px;
+  padding: 7px;
+  background: var(--as-card-bg);
+  border: 1px solid var(--as-border-strong);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+.main-content {
+  padding: clamp(10px, 1.5vw, 24px) clamp(12px, 2vw, 28px) 24px;
+}
+.open-error {
+  color: #ffb7a9;
+}
+@media (max-width: 650px) {
+  .top-nav {
+    gap: 4px 10px;
+  }
+  .tools {
+    margin-left: 0;
+  }
+}
 </style>

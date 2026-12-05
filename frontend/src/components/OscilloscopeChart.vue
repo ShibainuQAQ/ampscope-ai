@@ -98,6 +98,71 @@ function resetZoom() {
   chartInstance?.dispatchAction({ type: 'dataZoom', start: 0, end: 100 })
 }
 
+const CHART_PALETTES: Record<
+  UiTheme,
+  {
+    ch1: string
+    ch2: string
+    bg: string
+    grid: string
+    axis: string
+    legend: string
+    brushBg: string
+    brushBorder: string
+    tooltipBg: string
+    tooltipText: string
+  }
+> = {
+  claude: {
+    ch1: '#D97757',
+    ch2: '#C9A25B',
+    bg: '#151413',
+    grid: '#262522',
+    axis: '#8E897D',
+    legend: '#EFECE6',
+    brushBg: 'rgba(201, 100, 66, 0.2)',
+    brushBorder: '#C96442',
+    tooltipBg: '#21201E',
+    tooltipText: '#EFECE6',
+  },
+  parchment: {
+    ch1: '#B85435',
+    ch2: '#5C548A',
+    bg: '#F8F6F0',
+    grid: '#E6E1D6',
+    axis: '#6E685F',
+    legend: '#1A1917',
+    brushBg: 'rgba(201, 100, 66, 0.16)',
+    brushBorder: '#B85435',
+    tooltipBg: '#FCFBF8',
+    tooltipText: '#1A1917',
+  },
+  graphite: {
+    ch1: '#9ed9bc',
+    ch2: '#E8B64A',
+    bg: '#111719',
+    grid: '#293335',
+    axis: '#a1b0a9',
+    legend: '#ecf1ee',
+    brushBg: 'rgba(158, 217, 188, 0.16)',
+    brushBorder: '#9ed9bc',
+    tooltipBg: '#1c2225',
+    tooltipText: '#ecf1ee',
+  },
+  ocean: {
+    ch1: '#38bdf8',
+    ch2: '#facc15',
+    bg: '#0b1120',
+    grid: '#1e293b',
+    axis: '#94a3b8',
+    legend: '#e2e8f0',
+    brushBg: 'rgba(56, 189, 248, 0.2)',
+    brushBorder: '#38bdf8',
+    tooltipBg: '#0f172a',
+    tooltipText: '#f8fafc',
+  },
+}
+
 function renderChart() {
   if (!chartInstance) {
     return
@@ -108,15 +173,15 @@ function renderChart() {
     return
   }
 
-  const isClaude = props.theme === 'claude'
-  const ch1Color = isClaude ? '#9ed9bc' : '#38bdf8'
-  const ch2Color = isClaude ? '#E8B64A' : '#facc15'
-  const bgColor = isClaude ? '#111719' : '#0b1120'
-  const gridColor = isClaude ? '#293335' : '#1e293b'
-  const axisLabelColor = isClaude ? '#a1b0a9' : '#94a3b8'
-  const legendColor = isClaude ? '#F2EFE9' : '#e2e8f0'
-  const brushColor = isClaude ? 'rgba(158, 217, 188, 0.16)' : 'rgba(56, 189, 248, 0.2)'
-  const brushBorder = isClaude ? '#9ed9bc' : '#38bdf8'
+  const palette = CHART_PALETTES[props.theme ?? 'claude']
+  const ch1Color = palette.ch1
+  const ch2Color = palette.ch2
+  const bgColor = palette.bg
+  const gridColor = palette.grid
+  const axisLabelColor = palette.axis
+  const legendColor = palette.legend
+  const brushColor = palette.brushBg
+  const brushBorder = palette.brushBorder
 
   const { time, ch1, ch2 } = props.waveform
   const hasCh2 = Boolean(ch2 && ch2.length === time.length)
@@ -176,6 +241,9 @@ function renderChart() {
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'cross' },
+        backgroundColor: palette.tooltipBg,
+        borderColor: gridColor,
+        textStyle: { color: palette.tooltipText },
       },
       legend: {
         top: 6,
@@ -213,6 +281,7 @@ function renderChart() {
           bottom: 14,
           borderColor: gridColor,
           fillerColor: brushColor,
+          textStyle: { color: axisLabelColor },
         },
       ],
       series,
