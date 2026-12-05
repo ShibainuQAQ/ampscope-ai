@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -13,10 +14,23 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
 
     model_config = SettingsConfigDict(
-        env_file=(".env", "../.env"),
+        env_file=Path.cwd() / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def resource_dir(self) -> Path:
+        """Root for read-only resources in a source checkout or a frozen build."""
+        return Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
+
+    @property
+    def static_dir(self) -> Path:
+        return self.resource_dir / "app" / "static"
+
+    @property
+    def seed_data_dir(self) -> Path:
+        return self.resource_dir / "seed_data"
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -24,6 +24,7 @@ build/
 dist/
 *.exe
 *.spec
+!backend/build_exe.spec
 
 # Runtime Data & Bundled Static
 backend/data/

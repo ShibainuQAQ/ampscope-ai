@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -33,7 +31,7 @@ def create_app() -> FastAPI:
     api_router.include_router(report.router)
     app.include_router(api_router)
 
-    static_dir = Path(__file__).resolve().parent / "static"
+    static_dir = settings.static_dir
     if (static_dir / "index.html").is_file():
         app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
 

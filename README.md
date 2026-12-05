@@ -6,10 +6,10 @@
 
 - **自定义 CSV 列映射**：支持各类示波器/仿真导出的 CSV 数据，灵活映射时间列、CH1（输入/输出）及可选 CH2 通道与单位缩放。
 - **虚拟示波器双通道框选**：基于 ECharts 实现双通道波形联动展示、缩放（`dataZoom`）与时间区间框选（`brush`）。
-- **FFT / THD 物理指标实测**：基于选区信号自动计算基频、峰峰值 $V_{pp}$、有效值 $V_{rms}$、前 $N$ 次谐波幅值、总谐波失真（THD）及双通道增益（dB）。
+- **FFT / THD 物理指标实测**：基于选区信号自动计算基频、峰峰值 Vpp、有效值 Vrms、前 N 次谐波幅值、总谐波失真（THD）及双通道增益（dB）。
 - **“事实锚定” AI 故障归因**：调用 Kimi 大模型（兼容 OpenAI 接口），严格依据实测物理指标 JSON 进行放大电路故障推理，禁止脱离实测数据编造结论。
 - **历史回溯**：本地 SQLite 记录每次诊断的波形元信息、映射配置、实测指标与 AI 结论。
-- **报告导出与打包（规划中）**：后续支持诊断报告导出（`/api/report`）与桌面端一键打包 `.exe`（`scripts/build_exe.ps1`）。
+- **Windows 桌面启动**：通过 `scripts/build_exe.ps1` 打包前端与后端，启动 `.exe` 后自动打开浏览器。诊断报告导出（`/api/report`）仍在规划中。
 
 ## 技术栈
 
@@ -29,8 +29,12 @@ ampscope-ai/
 │   │   ├── core/            # config.py
 │   │   ├── schemas/         # Pydantic 数据模型
 │   │   ├── services/        # csv_parser, signal_metrics, llm_client, history_store
-│   │   └── main.py
+│   │   ├── main.py
+│   │   └── static/          # 打包时生成的前端资源
+│   ├── seed_data/           # 内置波形样本预留目录
 │   ├── tests/               # pytest 单元测试与接口测试
+│   ├── launcher.py          # 本地服务与浏览器启动器
+│   ├── build_exe.spec       # PyInstaller 打包配置
 │   ├── pyproject.toml       # ruff & pytest 配置
 │   ├── requirements.txt
 │   └── requirements-dev.txt
@@ -43,10 +47,14 @@ ampscope-ai/
 │   │   └── views/           # 工作台与历史页面
 │   └── vite.config.ts
 ├── docs/
+│   ├── 01_requirements/     # 需求文档与协作记录
+│   ├── 02_design/           # 设计文档与协作记录
+│   ├── 03_coding_logs/      # 编码协作记录
+│   ├── 04_testing/          # 测试文档与协作记录
 │   ├── architecture.md      # 架构与 API 契约文档
 │   └── ci-workflow.yml.example
 ├── scripts/
-│   └── build_exe.ps1        # 一键打包骨架脚本
+│   └── build_exe.ps1        # Windows 打包脚本
 ├── .editorconfig
 ├── .env.example
 ├── .gitattributes
@@ -66,10 +74,9 @@ cp .env.example .env
 ### 2. 启动后端
 
 ```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+python -m venv backend/.venv
+.\backend\.venv\Scripts\python -m pip install -r backend/requirements-dev.txt
+.\backend\.venv\Scripts\python -m uvicorn app.main:app --app-dir backend --reload --port 8000
 ```
 
 健康检查：`GET http://127.0.0.1:8000/api/health` 返回 `{"status": "ok"}`。
@@ -96,6 +103,21 @@ cd backend
 cd ..\frontend
 npm run build
 ```
+
+## Windows EXE 打包
+
+从仓库根目录在 PowerShell 中执行：
+
+```powershell
+python -m venv backend/.venv
+.\backend\.venv\Scripts\python -m pip install -r backend/requirements.txt pyinstaller
+npm.cmd --prefix frontend ci
+.\scripts\build_exe.ps1
+```
+
+打包产物为 `backend/dist/ampscope-ai.exe`。在希望保存数据的工作目录中启动它，例如从仓库根目录运行 `.\backend\dist\ampscope-ai.exe`。程序从 `127.0.0.1:18080` 开始寻找可用端口，健康检查通过后打开浏览器。按 `Ctrl+C` 可退出本地服务。
+
+程序从当前工作目录加载 `.env`，默认将上传文件和 `history.db` 保存到该目录下的 `data/`。前端静态资源和内置样本目录随 EXE 打包。
 
 ## 环境变量说明
 
