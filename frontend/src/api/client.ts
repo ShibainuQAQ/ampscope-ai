@@ -136,3 +136,74 @@ export async function fetchHistoryDetail(recordId: number): Promise<HistoryRecor
   const { data } = await api.get<HistoryRecord>(`/history/${recordId}`)
   return data
 }
+
+export interface ReportDownload {
+  blob: Blob
+  filename: string
+}
+
+function parseAttachmentFilename(disposition: string | undefined, fallback: string): string {
+  if (!disposition) return fallback
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)
+  if (encoded?.[1]) {
+    try {
+      return decodeURIComponent(encoded[1])
+    } catch {
+      // fall through to the plain filename
+    }
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(disposition)
+  return plain?.[1] ?? fallback
+}
+
+async function normalizeBlobError(err: unknown): Promise<unknown> {
+  if (axios.isAxiosError(err) && err.response?.data instanceof Blob) {
+    try {
+      const text = await (err.response.data as Blob).text()
+      err.response.data = JSON.parse(text)
+    } catch {
+      // keep the original blob payload
+    }
+  }
+  return err
+}
+
+/** Fetch the rendered Markdown report for a history record (for preview). */
+export async function fetchReportMarkdown(recordId: number): Promise<string> {
+  const { data } = await api.post<string>(
+    '/report',
+    { record_id: recordId },
+    { responseType: 'text', headers: { Accept: 'text/markdown' } },
+  )
+  return data
+}
+
+/** Download the Markdown report generated from one history record. */
+export async function downloadReport(recordId: number): Promise<ReportDownload> {
+  try {
+    const response = await api.post<Blob>(
+      '/report',
+      { record_id: recordId },
+      { responseType: 'blob' },
+    )
+    const filename = parseAttachmentFilename(
+      response.headers['content-disposition'] as string | undefined,
+      `ampscope-report-${recordId}.md`,
+    )
+    return { blob: response.data, filename }
+  } catch (err: unknown) {
+    throw await normalizeBlobError(err)
+  }
+}
+
+/** Trigger a browser download for a generated report blob. */
+export function saveBlobToDisk(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}

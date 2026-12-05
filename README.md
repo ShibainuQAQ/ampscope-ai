@@ -8,8 +8,9 @@
 - **虚拟示波器双通道框选**：基于 ECharts 实现双通道波形联动展示、缩放（`dataZoom`）与时间区间框选（`brush`）。
 - **FFT / THD 物理指标实测**：基于选区信号自动计算基频、峰峰值 Vpp、有效值 Vrms、前 N 次谐波幅值、总谐波失真（THD）及双通道增益（dB）。
 - **“事实锚定” AI 故障归因**：调用 Kimi 大模型（兼容 OpenAI 接口），严格依据实测物理指标 JSON 进行放大电路故障推理，禁止脱离实测数据编造结论。
-- **历史回溯**：本地 SQLite 记录每次诊断的波形元信息、映射配置、实测指标与 AI 结论。
-- **Windows 桌面启动**：通过 `scripts/build_exe.ps1` 打包前端与后端，启动 `.exe` 后自动打开浏览器。诊断报告导出（`/api/report`）仍在规划中。
+- **历史回溯**：本地 SQLite 记录每次诊断的波形元信息、映射配置、实测指标与 AI 结论；支持按记录 ID 查看详情，旧记录字段缺失时降级展示。
+- **诊断报告导出**：历史详情与诊断结果可直接生成并下载 Markdown 报告（文件名、列映射、实测指标、模型与 AI 结论，`POST /api/report`），支持报告页预览与复制。
+- **Windows 桌面启动**：通过 `scripts/build_exe.ps1` 打包前端与后端，启动 `.exe` 后自动打开浏览器；静态托管下 `/history/:id`、`/report/:id` 等前端路由可直接访问。
 
 ## 技术栈
 
@@ -28,7 +29,7 @@ ampscope-ai/
 │   │   ├── api/routes/      # health, upload, analysis, diagnosis, history, report
 │   │   ├── core/            # config.py
 │   │   ├── schemas/         # Pydantic 数据模型
-│   │   ├── services/        # csv_parser, signal_metrics, llm_client, history_store
+│   │   ├── services/        # csv_parser, signal_metrics, llm_client, history_store, report_builder
 │   │   ├── main.py
 │   │   └── static/          # 打包时生成的前端资源
 │   ├── seed_data/           # 内置波形样本预留目录
@@ -44,7 +45,7 @@ ampscope-ai/
 │   │   ├── components/      # 上传、列映射、示波器、指标、AI 诊断面板
 │   │   ├── router/
 │   │   ├── stores/          # Pinia 会话状态
-│   │   └── views/           # 工作台与历史页面
+│   │   └── views/           # 工作台、历史列表/详情、报告预览
 │   └── vite.config.ts
 ├── docs/
 │   ├── 01_requirements/     # 需求文档与协作记录
