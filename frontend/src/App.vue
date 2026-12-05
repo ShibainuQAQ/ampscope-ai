@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import FrostOverlay from './components/FrostOverlay.vue'
+import BackgroundSnow from './components/BackgroundSnow.vue'
 import AiSettings from './components/AiSettings.vue'
 import MascotStage from './components/MascotStage.vue'
 import PointerHalo from './components/PointerHalo.vue'
@@ -75,6 +76,7 @@ async function loadSample(event: Event) {
 
 <template>
   <div class="app-container" :class="{ 'is-entering': entering }">
+    <BackgroundSnow v-if="uiTheme === 'parchment' && frostMode !== 'off'" />
     <PointerHalo />
     <FrostOverlay v-if="frostMode !== 'off'" :mode="frostMode" :theme="uiTheme" />
     <MascotStage v-if="mascotsEnabled" :enabled="mascotsEnabled" />
@@ -291,6 +293,7 @@ summary:hover {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
 }
 .main-content {
+  position: relative;
   padding: clamp(10px, 1.5vw, 24px) clamp(12px, 2vw, 28px) 24px;
 }
 .open-error {
