@@ -66,23 +66,23 @@ const html = computed(() => {
 .markdown-body :deep(blockquote) {
   margin: 0.6rem 0;
   padding: 0.35rem 0.75rem;
-  border-left: 3px solid #0284c7;
-  background: #0f172a;
-  color: #cbd5e1;
+  border-left: 3px solid var(--as-accent);
+  background: var(--as-input-bg);
+  color: var(--as-text-sec);
 }
 .markdown-body :deep(pre) {
   margin: 0.6rem 0;
   padding: 0.65rem 0.75rem;
-  background: #020617;
-  border: 1px solid #1e293b;
+  background: var(--as-input-bg);
+  border: 1px solid var(--as-border);
   border-radius: 6px;
   overflow-x: auto;
 }
 .markdown-body :deep(code) {
   font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
   font-size: 0.82rem;
-  background: #0f172a;
-  border: 1px solid #1e293b;
+  background: var(--as-input-bg);
+  border: 1px solid var(--as-border);
   border-radius: 4px;
   padding: 0.05rem 0.3rem;
 }
@@ -99,22 +99,22 @@ const html = computed(() => {
 }
 .markdown-body :deep(th),
 .markdown-body :deep(td) {
-  border: 1px solid #1e293b;
+  border: 1px solid var(--as-border);
   padding: 0.35rem 0.5rem;
   text-align: left;
   vertical-align: top;
 }
 .markdown-body :deep(th) {
-  background: #0f172a;
-  color: #cbd5e1;
+  background: var(--as-input-bg);
+  color: var(--as-text-sec);
   font-weight: 600;
 }
 .markdown-body :deep(a) {
-  color: #38bdf8;
+  color: var(--as-accent-soft);
 }
 .markdown-body :deep(hr) {
   border: none;
-  border-top: 1px solid #1e293b;
+  border-top: 1px solid var(--as-border);
   margin: 0.9rem 0;
 }
 .markdown-body :deep(.markdown-empty) {

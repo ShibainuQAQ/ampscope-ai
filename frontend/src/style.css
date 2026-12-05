@@ -4,34 +4,112 @@
   box-sizing: border-box;
 }
 
+:root,
+html[data-ampscope-theme="claude"] {
+  color-scheme: dark;
+  --as-bg: #15191c;
+  --as-nav-bg: #1b2023;
+  --as-card-bg: #1c2225;
+  --as-sub-bg: #252d30;
+  --as-input-bg: #151b1d;
+  --as-border: #303a3d;
+  --as-border-strong: #465458;
+  --as-text: #ecf1ee;
+  --as-text-sec: #c4cfca;
+  --as-muted: #a1b0a9;
+  --as-accent: #347460;
+  --as-accent-hover: #3b806a;
+  --as-accent-soft: #a1dec0;
+  --as-mono: 'Cascadia Mono', Consolas, monospace;
+  --as-glow-1: rgba(217, 119, 87, 0.085);
+  --as-glow-2: rgba(148, 127, 214, 0.055);
+  --as-specular: rgba(255, 248, 236, 0.075);
+}
+
+html[data-ampscope-theme="ocean"] {
+  --as-bg: #020617;
+  --as-nav-bg: rgba(15, 23, 42, 0.82);
+  --as-card-bg: rgba(17, 24, 39, 0.86);
+  --as-sub-bg: #0f172a;
+  --as-input-bg: #0f172a;
+  --as-border: rgba(148, 163, 184, 0.2);
+  --as-border-strong: #334155;
+  --as-text: #f8fafc;
+  --as-text-sec: #e2e8f0;
+  --as-muted: #94a3b8;
+  --as-accent: #0284c7;
+  --as-accent-hover: #0369a1;
+  --as-accent-soft: #38bdf8;
+  --as-glow-1: rgba(56, 189, 248, 0.08);
+  --as-glow-2: rgba(147, 197, 253, 0.07);
+  --as-specular: rgba(226, 240, 255, 0.08);
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background-color: #020617;
-  color: #f8fafc;
+  background-color: var(--as-bg);
+  color: var(--as-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .panel-card {
-  background: #111827;
-  border: 1px solid #1f2937;
-  border-radius: 10px;
-  padding: 1rem;
+  position: relative;
+  background: var(--as-card-bg);
+  border: 1px solid var(--as-border);
+  border-radius: 7px;
+  padding: .85rem;
+}
+
+.panel-card > *:not(.ampscope-frost-layer) {
+  position: relative;
+  z-index: 2;
+}
+
+[data-ampscope-frost-rel="1"] {
+  position: relative !important;
+}
+
+.ampscope-frost-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  contain: layout style paint;
+}
+
+.ampscope-frost-layer > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.ampscope-frost-layer.ampscope-viewport-frost {
+  position: fixed;
+  inset: 0;
+  border-radius: 0;
+  z-index: 90;
 }
 
 .panel-title {
   margin: 0 0 0.75rem;
   font-size: 1rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--as-text);
 }
 
 .muted-tip {
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: var(--as-muted);
 }
 
 .btn-primary {
-  background: #0284c7;
+  background: var(--as-accent);
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -39,10 +117,11 @@ body {
   font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #0369a1;
+  background: var(--as-accent-hover);
 }
 
 .btn-primary:disabled {
@@ -51,15 +130,64 @@ body {
 }
 
 .btn-secondary {
-  background: #1e293b;
-  color: #e2e8f0;
-  border: 1px solid #334155;
+  background: var(--as-sub-bg);
+  color: var(--as-text-sec);
+  border: 1px solid var(--as-border-strong);
   border-radius: 6px;
   padding: 0.35rem 0.75rem;
   font-size: 0.82rem;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #334155;
+  background: rgba(245, 240, 230, 0.12);
+}
+
+:focus-visible { outline: 2px solid var(--as-accent-soft); outline-offset: 3px; }
+button:disabled, select:disabled { cursor: not-allowed; }
+.metric-item strong, .osc-status-bar, .data-table td { font-variant-numeric: tabular-nums; }
+.metric-item strong { font-family: var(--as-mono); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+
+/* Claude warm theme cross-component surface adaptation */
+html[data-ampscope-theme="claude"] .app-container :is(select, input, textarea) {
+  background: var(--as-input-bg);
+  color: var(--as-text);
+  border-color: var(--as-border-strong);
+}
+
+html[data-ampscope-theme="claude"] .app-container :is(.metric-item, .info-item, .diagnosis-result, .history-item, .report-paper, .not-found-box) {
+  background: var(--as-sub-bg);
+  border-color: var(--as-border);
+}
+
+html[data-ampscope-theme="claude"] .app-container :is(.model-badge, .legacy-badge) {
+  background: var(--as-input-bg);
+  border-color: var(--as-border-strong);
+  color: var(--as-text-sec);
+}
+
+html[data-ampscope-theme="claude"] .app-container .data-table th {
+  background: var(--as-input-bg);
+  color: var(--as-muted);
+  border-color: var(--as-border);
+}
+
+html[data-ampscope-theme="claude"] .app-container .data-table td {
+  border-color: var(--as-border);
+}
+
+html[data-ampscope-theme="claude"] .app-container :is(.selection-tag, .record-link, .item-metrics) {
+  color: var(--as-accent-soft);
+}
+
+html[data-ampscope-theme="claude"] .app-container .item-title:hover {
+  color: var(--as-accent-soft);
+}
+
+html[data-ampscope-theme="claude"] .app-container .detail-section {
+  border-top-color: var(--as-border);
 }

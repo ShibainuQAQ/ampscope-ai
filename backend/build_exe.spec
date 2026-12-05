@@ -25,6 +25,7 @@ exe = EXE(
     analysis.binaries,
     analysis.datas,
     name="ampscope-ai",
-    console=True,
+    console=False,
+    icon=str(backend / "ampscope.ico"),
     upx=False,
 )

@@ -2,14 +2,21 @@
 import * as echarts from 'echarts'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { SelectionRange, WaveformResponse } from '../api/client'
+import type { UiTheme } from '../utils/frost'
 import { formatSeconds } from '../utils/units'
 
-const props = defineProps<{
-  waveform: WaveformResponse | null
-  selection: SelectionRange | null
-  metricsLoading: boolean
-  selectionError: string | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    waveform: WaveformResponse | null
+    selection: SelectionRange | null
+    metricsLoading: boolean
+    selectionError: string | null
+    theme?: UiTheme
+  }>(),
+  {
+    theme: 'claude',
+  },
+)
 
 const emit = defineEmits<{
   (e: 'select-range', range: SelectionRange | null): void
@@ -87,6 +94,10 @@ function handleClearSelection() {
   emit('select-range', null)
 }
 
+function resetZoom() {
+  chartInstance?.dispatchAction({ type: 'dataZoom', start: 0, end: 100 })
+}
+
 function renderChart() {
   if (!chartInstance) {
     return
@@ -96,6 +107,16 @@ function renderChart() {
     chartInstance.clear()
     return
   }
+
+  const isClaude = props.theme === 'claude'
+  const ch1Color = isClaude ? '#9ed9bc' : '#38bdf8'
+  const ch2Color = isClaude ? '#E8B64A' : '#facc15'
+  const bgColor = isClaude ? '#111719' : '#0b1120'
+  const gridColor = isClaude ? '#293335' : '#1e293b'
+  const axisLabelColor = isClaude ? '#a1b0a9' : '#94a3b8'
+  const legendColor = isClaude ? '#F2EFE9' : '#e2e8f0'
+  const brushColor = isClaude ? 'rgba(158, 217, 188, 0.16)' : 'rgba(56, 189, 248, 0.2)'
+  const brushBorder = isClaude ? '#9ed9bc' : '#38bdf8'
 
   const { time, ch1, ch2 } = props.waveform
   const hasCh2 = Boolean(ch2 && ch2.length === time.length)
@@ -108,7 +129,8 @@ function renderChart() {
       yAxisIndex: 0,
       showSymbol: false,
       sampling: 'lttb',
-      lineStyle: { width: 1.6, color: '#38bdf8' },
+      lineStyle: { width: 1.6, color: ch1Color },
+      itemStyle: { color: ch1Color },
       data: ch1SeriesData,
     },
   ]
@@ -117,10 +139,10 @@ function renderChart() {
     {
       type: 'value',
       name: 'CH1 (V)',
-      nameTextStyle: { color: '#38bdf8' },
-      axisLine: { show: true, lineStyle: { color: '#38bdf8' } },
-      axisLabel: { color: '#38bdf8' },
-      splitLine: { lineStyle: { color: '#1e293b' } },
+      nameTextStyle: { color: ch1Color },
+      axisLine: { show: true, lineStyle: { color: ch1Color } },
+      axisLabel: { color: ch1Color },
+      splitLine: { lineStyle: { color: gridColor } },
     },
   ]
 
@@ -131,7 +153,8 @@ function renderChart() {
       yAxisIndex: 1,
       showSymbol: false,
       sampling: 'lttb',
-      lineStyle: { width: 1.6, color: '#facc15' },
+      lineStyle: { width: 1.6, color: ch2Color },
+      itemStyle: { color: ch2Color },
       data: time.map((t, idx) => [t, ch2[idx]]),
     })
 
@@ -139,47 +162,58 @@ function renderChart() {
       type: 'value',
       name: 'CH2 (V)',
       position: 'right',
-      nameTextStyle: { color: '#facc15' },
-      axisLine: { show: true, lineStyle: { color: '#facc15' } },
-      axisLabel: { color: '#facc15' },
+      nameTextStyle: { color: ch2Color },
+      axisLine: { show: true, lineStyle: { color: ch2Color } },
+      axisLabel: { color: ch2Color },
       splitLine: { show: false },
     })
   }
 
   chartInstance.setOption(
     {
-      backgroundColor: '#0b1120',
+      animation: false,
+      backgroundColor: bgColor,
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'cross' },
       },
       legend: {
+        top: 6,
         data: hasCh2 ? ['CH1 (V)', 'CH2 (V)'] : ['CH1 (V)'],
-        textStyle: { color: '#e2e8f0' },
+        textStyle: { color: legendColor },
       },
-      toolbox: {
-        feature: {
-          brush: { type: ['lineX', 'clear'] },
-          restore: {},
-        },
-        iconStyle: { borderColor: '#94a3b8' },
-      },
+      toolbox: { show: false },
       brush: {
         xAxisIndex: 0,
         brushMode: 'single',
         brushType: 'lineX',
+        brushStyle: {
+          borderWidth: 1,
+          color: brushColor,
+          borderColor: brushBorder,
+        },
       },
-      grid: { left: 60, right: hasCh2 ? 60 : 24, top: 44, bottom: 72 },
+      grid: { left: 60, right: hasCh2 ? 60 : 24, top: 48, bottom: 84 },
       xAxis: {
         type: 'value',
-        name: 'Time (s)',
-        axisLabel: { color: '#94a3b8' },
-        splitLine: { lineStyle: { color: '#1e293b' } },
+        name: '时间 (s)',
+        nameLocation: 'middle',
+        nameGap: 25,
+        nameTextStyle: { color: axisLabelColor },
+        axisLabel: { color: axisLabelColor },
+        splitLine: { lineStyle: { color: gridColor } },
       },
       yAxis: yAxes,
       dataZoom: [
         { type: 'inside', xAxisIndex: 0, filterMode: 'none' },
-        { type: 'slider', xAxisIndex: 0, filterMode: 'none', bottom: 14 },
+        {
+          type: 'slider',
+          xAxisIndex: 0,
+          filterMode: 'none',
+          bottom: 14,
+          borderColor: gridColor,
+          fillerColor: brushColor,
+        },
       ],
       series,
     },
@@ -228,7 +262,7 @@ onMounted(() => {
 })
 
 watch(
-  () => props.waveform,
+  () => [props.waveform, props.theme] as const,
   () => {
     renderChart()
   },
@@ -254,8 +288,9 @@ onBeforeUnmount(() => {
 <template>
   <section class="panel-card osc-panel">
     <div class="osc-header">
-      <h2 class="panel-title osc-title">虚拟示波器</h2>
+      <h2 class="panel-title osc-title">示波器</h2>
       <div class="osc-controls">
+        <button type="button" class="btn-secondary" :disabled="!waveform" @click="resetZoom">复位缩放</button>
         <button
           type="button"
           class="btn-secondary"
@@ -300,7 +335,7 @@ onBeforeUnmount(() => {
     <div class="osc-stage">
       <div ref="chartContainer" class="osc-canvas" />
       <div v-if="!waveform" class="osc-empty-overlay">
-        上传 CSV 并点击“应用映射并渲染波形”后显示波形
+        <div><strong>等待波形输入</strong><p>打开 CSV 或从工具栏载入内置样本</p></div>
       </div>
     </div>
   </section>
@@ -327,8 +362,8 @@ onBeforeUnmount(() => {
   gap: 0.45rem;
 }
 .btn-secondary.active {
-  background: #0284c7;
-  border-color: #38bdf8;
+  background: var(--as-accent);
+  border-color: var(--as-accent-soft);
   color: #ffffff;
 }
 .btn-secondary:disabled {
@@ -341,10 +376,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.85rem;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--as-muted);
 }
 .status-selection {
-  color: #38bdf8;
+  color: var(--as-accent-soft);
 }
 .status-loading {
   color: #fbbf24;
@@ -360,11 +395,11 @@ onBeforeUnmount(() => {
 .osc-stage {
   position: relative;
   width: 100%;
-  height: 420px;
+  height: clamp(310px, 63vh, 660px);
 }
 .osc-canvas {
   width: 100%;
-  height: 420px;
+  height: 100%;
 }
 .osc-empty-overlay {
   position: absolute;
@@ -372,10 +407,15 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #64748b;
-  background: rgba(11, 17, 32, 0.85);
-  border: 1px dashed #334155;
-  border-radius: 8px;
+  color: var(--as-muted);
+  background: var(--as-input-bg);
+  background-image: linear-gradient(var(--as-border) 1px, transparent 1px), linear-gradient(90deg, var(--as-border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border: 1px solid var(--as-border);
+  border-radius: 5px;
   pointer-events: none;
 }
+.osc-empty-overlay div { padding: 18px 24px; background: var(--as-input-bg); text-align: center; }
+.osc-empty-overlay strong { color: var(--as-text); font-size: 16px; }
+.osc-empty-overlay p { margin: 5px 0 0; font-size: 12px; }
 </style>

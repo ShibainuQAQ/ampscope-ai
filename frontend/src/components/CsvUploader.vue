@@ -30,7 +30,7 @@ function triggerSelect() {
 
 <template>
   <section class="panel-card">
-    <h2 class="panel-title">1. 上传波形 CSV</h2>
+    <h2 class="panel-title">数据源</h2>
     <input
       ref="fileInput"
       type="file"
@@ -71,7 +71,8 @@ function triggerSelect() {
       <p><strong>列数：</strong>{{ store.columns.length }}</p>
     </div>
 
-    <div v-if="store.previewRows.length > 0" class="preview-table-wrap">
+    <details v-if="store.previewRows.length > 0" class="preview-table-wrap">
+      <summary>预览数据</summary>
       <table class="preview-table">
         <thead>
           <tr>
@@ -84,7 +85,7 @@ function triggerSelect() {
           </tr>
         </tbody>
       </table>
-    </div>
+    </details>
   </section>
 </template>
 
@@ -93,24 +94,24 @@ function triggerSelect() {
   display: none;
 }
 .drop-zone {
-  border: 1px dashed #334155;
+  border: 1px dashed var(--as-border-strong);
   border-radius: 8px;
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.4rem;
-  background: #0f172a;
+  background: var(--as-input-bg);
   transition: border-color 0.15s, background-color 0.15s;
 }
 .drop-zone.dragging {
-  border-color: #38bdf8;
-  background: #0c192c;
+  border-color: var(--as-accent-soft);
+  background: var(--as-sub-bg);
 }
 .drop-hint {
   margin: 0;
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--as-muted);
 }
 .reupload-tip {
   margin: 0.55rem 0 0;
@@ -130,7 +131,7 @@ function triggerSelect() {
 .meta-box {
   margin-top: 0.75rem;
   font-size: 0.85rem;
-  color: #cbd5e1;
+  color: var(--as-text-sec);
 }
 .meta-box p {
   margin: 0.2rem 0;
@@ -140,6 +141,12 @@ function triggerSelect() {
   overflow-x: auto;
   max-height: 180px;
 }
+.preview-table-wrap summary {
+  cursor: pointer;
+  font-size: .8rem;
+  color: var(--as-text-sec);
+  padding-block: 4px;
+}
 .preview-table {
   width: 100%;
   border-collapse: collapse;
@@ -147,12 +154,12 @@ function triggerSelect() {
 }
 .preview-table th,
 .preview-table td {
-  border: 1px solid #334155;
+  border: 1px solid var(--as-border);
   padding: 0.25rem 0.4rem;
   text-align: left;
   white-space: nowrap;
 }
 .preview-table th {
-  background: #1e293b;
+  background: var(--as-input-bg);
 }
 </style>

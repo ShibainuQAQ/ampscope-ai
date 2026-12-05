@@ -1,12 +1,14 @@
 import errno
 import socket
 import time
-import webbrowser
+from ctypes import windll
 from threading import Thread
 from urllib.request import ProxyHandler, build_opener
 
 import uvicorn
+import webview
 
+from app.core.config import settings
 from app.main import app
 
 HOST = "127.0.0.1"
@@ -50,20 +52,31 @@ def wait_until_healthy(base_url: str, thread: Thread) -> None:
 
 
 def main() -> None:
+    if not (settings.static_dir / "index.html").is_file():
+        raise RuntimeError("缺少界面文件。请先运行 scripts/build_exe.ps1。")
+    from webview.platforms.winforms import is_chromium
+
+    if not is_chromium:
+        raise RuntimeError("请安装 Microsoft Edge WebView2 Runtime 后重新启动 AmpScope AI。")
+
     with bind_server_socket() as listener:
         port = listener.getsockname()[1]
         base_url = f"http://{HOST}:{port}"
         server = uvicorn.Server(
-            uvicorn.Config(app, host=HOST, port=port, loop="asyncio", http="h11", ws="none")
+            uvicorn.Config(
+                app, host=HOST, port=port, loop="asyncio", http="h11", ws="none", log_config=None
+            )
         )
         thread = Thread(target=server.run, kwargs={"sockets": [listener]}, name="uvicorn")
         thread.start()
         try:
             wait_until_healthy(base_url, thread)
-            print(f"AmpScope AI 已启动：{base_url}（按 Ctrl+C 退出）", flush=True)
-            webbrowser.open(base_url)
-            while thread.is_alive():
-                time.sleep(0.2)
+            webview.settings["ALLOW_DOWNLOADS"] = True
+            webview.create_window(
+                "AmpScope AI", base_url, width=1440, height=900, min_size=(760, 520),
+                background_color="#15191C",
+            )
+            webview.start(gui="edgechromium")
         except KeyboardInterrupt:
             pass
         finally:
@@ -72,4 +85,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        windll.user32.MessageBoxW(None, str(exc), "AmpScope AI", 0x10)
+        raise SystemExit(1) from exc
