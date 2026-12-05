@@ -23,7 +23,7 @@ function readFrostMode(): FrostMode {
   } catch {
     // Ignore storage errors
   }
-  return 'off'
+  return 'full'
 }
 
 function readMascotsEnabled(): boolean {
@@ -34,7 +34,7 @@ function readMascotsEnabled(): boolean {
   } catch {
     // Ignore storage errors
   }
-  return false
+  return true
 }
 
 function applyThemeAttribute(theme: UiTheme): void {
