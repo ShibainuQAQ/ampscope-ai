@@ -136,6 +136,15 @@ def test_sixth_harmonic_can_support_frequency_without_entering_thd() -> None:
     assert [harmonic.order for harmonic in result.harmonics] == [1, 2, 3, 4, 5]
 
 
+@pytest.mark.parametrize(("frequency", "last_order"), [(1000, 5), (12000, 2)])
+def test_thd_coverage_matches_available_harmonics(frequency: int, last_order: int) -> None:
+    time = np.arange(2048) / 64000
+    angle = 2 * np.pi * frequency * time
+    result = compute_signal_metrics(time, np.sin(angle) + 0.1 * np.sin(2 * angle))
+    assert result.thd_percent == pytest.approx(10, abs=0.5)
+    assert [harmonic.order for harmonic in result.harmonics] == list(range(1, last_order + 1))
+
+
 def test_two_sample_selection_still_detects_a_recording_gap() -> None:
     time = np.arange(128) / 64000
     time[64:] += 0.01

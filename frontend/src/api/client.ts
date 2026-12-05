@@ -49,6 +49,16 @@ export interface UploadPreviewResponse {
   total_rows: number
 }
 
+export function formatThd(metrics: MetricsResult, digits = 3): string {
+  if (metrics.thd_percent == null) return '不可用'
+  const orders = (metrics.harmonics ?? []).filter((harmonic) => harmonic.order >= 2)
+  const value = `${metrics.thd_percent.toFixed(digits)}%`
+  if (orders.length === 0) return `${value}（阶次未知）`
+  const first = orders[0]!.order
+  const last = orders[orders.length - 1]!.order
+  return first === last ? `${value}（仅第 ${first} 阶）` : `${value}（第 ${first}–${last} 阶）`
+}
+
 export interface WaveformResponse {
   time: number[]
   ch1: number[]

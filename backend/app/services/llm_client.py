@@ -14,7 +14,9 @@ SYSTEM_PROMPT = """你是一位资深的模拟电路与放大器故障诊断专�
    若信息不足以确定单一根因，请明确列出假设条件及下一步建议测量项。
 4. 输出结构保持清晰：核心结论、实测数据依据、可能电路故障原因
    （如削波失真、交越失真、静态工作点偏移、电源纹波或自激振荡等）、排查建议。
-5. null 表示该项不可用，不能以零代替。当提供分通道证据时，注明所引用的通道。"""
+5. null 表示该项不可用，不能以零代替。当提供分通道证据时，注明所引用的通道。
+6. 引用 THD 时，从 harmonics 中读取 2 阶及以上的实际统计阶次并一起注明。
+   阶次缺失时注明统计范围未知。只有统计阶次相同的 THD 才直接比较。"""
 
 
 def diagnose_amplifier(request: DiagnosisRequest) -> tuple[str, str, bool]:
@@ -26,6 +28,10 @@ def diagnose_amplifier(request: DiagnosisRequest) -> tuple[str, str, bool]:
         thd = request.metrics.thd_percent
         frequency_text = f"{frequency} Hz" if frequency is not None else "不可用"
         thd_text = f"{thd}%" if thd is not None else "不可用"
+        if thd is not None:
+            orders = [str(h.order) for h in request.metrics.harmonics if h.order >= 2]
+            scope = f"第 {'、'.join(orders)} 阶" if orders else "阶次未知"
+            thd_text = f"{thd_text}（{scope}）"
         gain_text = (
             f"、双通道增益 {request.metrics.gain_db} dB"
             if request.metrics.gain_db is not None
