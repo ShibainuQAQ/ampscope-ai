@@ -116,11 +116,13 @@ npm.cmd --prefix frontend ci
 .\scripts\build_exe.ps1
 ```
 
-打包产物为 `backend/dist/ampscope-ai.exe`。在希望保存数据的工作目录中启动它，例如从仓库根目录运行 `.\backend\dist\ampscope-ai.exe`。程序从 `127.0.0.1:18080` 开始寻找可用端口，健康检查通过后打开 Windows 独立窗口。关闭窗口会停止本地服务。
+打包产物为 `backend/dist/ampscope-ai.exe`。可以双击启动，或从仓库根目录运行 `.\backend\dist\ampscope-ai.exe`。程序从 `127.0.0.1:18080` 开始寻找可用端口，健康检查通过后打开 Windows 独立窗口。关闭窗口会停止本地服务。
 
 运行桌面版需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。缺少运行时时，启动器会显示安装提示。前端开发仍可用 Vite，在浏览器中预览工作台。
 
-程序从当前工作目录加载 `.env`，默认将上传文件和 `history.db` 保存到该目录下的 `data/`。前端静态资源和内置样本目录随 EXE 打包。
+桌面版在仓库内运行时使用仓库根目录的 `data/`。独立分发时默认使用 `%LOCALAPPDATA%\AmpScope AI\data`，已存在的 EXE 同目录旧数据库会在默认位置没有历史时继续使用。改变启动目录不会切换默认历史库。
+
+桌面版按启动目录、应用数据根目录和 EXE 所在目录的顺序查找 `.env`，读取第一个存在的文件。可通过 `DATA_DIR` 明确指定存储位置。`.env` 中的相对路径以该文件所在目录为准。前端静态资源和内置样本目录随 EXE 打包。
 
 ## 环境变量说明
 

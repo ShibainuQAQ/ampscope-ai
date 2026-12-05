@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -9,7 +10,7 @@ from app.schemas.analysis import HistoryRecord
 
 def _init_db(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS diagnosis_history (
@@ -37,7 +38,7 @@ def save_history_record(
     """Insert a diagnosis session record into SQLite and return its ID."""
     _init_db(db_path)
     created_at = datetime.now(UTC).isoformat()
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         cursor = conn.execute(
             """
             INSERT INTO diagnosis_history (
@@ -60,7 +61,7 @@ def save_history_record(
 def list_history_records(db_path: Path, limit: int = 50) -> list[HistoryRecord]:
     """Return recent diagnosis history records ordered newest first."""
     _init_db(db_path)
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             """
@@ -78,7 +79,7 @@ def list_history_records(db_path: Path, limit: int = 50) -> list[HistoryRecord]:
 def get_history_record(db_path: Path, record_id: int) -> HistoryRecord | None:
     """Fetch a single diagnosis history record by ID."""
     _init_db(db_path)
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute(
             """
