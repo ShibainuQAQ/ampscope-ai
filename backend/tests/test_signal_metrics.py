@@ -107,6 +107,35 @@ def test_unrelated_strong_tones_are_ambiguous() -> None:
     assert result.spectrum_unavailable_reason == "ambiguous_fundamental"
 
 
+@pytest.mark.parametrize("cycles", [4.5, 4.75, 7.5])
+def test_short_window_keeps_frequency_without_thd(cycles: float) -> None:
+    time = np.arange(1024) / 64000
+    frequency = cycles * 64000 / len(time)
+    result = compute_signal_metrics(time, np.sin(2 * np.pi * frequency * time))
+    assert result.freq_fundamental == pytest.approx(frequency, rel=0.01)
+    assert result.thd_percent is None
+    assert result.spectrum_unavailable_reason == "too_few_cycles_for_thd"
+    assert [harmonic.order for harmonic in result.harmonics] == [1]
+
+
+@pytest.mark.parametrize("cycles", [8, 8.25, 8.5, 8.75])
+def test_thd_below_error_limit_near_minimum_window(cycles: float) -> None:
+    phase = 2 * np.pi * cycles * np.arange(1024) / 1024
+    for offset in (0, 0.35, 1.4):
+        result = compute_signal_metrics(np.arange(1024) / 64000, np.sin(phase + offset))
+        assert result.thd_percent == pytest.approx(0, abs=0.5)
+
+
+def test_sixth_harmonic_can_support_frequency_without_entering_thd() -> None:
+    time = np.arange(2048) / 64000
+    angle = 2 * np.pi * 1037 * time
+    signal = np.sin(angle) + 0.10 * np.sin(2 * angle) + 0.25 * np.sin(6 * angle)
+    result = compute_signal_metrics(time, signal)
+    assert result.freq_fundamental == pytest.approx(1037, rel=0.01)
+    assert result.thd_percent == pytest.approx(10, abs=0.5)
+    assert [harmonic.order for harmonic in result.harmonics] == [1, 2, 3, 4, 5]
+
+
 def test_two_sample_selection_still_detects_a_recording_gap() -> None:
     time = np.arange(128) / 64000
     time[64:] += 0.01
