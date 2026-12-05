@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import FrostOverlay from './components/FrostOverlay.vue'
+import AiSettings from './components/AiSettings.vue'
 import MascotStage from './components/MascotStage.vue'
 import PointerHalo from './components/PointerHalo.vue'
 import { useSessionStore } from './stores/session'
@@ -125,6 +126,7 @@ async function loadSample(event: Event) {
         >
           主题 · {{ THEME_LABELS[uiTheme] }}
         </button>
+        <AiSettings />
         <details class="settings">
           <summary>外观</summary>
           <div class="settings-menu">
