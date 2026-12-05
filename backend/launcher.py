@@ -3,6 +3,7 @@ import socket
 import time
 from ctypes import windll
 from threading import Thread
+from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, build_opener
 
 import uvicorn
@@ -10,10 +11,42 @@ import webview
 
 from app.core.config import settings
 from app.main import app
+from app.services import kimi_credentials
+from app.services.llm_client import public_kimi_error, test_kimi_connection
 
 HOST = "127.0.0.1"
 FIRST_PORT = 18080
 STARTUP_TIMEOUT = 30
+
+
+class KimiSettingsBridge:
+    def __init__(self, base_url: str) -> None:
+        self._origin = urlsplit(base_url).netloc
+        self._window = None
+
+    def _call(self, operation, *args):
+        try:
+            current = urlsplit(self._window.get_current_url() or "")
+            if current.scheme != "http" or current.netloc != self._origin:
+                return {"error": "请在 AmpScope AI 工作台内管理密钥。"}
+            operation(*args)
+            return {"status": kimi_credentials.status()}
+        except Exception as exc:
+            message = public_kimi_error(exc) if operation is test_kimi_connection else (
+                "无法更新 Windows 凭据，请确认输入有效且凭据管理器可用。"
+            )
+            return {"error": message}
+
+    def save_kimi_key(self, key: str):
+        if not isinstance(key, str) or not 16 <= len(key.strip()) <= 512:
+            return {"error": "请输入完整的 API Key。"}
+        return self._call(kimi_credentials.save, key)
+
+    def clear_kimi_key(self):
+        return self._call(kimi_credentials.clear)
+
+    def verify_kimi_key(self):
+        return self._call(test_kimi_connection)
 
 
 def bind_server_socket() -> socket.socket:
@@ -59,6 +92,8 @@ def main() -> None:
     if not is_chromium:
         raise RuntimeError("请安装 Microsoft Edge WebView2 Runtime 后重新启动 AmpScope AI。")
 
+    kimi_credentials.desktop_enabled = True
+
     with bind_server_socket() as listener:
         port = listener.getsockname()[1]
         base_url = f"http://{HOST}:{port}"
@@ -72,9 +107,10 @@ def main() -> None:
         try:
             wait_until_healthy(base_url, thread)
             webview.settings["ALLOW_DOWNLOADS"] = True
-            webview.create_window(
+            bridge = KimiSettingsBridge(base_url)
+            bridge._window = webview.create_window(
                 "AmpScope AI", base_url, width=1440, height=900, min_size=(760, 520),
-                background_color="#15191C",
+                background_color="#15191C", js_api=bridge,
             )
             webview.start(gui="edgechromium")
         except KeyboardInterrupt:

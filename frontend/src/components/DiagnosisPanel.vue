@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { downloadReport, saveBlobToDisk } from '../api/client'
 import { extractErrorMessage } from '../api/errors'
 import { useSessionStore } from '../stores/session'
+import { kimiStatus, openKimiSettings } from '../utils/kimiSettings'
 import { formatDateTime, formatLiveMetricsSummary } from '../utils/metrics'
 import MarkdownBlock from './MarkdownBlock.vue'
 
@@ -39,6 +40,10 @@ function retryDiagnosis() {
         {{ store.diagnosis.is_mock ? '占位结果' : '真实模型' }}
       </span>
     </div>
+
+    <p v-if="kimiStatus?.source === 'none'" class="availability-tip">
+      当前为占位诊断。<button type="button" class="btn-secondary" @click="openKimiSettings">配置 Kimi</button>
+    </p>
 
     <label class="context-label">
       <span>电路背景补充（可选，如拓扑、电源电压、异常现象）</span>
