@@ -5,6 +5,7 @@ const THEME_KEY = 'ampscope_ui_theme'
 const FROST_KEY = 'ampscope_frost_mode'
 const MASCOTS_KEY = 'ampscope_mascots_enabled'
 
+const DEFAULT_THEME: UiTheme = 'parchment'
 const THEME_CYCLE: UiTheme[] = ['claude', 'parchment', 'graphite', 'ocean']
 const FROST_CYCLE: FrostMode[] = ['full', 'frame', 'off']
 
@@ -24,7 +25,7 @@ function readTheme(): UiTheme {
   } catch {
     // Ignore storage errors
   }
-  return 'claude'
+  return DEFAULT_THEME
 }
 
 function readFrostMode(): FrostMode {
@@ -62,7 +63,7 @@ applyThemeAttribute(uiTheme.value)
 
 export function toggleUiTheme(): void {
   const idx = THEME_CYCLE.indexOf(uiTheme.value)
-  const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length] ?? 'claude'
+  const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length] ?? DEFAULT_THEME
   uiTheme.value = next
   applyThemeAttribute(next)
   try {
