@@ -11,6 +11,17 @@ MAX_STEP_DEVIATION = 0.10
 MIN_FFT_SAMPLES = 16
 MIN_CYCLES = 4
 MIN_AC_VPP = 1e-6
+HARMONIC_BIN_TOLERANCE = 0.4
+
+
+def _dwell_percent(signal: np.ndarray, threshold: float) -> float:
+    """Measure the fraction of the interpolated waveform above a threshold."""
+    low = np.minimum(signal[:-1], signal[1:])
+    high = np.maximum(signal[:-1], signal[1:])
+    fraction = (low >= threshold).astype(float)
+    crosses = (low < threshold) & (high > threshold)
+    fraction[crosses] = (high[crosses] - threshold) / (high[crosses] - low[crosses])
+    return float(100 * np.mean(fraction))
 
 
 def _distortion(signal: np.ndarray) -> DistortionEvidence:
@@ -20,8 +31,8 @@ def _distortion(signal: np.ndarray) -> DistortionEvidence:
     asymmetry = upper = lower = crossing = None
     if len(ac) >= MIN_FFT_SAMPLES and span >= MIN_AC_VPP:
         asymmetry = 100 * (high + low) / span
-        upper = float(100 * np.mean(ac >= high - 0.01 * span))
-        lower = float(100 * np.mean(ac <= low + 0.01 * span))
+        upper = _dwell_percent(ac, high - 0.01 * span)
+        lower = _dwell_percent(-ac, -low - 0.01 * span)
         steps = np.abs(np.diff(ac))
         midpoints = (ac[:-1] + ac[1:]) / 2
         slow = steps <= 0.1 * np.percentile(steps, 90)
@@ -36,6 +47,31 @@ def _distortion(signal: np.ndarray) -> DistortionEvidence:
     )
 
 
+def _refine_peak(mags: np.ndarray, peak: int) -> float:
+    left, center, right = np.log(np.maximum(mags[peak - 1 : peak + 2], 1e-300))
+    curvature = left - 2 * center + right
+    offset = 0.5 * (left - right) / curvature if curvature < 0 else 0.0
+    return peak + float(np.clip(offset, -0.5, 0.5))
+
+
+def _fundamental_bin(mags: np.ndarray, strongest: int, max_harmonics: int) -> float | None:
+    peak_indices = np.flatnonzero(
+        (mags[1:-1] > mags[:-2]) & (mags[1:-1] >= mags[2:])
+        & (mags[1:-1] >= 0.05 * mags[strongest])
+    ) + 1
+    peaks = np.array([_refine_peak(mags, int(index)) for index in peak_indices])
+    strong_peaks = peaks[mags[peak_indices] >= 0.20 * mags[strongest]]
+    strongest_bin = _refine_peak(mags, strongest)
+    for candidate in peaks[peaks <= strongest_bin]:
+        orders = np.rint(strong_peaks / candidate)
+        if np.all(
+            (orders >= 1) & (orders <= max_harmonics)
+            & (np.abs(strong_peaks - orders * candidate) <= HARMONIC_BIN_TOLERANCE)
+        ):
+            return float(candidate)
+    return None
+
+
 def _spectrum(
     signal: np.ndarray, dt: float, max_harmonics: int
 ) -> tuple[float | None, float | None, list[HarmonicComponent], str | None]:
@@ -48,15 +84,13 @@ def _spectrum(
     window = np.hanning(count)
     mags = np.abs(np.fft.rfft((signal - np.mean(signal)) * window))
     peak = int(np.argmax(mags[1:])) + 1
-    if peak < MIN_CYCLES:
-        return None, None, [], "too_few_cycles"
     if peak >= len(mags) - 1:
         return None, None, [], "fundamental_near_nyquist"
-
-    left, center, right = np.log(np.maximum(mags[peak - 1 : peak + 2], 1e-300))
-    curvature = left - 2 * center + right
-    offset = 0.5 * (left - right) / curvature if curvature < 0 else 0.0
-    peak_bin = peak + float(np.clip(offset, -0.5, 0.5))
+    peak_bin = _fundamental_bin(mags, peak, max_harmonics)
+    if peak_bin is None:
+        return None, None, [], "ambiguous_fundamental"
+    if round(peak_bin) < MIN_CYCLES:
+        return None, None, [], "too_few_cycles"
     fundamental = peak_bin / (count * dt)
     energy_scale = 4 / (count * float(np.sum(window**2)))
     harmonics = []
@@ -93,7 +127,8 @@ def compute_signal_metrics(
         raise ValueError("Time and channel sample counts must match")
     if not all(np.isfinite(signal).all() for signal in (time, *channels)):
         raise ValueError("Waveform samples must be finite")
-    if np.any(np.diff(time) <= 0):
+    reference_steps = np.diff(time)
+    if np.any(reference_steps <= 0):
         raise ValueError("Timestamps must increase strictly; found duplicates or reversed rows")
     if max_harmonics < 2:
         raise ValueError("At least two harmonic orders are required")
@@ -114,7 +149,7 @@ def compute_signal_metrics(
     uniform_ch1, uniform_ch2 = ch1, ch2
     if len(time) >= 2:
         steps = np.diff(time)
-        median_step = float(np.median(steps))
+        median_step = float(np.median(reference_steps))
         deviation = float(np.max(np.abs(steps / median_step - 1)))
         if deviation > MAX_STEP_DEVIATION:
             raise ValueError("Selected timestamps contain a gap or excessive sampling irregularity")

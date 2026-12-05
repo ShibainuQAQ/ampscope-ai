@@ -89,6 +89,44 @@ def test_slight_jitter_and_non_bin_centered_tone() -> None:
     assert result.harmonics[1].amplitude_v == pytest.approx(0.2, rel=0.05)
 
 
+def test_stronger_second_harmonic_does_not_replace_fundamental() -> None:
+    time = np.arange(2048) / 64000
+    angle = 2 * np.pi * 1037 * time
+    signal = 0.25 * np.sin(angle) + np.sin(2 * angle) + 0.35 * np.sin(3 * angle)
+    result = compute_signal_metrics(time, signal)
+    assert result.freq_fundamental == pytest.approx(1037, rel=0.01)
+    assert result.thd_percent == pytest.approx(100 * math.hypot(1, 0.35) / 0.25, abs=0.5)
+
+
+def test_unrelated_strong_tones_are_ambiguous() -> None:
+    time = np.arange(2048) / 64000
+    signal = np.sin(2 * np.pi * 1000 * time) + np.sin(2 * np.pi * 1570 * time)
+    result = compute_signal_metrics(time, signal)
+    assert result.vpp > 0
+    assert result.freq_fundamental is None and result.thd_percent is None
+    assert result.spectrum_unavailable_reason == "ambiguous_fundamental"
+
+
+def test_two_sample_selection_still_detects_a_recording_gap() -> None:
+    time = np.arange(128) / 64000
+    time[64:] += 0.01
+    with pytest.raises(ValueError, match="gap"):
+        compute_signal_metrics(time, np.sin(time), t_start=time[63], t_end=time[64])
+
+
+@pytest.mark.parametrize("sample_rate", [32000, 64000, 96000])
+def test_peak_dwell_is_stable_across_phase_and_distinguishes_clipping(sample_rate: int) -> None:
+    time = np.arange(sample_rate // 25) / sample_rate
+    clean, clipped = [], []
+    for phase in (0.0, 0.09, 0.37):
+        signal = np.sin(2 * np.pi * 1000 * time + phase)
+        clean.append(compute_signal_metrics(time, signal).distortion.ch1.upper_flatness_percent)
+        limited = np.minimum(signal, 0.95) + 0.001 * np.sin(2 * np.pi * 7300 * time)
+        clipped.append(compute_signal_metrics(time, limited).distortion.ch1.upper_flatness_percent)
+    assert max(clean) - min(clean) < 1.0
+    assert min(clipped) > max(clean) + 2.0
+
+
 @pytest.mark.parametrize("time", [[0, 1, 1, 2], [0, 2, 1, 3], [0, 1, 2, 4]])
 def test_invalid_sampling_is_rejected(time: list[int]) -> None:
     with pytest.raises(ValueError, match="[Tt]imestamp"):
