@@ -5,6 +5,7 @@ import DiagnosisPanel from '../components/DiagnosisPanel.vue'
 import MetricsPanel from '../components/MetricsPanel.vue'
 import OscilloscopeChart from '../components/OscilloscopeChart.vue'
 import { useSessionStore } from '../stores/session'
+import { uiTheme } from '../utils/theme'
 
 const store = useSessionStore()
 </script>
@@ -27,6 +28,7 @@ const store = useSessionStore()
           :selection="store.selection"
           :metrics-loading="store.metricsLoading"
           :selection-error="store.selectionError"
+          :theme="uiTheme"
           @select-range="store.updateSelection($event)"
         />
       </main>

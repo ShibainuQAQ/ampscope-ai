@@ -269,15 +269,15 @@ function applyMapping() {
 }
 .field select,
 .field input {
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid #334155;
+  background: var(--as-input-bg);
+  color: var(--as-text);
+  border: 1px solid var(--as-border-strong);
   border-radius: 6px;
   padding: 0.4rem 0.5rem;
 }
 .scale-hint {
   font-size: 0.74rem;
-  color: #94a3b8;
+  color: var(--as-muted);
   line-height: 1.35;
 }
 .validation-list {

@@ -2,14 +2,21 @@
 import * as echarts from 'echarts'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { SelectionRange, WaveformResponse } from '../api/client'
+import type { UiTheme } from '../utils/frost'
 import { formatSeconds } from '../utils/units'
 
-const props = defineProps<{
-  waveform: WaveformResponse | null
-  selection: SelectionRange | null
-  metricsLoading: boolean
-  selectionError: string | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    waveform: WaveformResponse | null
+    selection: SelectionRange | null
+    metricsLoading: boolean
+    selectionError: string | null
+    theme?: UiTheme
+  }>(),
+  {
+    theme: 'claude',
+  },
+)
 
 const emit = defineEmits<{
   (e: 'select-range', range: SelectionRange | null): void
@@ -97,6 +104,16 @@ function renderChart() {
     return
   }
 
+  const isClaude = props.theme === 'claude'
+  const ch1Color = isClaude ? '#EE8B6B' : '#38bdf8'
+  const ch2Color = isClaude ? '#E8B64A' : '#facc15'
+  const bgColor = isClaude ? '#121110' : '#0b1120'
+  const gridColor = isClaude ? '#262421' : '#1e293b'
+  const axisLabelColor = isClaude ? '#A39E93' : '#94a3b8'
+  const legendColor = isClaude ? '#F2EFE9' : '#e2e8f0'
+  const brushColor = isClaude ? 'rgba(217, 119, 87, 0.2)' : 'rgba(56, 189, 248, 0.2)'
+  const brushBorder = isClaude ? '#D97757' : '#38bdf8'
+
   const { time, ch1, ch2 } = props.waveform
   const hasCh2 = Boolean(ch2 && ch2.length === time.length)
   const ch1SeriesData = time.map((t, idx) => [t, ch1[idx]])
@@ -108,7 +125,7 @@ function renderChart() {
       yAxisIndex: 0,
       showSymbol: false,
       sampling: 'lttb',
-      lineStyle: { width: 1.6, color: '#38bdf8' },
+      lineStyle: { width: 1.6, color: ch1Color },
       data: ch1SeriesData,
     },
   ]
@@ -117,10 +134,10 @@ function renderChart() {
     {
       type: 'value',
       name: 'CH1 (V)',
-      nameTextStyle: { color: '#38bdf8' },
-      axisLine: { show: true, lineStyle: { color: '#38bdf8' } },
-      axisLabel: { color: '#38bdf8' },
-      splitLine: { lineStyle: { color: '#1e293b' } },
+      nameTextStyle: { color: ch1Color },
+      axisLine: { show: true, lineStyle: { color: ch1Color } },
+      axisLabel: { color: ch1Color },
+      splitLine: { lineStyle: { color: gridColor } },
     },
   ]
 
@@ -131,7 +148,7 @@ function renderChart() {
       yAxisIndex: 1,
       showSymbol: false,
       sampling: 'lttb',
-      lineStyle: { width: 1.6, color: '#facc15' },
+      lineStyle: { width: 1.6, color: ch2Color },
       data: time.map((t, idx) => [t, ch2[idx]]),
     })
 
@@ -139,47 +156,62 @@ function renderChart() {
       type: 'value',
       name: 'CH2 (V)',
       position: 'right',
-      nameTextStyle: { color: '#facc15' },
-      axisLine: { show: true, lineStyle: { color: '#facc15' } },
-      axisLabel: { color: '#facc15' },
+      nameTextStyle: { color: ch2Color },
+      axisLine: { show: true, lineStyle: { color: ch2Color } },
+      axisLabel: { color: ch2Color },
       splitLine: { show: false },
     })
   }
 
   chartInstance.setOption(
     {
-      backgroundColor: '#0b1120',
+      backgroundColor: bgColor,
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'cross' },
       },
       legend: {
+        top: 6,
         data: hasCh2 ? ['CH1 (V)', 'CH2 (V)'] : ['CH1 (V)'],
-        textStyle: { color: '#e2e8f0' },
+        textStyle: { color: legendColor },
       },
       toolbox: {
+        top: 4,
+        right: 8,
         feature: {
           brush: { type: ['lineX', 'clear'] },
           restore: {},
         },
-        iconStyle: { borderColor: '#94a3b8' },
+        iconStyle: { borderColor: axisLabelColor },
       },
       brush: {
         xAxisIndex: 0,
         brushMode: 'single',
         brushType: 'lineX',
+        brushStyle: {
+          borderWidth: 1,
+          color: brushColor,
+          borderColor: brushBorder,
+        },
       },
-      grid: { left: 60, right: hasCh2 ? 60 : 24, top: 44, bottom: 72 },
+      grid: { left: 60, right: hasCh2 ? 60 : 24, top: 48, bottom: 72 },
       xAxis: {
         type: 'value',
         name: 'Time (s)',
-        axisLabel: { color: '#94a3b8' },
-        splitLine: { lineStyle: { color: '#1e293b' } },
+        axisLabel: { color: axisLabelColor },
+        splitLine: { lineStyle: { color: gridColor } },
       },
       yAxis: yAxes,
       dataZoom: [
         { type: 'inside', xAxisIndex: 0, filterMode: 'none' },
-        { type: 'slider', xAxisIndex: 0, filterMode: 'none', bottom: 14 },
+        {
+          type: 'slider',
+          xAxisIndex: 0,
+          filterMode: 'none',
+          bottom: 14,
+          borderColor: gridColor,
+          fillerColor: brushColor,
+        },
       ],
       series,
     },
@@ -228,7 +260,7 @@ onMounted(() => {
 })
 
 watch(
-  () => props.waveform,
+  () => [props.waveform, props.theme] as const,
   () => {
     renderChart()
   },
@@ -327,8 +359,8 @@ onBeforeUnmount(() => {
   gap: 0.45rem;
 }
 .btn-secondary.active {
-  background: #0284c7;
-  border-color: #38bdf8;
+  background: var(--as-accent);
+  border-color: var(--as-accent-soft);
   color: #ffffff;
 }
 .btn-secondary:disabled {
@@ -341,10 +373,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.85rem;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--as-muted);
 }
 .status-selection {
-  color: #38bdf8;
+  color: var(--as-accent-soft);
 }
 .status-loading {
   color: #fbbf24;
@@ -372,9 +404,9 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #64748b;
-  background: rgba(11, 17, 32, 0.85);
-  border: 1px dashed #334155;
+  color: var(--as-muted);
+  background: var(--as-input-bg);
+  border: 1px dashed var(--as-border-strong);
   border-radius: 8px;
   pointer-events: none;
 }

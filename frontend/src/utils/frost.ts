@@ -1,4 +1,5 @@
 export type FrostMode = 'full' | 'frame' | 'off'
+export type UiTheme = 'claude' | 'ocean'
 
 interface FrostPalette {
   hazeRgb: string
@@ -12,16 +13,29 @@ interface FrostPalette {
   rimAlpha: number
 }
 
-const DARK_FROST_PALETTE: FrostPalette = {
-  hazeRgb: '196,224,255',
-  hazeAlpha0: 0.13,
-  hazeAlpha1: 0.05,
-  speckRgb: '230,242,255',
-  speckAlphaScale: 1,
-  fernRgb: '226,240,255',
-  fernAlphaScale: 1,
-  rimRgb: '235,246,255',
-  rimAlpha: 0.42,
+const FROST_PALETTES: Record<UiTheme, FrostPalette> = {
+  ocean: {
+    hazeRgb: '196,224,255',
+    hazeAlpha0: 0.13,
+    hazeAlpha1: 0.05,
+    speckRgb: '230,242,255',
+    speckAlphaScale: 1,
+    fernRgb: '226,240,255',
+    fernAlphaScale: 1,
+    rimRgb: '235,246,255',
+    rimAlpha: 0.42,
+  },
+  claude: {
+    hazeRgb: '245,230,216',
+    hazeAlpha0: 0.12,
+    hazeAlpha1: 0.045,
+    speckRgb: '252,245,237',
+    speckAlphaScale: 1,
+    fernRgb: '247,237,226',
+    fernAlphaScale: 1,
+    rimRgb: '238,184,156',
+    rimAlpha: 0.4,
+  },
 }
 
 interface SpeckPoint {
@@ -58,6 +72,7 @@ interface FrostEntry {
 
 export interface AmpScopeFrostController {
   setMode: (mode: FrostMode) => void
+  setTheme: (theme: UiTheme) => void
   sync: (immediate?: boolean) => void
   destroy: () => void
 }
@@ -338,8 +353,12 @@ function drawCornerFrost(
   ctx.restore()
 }
 
-export function createAmpScopeFrostController(initialMode: FrostMode = 'full'): AmpScopeFrostController {
+export function createAmpScopeFrostController(
+  initialMode: FrostMode = 'full',
+  initialTheme: UiTheme = 'claude',
+): AmpScopeFrostController {
   let mode: FrostMode = initialMode
+  let theme: UiTheme = initialTheme
   let destroyed = false
   let syncTimer = 0
   let lastSyncAt = 0
@@ -442,7 +461,8 @@ export function createAmpScopeFrostController(initialMode: FrostMode = 'full'): 
   function paintEntry(entry: FrostEntry, dpr: number): void {
     if (entry.w <= 0 || entry.h <= 0) return
     const g = clamp01(entry.grow)
-    const sig = `${entry.w}|${entry.h}|${dpr}|${g.toFixed(3)}|${entry.kind}|${entry.radii.join(',')}|${entry.alphaMul}`
+    const palette = FROST_PALETTES[theme]
+    const sig = `${theme}|${entry.w}|${entry.h}|${dpr}|${g.toFixed(3)}|${entry.kind}|${entry.radii.join(',')}|${entry.alphaMul}`
     if (entry.lastSig === sig) return
     const ctx = syncCanvasResolution(entry, entry.w, entry.h, dpr)
     if (!ctx) return
@@ -455,10 +475,10 @@ export function createAmpScopeFrostController(initialMode: FrostMode = 'full'): 
 
     if (entry.kind === 'viewport') {
       const minDim = Math.max(240, Math.min(w, h))
-      drawCornerFrost(ctx, 0, 0, 1, 1, Math.min(1.15, minDim / 520), 11, g, 0, DARK_FROST_PALETTE, 0.9, false)
-      drawCornerFrost(ctx, w, 0, -1, 1, Math.min(1.18, minDim / 500), 17, g, 0, DARK_FROST_PALETTE, 0.78, false)
-      drawCornerFrost(ctx, 0, h, 1, -1, Math.min(1.08, minDim / 540), 29, g, 0, DARK_FROST_PALETTE, 0.85, false)
-      drawCornerFrost(ctx, w, h, -1, -1, Math.min(1.32, minDim / 460), 37, g, 0, DARK_FROST_PALETTE, 0.92, false)
+      drawCornerFrost(ctx, 0, 0, 1, 1, Math.min(1.15, minDim / 520), 11, g, 0, palette, 0.9, false)
+      drawCornerFrost(ctx, w, 0, -1, 1, Math.min(1.18, minDim / 500), 17, g, 0, palette, 0.78, false)
+      drawCornerFrost(ctx, 0, h, 1, -1, Math.min(1.08, minDim / 540), 29, g, 0, palette, 0.85, false)
+      drawCornerFrost(ctx, w, h, -1, -1, Math.min(1.32, minDim / 460), 37, g, 0, palette, 0.92, false)
       return
     }
 
@@ -475,7 +495,7 @@ export function createAmpScopeFrostController(initialMode: FrostMode = 'full'): 
       entry.kind === 'osc-card' ? 29 : 19,
       g,
       entry.radii[1],
-      DARK_FROST_PALETTE,
+      palette,
       entry.alphaMul,
       entry.drawRim,
     )
@@ -489,7 +509,7 @@ export function createAmpScopeFrostController(initialMode: FrostMode = 'full'): 
       entry.kind === 'osc-card' ? 47 : 37,
       g,
       entry.radii[2],
-      DARK_FROST_PALETTE,
+      palette,
       entry.alphaMul,
       entry.drawRim,
     )
@@ -822,6 +842,15 @@ export function createAmpScopeFrostController(initialMode: FrostMode = 'full'): 
         teardownLayers()
       } else {
         scheduleSync(true)
+      }
+    },
+    setTheme(nextTheme: UiTheme) {
+      if (destroyed || theme === nextTheme) return
+      theme = nextTheme
+      if (viewportEntry) viewportEntry.lastSig = ''
+      for (const entry of hostEntries.values()) entry.lastSig = ''
+      if (mode !== 'off') {
+        kickRender(true)
       }
     },
     sync(immediate = false) {

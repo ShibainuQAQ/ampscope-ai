@@ -4,22 +4,36 @@ import {
   createAmpScopeFrostController,
   type AmpScopeFrostController,
   type FrostMode,
+  type UiTheme,
 } from '../utils/frost'
 
-const props = defineProps<{
-  mode: FrostMode
-}>()
+const props = withDefaults(
+  defineProps<{
+    mode: FrostMode
+    theme?: UiTheme
+  }>(),
+  {
+    theme: 'claude',
+  },
+)
 
 let controller: AmpScopeFrostController | null = null
 
 onMounted(() => {
-  controller = createAmpScopeFrostController(props.mode)
+  controller = createAmpScopeFrostController(props.mode, props.theme)
 })
 
 watch(
   () => props.mode,
   (nextMode) => {
     controller?.setMode(nextMode)
+  },
+)
+
+watch(
+  () => props.theme,
+  (nextTheme) => {
+    controller?.setTheme(nextTheme)
   },
 )
 

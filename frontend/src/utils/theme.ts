@@ -1,0 +1,82 @@
+import { ref } from 'vue'
+import type { FrostMode, UiTheme } from './frost'
+
+const THEME_KEY = 'ampscope_ui_theme'
+const FROST_KEY = 'ampscope_frost_mode'
+const MASCOTS_KEY = 'ampscope_mascots_enabled'
+const FROST_CYCLE: FrostMode[] = ['full', 'frame', 'off']
+
+function readTheme(): UiTheme {
+  try {
+    const val = localStorage.getItem(THEME_KEY)
+    if (val === 'claude' || val === 'ocean') return val
+  } catch {
+    // Ignore storage errors
+  }
+  return 'claude'
+}
+
+function readFrostMode(): FrostMode {
+  try {
+    const val = localStorage.getItem(FROST_KEY)
+    if (val === 'full' || val === 'frame' || val === 'off') return val
+  } catch {
+    // Ignore storage errors
+  }
+  return 'full'
+}
+
+function readMascotsEnabled(): boolean {
+  try {
+    const val = localStorage.getItem(MASCOTS_KEY)
+    if (val === '0' || val === 'false') return false
+    if (val === '1' || val === 'true') return true
+  } catch {
+    // Ignore storage errors
+  }
+  return true
+}
+
+function applyThemeAttribute(theme: UiTheme): void {
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.ampscopeTheme = theme
+  }
+}
+
+export const uiTheme = ref<UiTheme>(readTheme())
+export const frostMode = ref<FrostMode>(readFrostMode())
+export const mascotsEnabled = ref<boolean>(readMascotsEnabled())
+
+applyThemeAttribute(uiTheme.value)
+
+export function toggleUiTheme(): void {
+  const next: UiTheme = uiTheme.value === 'claude' ? 'ocean' : 'claude'
+  uiTheme.value = next
+  applyThemeAttribute(next)
+  try {
+    localStorage.setItem(THEME_KEY, next)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function cycleFrostMode(): void {
+  const idx = FROST_CYCLE.indexOf(frostMode.value)
+  const next = FROST_CYCLE[(idx + 1) % FROST_CYCLE.length] ?? 'full'
+  frostMode.value = next
+  try {
+    localStorage.setItem(FROST_KEY, next)
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function toggleMascots(): void {
+  const next = !mascotsEnabled.value
+  mascotsEnabled.value = next
+  try {
+    localStorage.setItem(MASCOTS_KEY, next ? '1' : '0')
+  } catch {
+    // Ignore storage errors
+  }
+}
