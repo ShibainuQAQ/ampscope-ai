@@ -32,7 +32,7 @@ let entryTimer = 0
 onMounted(() => {
   entryTimer = window.setTimeout(() => {
     entering.value = false
-  }, 1050)
+  }, 1330)
 })
 
 onBeforeUnmount(() => {

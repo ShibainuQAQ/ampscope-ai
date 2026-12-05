@@ -227,13 +227,13 @@ select:disabled {
 }
 @media (prefers-reduced-motion: no-preference) {
   .is-entering .main-content .panel-card {
-    animation: instrument-enter 640ms cubic-bezier(.16, 1, .3, 1) both;
+    animation: instrument-enter 900ms cubic-bezier(.22, .72, .32, 1) both;
   }
-  .is-entering .col-center .panel-card { animation-duration: 780ms; }
-  .is-entering .col-left .panel-card { animation-delay: 105ms; }
-  .is-entering .col-left .panel-card:last-child { animation-delay: 185ms; }
-  .is-entering .col-right .panel-card { animation-delay: 145ms; }
-  .is-entering .col-right .panel-card:last-child { animation-delay: 240ms; }
+  .is-entering .col-center .panel-card { animation-duration: 1100ms; }
+  .is-entering .col-left .panel-card { animation-delay: 120ms; }
+  .is-entering .col-left .panel-card:last-child { animation-delay: 225ms; }
+  .is-entering .col-right .panel-card { animation-delay: 175ms; }
+  .is-entering .col-right .panel-card:last-child { animation-delay: 300ms; }
   .is-entering .main-content .panel-card:focus-within { animation: none; }
   .is-entering .osc-stage { overflow: clip; }
   .is-entering .osc-stage::after {
@@ -244,7 +244,7 @@ select:disabled {
     pointer-events: none;
     border-radius: 5px;
     background: linear-gradient(110deg, transparent 36%, color-mix(in srgb, var(--as-accent-soft) 21%, transparent) 49%, transparent 62%);
-    animation: scope-sweep 890ms cubic-bezier(.22, .72, .33, 1) both;
+    animation: scope-sweep 1180ms cubic-bezier(.22, .72, .33, 1) both;
   }
 }
 @keyframes instrument-enter {
