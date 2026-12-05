@@ -24,6 +24,9 @@ const store = useSessionStore()
       <main class="col-center">
         <OscilloscopeChart
           :waveform="store.waveform"
+          :selection="store.selection"
+          :metrics-loading="store.metricsLoading"
+          :selection-error="store.selectionError"
           @select-range="store.updateSelection($event)"
         />
       </main>

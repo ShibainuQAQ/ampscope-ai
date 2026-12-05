@@ -20,14 +20,25 @@ export interface HarmonicComponent {
   amplitude_v: number
 }
 
+export interface DistortionEvidence {
+  positive_peak_v: number
+  negative_peak_v: number
+  half_wave_asymmetry_percent: number | null
+  upper_flatness_percent: number | null
+  lower_flatness_percent: number | null
+  zero_crossing_flatness_percent: number | null
+}
+
 export interface MetricsResult {
-  freq_fundamental: number
+  freq_fundamental: number | null
   vpp: number
   vrms: number
-  thd_percent: number
+  thd_percent: number | null
   harmonics: HarmonicComponent[]
   gain_db: number | null
   sample_count: number
+  distortion?: { ch1: DistortionEvidence; ch2: DistortionEvidence | null } | null
+  spectrum_unavailable_reason?: string | null
 }
 
 export interface UploadPreviewResponse {
@@ -36,6 +47,16 @@ export interface UploadPreviewResponse {
   columns: string[]
   preview_rows: Record<string, unknown>[]
   total_rows: number
+}
+
+export function formatThd(metrics: MetricsResult, digits = 3): string {
+  if (metrics.thd_percent == null) return '不可用'
+  const orders = (metrics.harmonics ?? []).filter((harmonic) => harmonic.order >= 2)
+  const value = `${metrics.thd_percent.toFixed(digits)}%`
+  if (orders.length === 0) return `${value}（阶次未知）`
+  const first = orders[0]!.order
+  const last = orders[orders.length - 1]!.order
+  return first === last ? `${value}（仅第 ${first} 阶）` : `${value}（第 ${first}–${last} 阶）`
 }
 
 export interface WaveformResponse {

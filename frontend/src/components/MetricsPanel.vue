@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MetricsResult, SelectionRange } from '../api/client'
+import { formatThd, type MetricsResult, type SelectionRange } from '../api/client'
 
 defineProps<{
   metrics: MetricsResult | null
@@ -18,7 +18,7 @@ defineProps<{
       <div class="metric-grid">
         <div class="metric-item">
           <span class="label">基频</span>
-          <strong>{{ metrics.freq_fundamental.toFixed(2) }} Hz</strong>
+          <strong>{{ metrics.freq_fundamental == null ? '不可用' : `${metrics.freq_fundamental.toFixed(2)} Hz` }}</strong>
         </div>
         <div class="metric-item">
           <span class="label">峰峰值 Vpp</span>
@@ -30,7 +30,7 @@ defineProps<{
         </div>
         <div class="metric-item">
           <span class="label">THD</span>
-          <strong>{{ metrics.thd_percent.toFixed(3) }} %</strong>
+          <strong>{{ formatThd(metrics) }}</strong>
         </div>
         <div v-if="metrics.gain_db !== null" class="metric-item">
           <span class="label">通道增益 (CH1/CH2)</span>

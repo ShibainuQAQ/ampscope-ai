@@ -4,10 +4,20 @@ import { useSessionStore } from '../stores/session'
 
 const store = useSessionStore()
 const fileInput = ref<HTMLInputElement | null>(null)
+const isDragging = ref(false)
 
 function onFileChange(event: Event) {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
+  if (file) {
+    void store.handleUpload(file)
+  }
+  target.value = ''
+}
+
+function onDrop(event: DragEvent) {
+  isDragging.value = false
+  const file = event.dataTransfer?.files?.[0]
   if (file) {
     void store.handleUpload(file)
   }
@@ -28,9 +38,32 @@ function triggerSelect() {
       class="hidden-input"
       @change="onFileChange"
     />
-    <button type="button" class="btn-primary" :disabled="store.loading" @click="triggerSelect">
-      {{ store.loading ? '解析中...' : '选择 CSV 文件' }}
-    </button>
+
+    <div
+      class="drop-zone"
+      :class="{ dragging: isDragging }"
+      @dragover.prevent="isDragging = true"
+      @dragleave.prevent="isDragging = false"
+      @drop.prevent="onDrop"
+    >
+      <button
+        type="button"
+        class="btn-primary"
+        :disabled="store.uploading"
+        @click="triggerSelect"
+      >
+        {{ store.uploading ? '解析中...' : '选择或拖拽 CSV 文件' }}
+      </button>
+      <p class="drop-hint">支持示波器 / 仿真导出的 .csv 文件</p>
+    </div>
+
+    <p v-if="store.fileId" class="reupload-tip">
+      重新上传将清除当前波形、选区和指标
+    </p>
+
+    <div v-if="store.uploadError" class="alert-error" role="alert">
+      {{ store.uploadError }}
+    </div>
 
     <div v-if="store.fileId" class="meta-box">
       <p><strong>文件：</strong>{{ store.filename }}</p>
@@ -46,7 +79,7 @@ function triggerSelect() {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(row, idx) in store.previewRows.slice(0, 4)" :key="idx">
+          <tr v-for="(row, idx) in store.previewRows.slice(0, 5)" :key="idx">
             <td v-for="col in store.columns" :key="col">{{ row[col] }}</td>
           </tr>
         </tbody>
@@ -59,6 +92,41 @@ function triggerSelect() {
 .hidden-input {
   display: none;
 }
+.drop-zone {
+  border: 1px dashed #334155;
+  border-radius: 8px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  background: #0f172a;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.drop-zone.dragging {
+  border-color: #38bdf8;
+  background: #0c192c;
+}
+.drop-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+.reupload-tip {
+  margin: 0.55rem 0 0;
+  font-size: 0.76rem;
+  color: #fbbf24;
+}
+.alert-error {
+  margin-top: 0.65rem;
+  background: #7f1d1d;
+  border: 1px solid #ef4444;
+  color: #fecaca;
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
 .meta-box {
   margin-top: 0.75rem;
   font-size: 0.85rem;
@@ -70,7 +138,7 @@ function triggerSelect() {
 .preview-table-wrap {
   margin-top: 0.75rem;
   overflow-x: auto;
-  max-height: 160px;
+  max-height: 180px;
 }
 .preview-table {
   width: 100%;

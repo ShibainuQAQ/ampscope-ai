@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { formatThd } from '../api/client'
 import { useSessionStore } from '../stores/session'
 
 const store = useSessionStore()
@@ -29,9 +30,9 @@ onMounted(() => {
           <span>{{ item.created_at }} · {{ item.model }}</span>
         </header>
         <p class="item-metrics">
-          基频: {{ item.metrics.freq_fundamental }} Hz |
+          基频: {{ item.metrics.freq_fundamental == null ? '不可用' : `${item.metrics.freq_fundamental} Hz` }} |
           Vpp: {{ item.metrics.vpp }} V |
-          THD: {{ item.metrics.thd_percent }}%
+          THD: {{ formatThd(item.metrics) }}
         </p>
         <pre class="item-diag">{{ item.diagnosis }}</pre>
       </article>
