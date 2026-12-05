@@ -20,14 +20,25 @@ export interface HarmonicComponent {
   amplitude_v: number
 }
 
+export interface DistortionEvidence {
+  positive_peak_v: number
+  negative_peak_v: number
+  half_wave_asymmetry_percent: number | null
+  upper_flatness_percent: number | null
+  lower_flatness_percent: number | null
+  zero_crossing_flatness_percent: number | null
+}
+
 export interface MetricsResult {
-  freq_fundamental: number
+  freq_fundamental: number | null
   vpp: number
   vrms: number
-  thd_percent: number
+  thd_percent: number | null
   harmonics: HarmonicComponent[]
   gain_db: number | null
   sample_count: number
+  distortion?: { ch1: DistortionEvidence; ch2: DistortionEvidence | null } | null
+  spectrum_unavailable_reason?: string | null
 }
 
 export interface UploadPreviewResponse {

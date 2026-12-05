@@ -66,10 +66,10 @@ def load_mapped_signals(
         else None
     )
 
-    order = np.argsort(time)
-    time = time[order]
-    ch1 = ch1[order]
-    if ch2 is not None:
-        ch2 = ch2[order]
+    signals = (time, ch1) if ch2 is None else (time, ch1, ch2)
+    if not all(np.isfinite(signal).all() for signal in signals):
+        raise ValueError("Mapped CSV samples must contain finite values")
+    if np.any(np.diff(time) <= 0):
+        raise ValueError("CSV timestamps must increase strictly; found duplicates or reversed rows")
 
     return time, ch1, ch2

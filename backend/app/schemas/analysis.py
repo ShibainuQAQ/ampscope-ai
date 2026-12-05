@@ -33,16 +33,32 @@ class HarmonicComponent(BaseModel):
     amplitude_v: float
 
 
+class DistortionEvidence(BaseModel):
+    positive_peak_v: float
+    negative_peak_v: float
+    half_wave_asymmetry_percent: float | None
+    upper_flatness_percent: float | None
+    lower_flatness_percent: float | None
+    zero_crossing_flatness_percent: float | None
+
+
+class ChannelDistortion(BaseModel):
+    ch1: DistortionEvidence
+    ch2: DistortionEvidence | None = None
+
+
 class MetricsResult(BaseModel):
     """Measured physical waveform metrics for the selected window."""
 
-    freq_fundamental: float
+    freq_fundamental: float | None
     vpp: float
     vrms: float
-    thd_percent: float
+    thd_percent: float | None
     harmonics: list[HarmonicComponent]
     gain_db: float | None = None
     sample_count: int
+    distortion: ChannelDistortion | None = None
+    spectrum_unavailable_reason: str | None = None
 
 
 class UploadPreviewResponse(BaseModel):
