@@ -47,3 +47,12 @@
   - 零第三方依赖纯 TypeScript 实现 `Claude Clawd`（陶土橙 `#D97757`）与 `Lavender Cat`（薰衣草紫 `#947FD6`）双角色像素画布渲染与物理引擎，支持自由漫步、眨眼/耳尖微动、点击跳跃冒像素气泡（`♥` / `✦`）、拖拽抛掷、叠罗汉、20 秒无操作自动打盹冒 `zZ` 气泡，以及随上传/测量/诊断/异常状态触发对应互动动作。
   - 舞台仅宠物本体响应指针事件，其余区域保持 `pointer-events: none` 不阻挡工作台交互；顶栏提供 `✻ 风格：Claude / 深海蓝`、`🐾 桌宠：开启 / 关闭` 与 `❄ 结霜` 三枚持久化开关。
   - 已通过 `npm run build` 与浏览器实机验证（截图：`docs/04_testing/oscilloscope/screenshots/08_claude_theme_and_mascots.png`）。
+
+## 六、Claude Editorial 衬线排版与去 AI 模板化视觉重构
+
+- **排版体系**：在 `frontend/index.html` 引入 `Source Serif 4`、`Noto Serif SC`、`Inter` 与 `JetBrains Mono`（含本机衬线/无衬线回退），`style.css` 中将品牌名、面板主标题及 AI 诊断/报告 Markdown 正文切换为温和优雅的 Claude 衬线体（`font-weight: 500`、书卷行距 `1.72`），数值与指标统一使用等宽数字 `tabular-nums`。
+- **去“AI 仪表盘模板感”**：
+  - 精简 `ColumnMapper.vue` 标题为「通道映射」；去除发光阴影、背景光斑与花哨 Emoji；
+  - 将右侧指标网格从“盒中套盒”重塑为极简细底线规格表行，并统一覆盖诊断/历史/报告子组件中的残留深蓝底与亮青文字。
+- **四套配色共存与默认偏好**：支持 `Claude 暖炭`（默认）、`Claude 羊皮纸`（浅色暖白纸张）、`石墨`（保留桌面仪器绿灰调）与 `深蓝` 四套主题一键切换；默认开启双像素桌宠与仅外框轻结霜（`frame`），并保留管理员新增的「打开 CSV / 载入样本 / 外观」工具栏。
+- **实机验证**：已通过 `npm run build` 及双主题端到端实测（截图：`09_claude_editorial_dark.png`、`10_claude_editorial_parchment.png`）。

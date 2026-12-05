@@ -117,7 +117,7 @@ function applyMapping() {
 
 <template>
   <section class="panel-card">
-    <h2 class="panel-title">2. 列映射与单位缩放</h2>
+    <h2 class="panel-title">通道映射</h2>
     <div v-if="store.columns.length === 0" class="muted-tip">
       请先上传 CSV 文件以读取列名。
     </div>
