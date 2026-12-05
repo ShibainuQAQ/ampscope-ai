@@ -34,7 +34,7 @@ function readFrostMode(): FrostMode {
   } catch {
     // Ignore storage errors
   }
-  return 'frame'
+  return 'full'
 }
 
 function readMascotsEnabled(): boolean {
@@ -74,7 +74,7 @@ export function toggleUiTheme(): void {
 
 export function cycleFrostMode(): void {
   const idx = FROST_CYCLE.indexOf(frostMode.value)
-  const next = FROST_CYCLE[(idx + 1) % FROST_CYCLE.length] ?? 'frame'
+  const next = FROST_CYCLE[(idx + 1) % FROST_CYCLE.length] ?? 'full'
   frostMode.value = next
   try {
     localStorage.setItem(FROST_KEY, next)
