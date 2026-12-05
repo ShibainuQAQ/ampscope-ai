@@ -1,36 +1,98 @@
 import json
+import re
 
-from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
+import httpx
 
-from app.core.config import settings
 from app.schemas.analysis import DiagnosisRequest
-from app.services import kimi_credentials
+from app.services import ai_credentials
+from app.services.ai_credentials import ConfigurationError, Connection
 
 
-def public_kimi_error(error: Exception) -> str:
-    if isinstance(error, APITimeoutError):
-        return "Kimi 请求超时，请稍后重试。"
-    if isinstance(error, APIConnectionError):
-        return "无法连接 Kimi，请检查网络。"
-    if isinstance(error, APIStatusError):
-        if error.status_code in (401, 403):
-            return "Kimi 鉴权失败，请检查 API Key 及权限。"
-        if error.status_code == 402:
-            return "Kimi 余额或额度不足。"
-        if error.status_code == 429:
-            return "Kimi 请求受限，请检查额度或稍后重试。"
-        if error.status_code in (400, 404):
-            return "Kimi 拒绝了请求，请检查模型和服务地址。"
-    return "Kimi 服务暂不可用，请稍后重试。"
+class ProviderError(RuntimeError):
+    def __init__(self, status_code: int, code: str = "") -> None:
+        self.status_code = status_code
+        self.code = code
+        super().__init__("AI provider returned an error")
 
 
-def test_kimi_connection() -> None:
-    key, _, url = kimi_credentials.credential()
-    if not key:
-        raise ValueError("请先保存 API Key。")
-    with OpenAI(api_key=key, base_url=url, timeout=10, max_retries=0) as client:
-        client.models.list()
-    kimi_credentials.mark_verified(key, url)
+def public_ai_error(error: Exception) -> str:
+    if isinstance(error, ConfigurationError):
+        return str(error)
+    if isinstance(error, httpx.TimeoutException):
+        return "模型请求超时，请稍后重试。"
+    if isinstance(error, httpx.RequestError):
+        return "无法连接模型服务，请检查网络。"
+    if isinstance(error, ProviderError):
+        if error.status_code == 402 or error.code in {"insufficient_quota", "1008"}:
+            return "模型账户额度或余额不足。"
+        if error.status_code in {401, 403} or error.code == "1004":
+            return "模型鉴权失败，请检查当前套餐、密钥和模型权限。"
+        if error.status_code == 429 or error.code == "1002":
+            return "模型请求受限，请检查套餐额度或稍后重试。"
+        if error.status_code in {400, 404, 422}:
+            return "模型服务拒绝请求，请核对套餐和模型 ID。"
+    return "模型服务暂不可用，请稍后重试。"
+
+
+def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = False) -> str:
+    url = conn.base_url.rstrip("/")
+    headers = {"User-Agent": "AmpScopeAI/0.1"}
+    messages = [{"role": "user", "content": prompt.replace(conn.key, "[已隐藏]")}]
+    payload = {"model": conn.model, "messages": messages}
+
+    if conn.profile.protocol == "anthropic":
+        endpoint = f"{url}/messages"
+        headers.update({"x-api-key": conn.key, "anthropic-version": "2023-06-01"})
+        payload.update(system=system, max_tokens=256 if verify else 4096)
+    else:
+        endpoint = f"{url}/chat/completions"
+        headers["Authorization"] = f"Bearer {conn.key}"
+        if system:
+            messages.insert(0, {"role": "system", "content": system})
+        if verify:
+            token_parameter = (
+                "max_completion_tokens" if conn.profile.id == "openai" else "max_tokens"
+            )
+            payload[token_parameter] = 256
+
+    with httpx.Client(timeout=15 if verify else 90, follow_redirects=False) as client:
+        result = client.post(endpoint, headers=headers, json=payload)
+    try:
+        data = result.json()
+    except ValueError:
+        raise ProviderError(result.status_code) from None
+    if not isinstance(data, dict):
+        raise ProviderError(result.status_code)
+    error = data.get("error")
+    if isinstance(error, dict):
+        raise ProviderError(result.status_code, str(error.get("code", "")))
+    if not result.is_success:
+        raise ProviderError(result.status_code)
+    minimax_status = data.get("base_resp") or {}
+    if minimax_status.get("status_code", 0) != 0:
+        raise ProviderError(502, str(minimax_status["status_code"]))
+    try:
+        if conn.profile.protocol == "anthropic":
+            content = "\n".join(
+                block["text"] for block in data["content"] if block["type"] == "text"
+            )
+        else:
+            content = data["choices"][0]["message"].get("content") or ""
+    except (IndexError, KeyError, TypeError):
+        raise ProviderError(502) from None
+    if not isinstance(content, str):
+        raise ProviderError(502)
+    content = re.sub(r"<think>.*?(?:</think>|\Z)", "", content, flags=re.DOTALL | re.IGNORECASE)
+    return content.replace(conn.key, "[已隐藏]").strip()
+
+
+def verify_connection(profile_id: str) -> None:
+    conn = ai_credentials.credential(profile_id)
+    if not conn.key:
+        raise ConfigurationError("请先保存该套餐的 API Key。")
+    _complete(conn, "", "Reply with OK.", verify=True)
+    ai_credentials.mark_verified(conn)
+
 
 SYSTEM_PROMPT = """你是一位资深的模拟电路与放大器故障诊断专家。
 你必须严格遵守【事实锚定（Fact-Grounding）】原则：
@@ -46,51 +108,36 @@ SYSTEM_PROMPT = """你是一位资深的模拟电路与放大器故障诊断专�
    阶次缺失时注明统计范围未知。只有统计阶次相同的 THD 才直接比较。"""
 
 
+def _mock_summary(request: DiagnosisRequest) -> str:
+    metrics = request.metrics
+    frequency = (
+        f"{metrics.freq_fundamental} Hz" if metrics.freq_fundamental is not None else "不可用"
+    )
+    thd = "不可用"
+    if metrics.thd_percent is not None:
+        orders = [str(h.order) for h in metrics.harmonics if h.order >= 2]
+        scope = f"第 {'、'.join(orders)} 阶" if orders else "阶次未知"
+        thd = f"{metrics.thd_percent}%（{scope}）"
+    gain = f"、双通道增益 {metrics.gain_db} dB" if metrics.gain_db is not None else ""
+    return (
+        "【当前 API 通道未配置密钥，以下为本地占位诊断】\n\n"
+        f"- 实测摘要：基频 {frequency}，Vpp {metrics.vpp} V，Vrms {metrics.vrms} V，"
+        f"THD {thd}{gain}（采样点数 {metrics.sample_count}）。\n"
+        "- 通过工具栏的「AI 配置」选择模型并保存对应套餐的 API Key。"
+    )
+
+
 def diagnose_amplifier(request: DiagnosisRequest) -> tuple[str, str, bool]:
-    """Run fact-anchored AI diagnosis via Kimi (OpenAI-compatible API) or return mock notice."""
+    conn = ai_credentials.credential()
+    if not conn.key:
+        return _mock_summary(request), "mock-local", True
+
     metrics_json = json.dumps(request.metrics.model_dump(), ensure_ascii=False, indent=2)
-
-    api_key, _, base_url = kimi_credentials.credential()
-    if not api_key:
-        frequency = request.metrics.freq_fundamental
-        thd = request.metrics.thd_percent
-        frequency_text = f"{frequency} Hz" if frequency is not None else "不可用"
-        thd_text = f"{thd}%" if thd is not None else "不可用"
-        if thd is not None:
-            orders = [str(h.order) for h in request.metrics.harmonics if h.order >= 2]
-            scope = f"第 {'、'.join(orders)} 阶" if orders else "阶次未知"
-            thd_text = f"{thd_text}（{scope}）"
-        gain_text = (
-            f"、双通道增益 {request.metrics.gain_db} dB"
-            if request.metrics.gain_db is not None
-            else ""
-        )
-        mock_summary = (
-            "【未配置 MOONSHOT_API_KEY，当前返回本地事实锚定占位诊断】\n\n"
-            f"- 实测摘要：基频 {frequency_text}，"
-            f"Vpp {request.metrics.vpp} V，Vrms {request.metrics.vrms} V，"
-            f"THD {thd_text}{gain_text}"
-            f"（采样点数 {request.metrics.sample_count}）。\n"
-            "- 下一步：请打开工具栏的「AI 配置」或配置 `MOONSHOT_API_KEY`，"
-            "系统将调用 Kimi 模型结合上述实测指标生成完整故障归因。"
-        )
-        return mock_summary, "mock-local", True
-
     user_prompt = (
         f"波形文件：{request.filename}\n"
         f"电路背景补充：{request.circuit_context or '未提供额外电路背景'}\n\n"
         f"实测物理指标 JSON：\n```json\n{metrics_json}\n```\n\n"
         "请严格依据以上实测数值给出放大电路波形诊断报告。"
     )
-
-    with OpenAI(api_key=api_key, base_url=base_url, timeout=40, max_retries=0) as client:
-        response = client.chat.completions.create(
-            model=settings.kimi_model,
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt.replace(api_key, "[已隐藏]")},
-            ],
-            temperature=0.2,
-        )
-    content = response.choices[0].message.content or "模型未返回有效诊断内容。"
-    return content.replace(api_key, "[已隐藏]"), settings.kimi_model, False
+    content = _complete(conn, SYSTEM_PROMPT, user_prompt)
+    return content or "模型未返回有效诊断内容。", conn.model, False

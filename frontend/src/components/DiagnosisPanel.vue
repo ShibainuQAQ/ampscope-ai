@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 import { downloadReport, saveBlobToDisk } from '../api/client'
 import { extractErrorMessage } from '../api/errors'
 import { useSessionStore } from '../stores/session'
-import { kimiStatus, openKimiSettings } from '../utils/kimiSettings'
+import { aiStatus, openAiSettings } from '../utils/aiSettings'
 import { formatDateTime, formatLiveMetricsSummary } from '../utils/metrics'
 import MarkdownBlock from './MarkdownBlock.vue'
 
@@ -41,8 +41,8 @@ function retryDiagnosis() {
       </span>
     </div>
 
-    <p v-if="kimiStatus?.source === 'none'" class="availability-tip">
-      当前为占位诊断。<button type="button" class="btn-secondary" @click="openKimiSettings">配置 Kimi</button>
+    <p v-if="aiStatus?.source === 'none'" class="availability-tip">
+      当前为占位诊断。<button type="button" class="btn-secondary" @click="openAiSettings">配置 AI</button>
     </p>
 
     <label class="context-label">

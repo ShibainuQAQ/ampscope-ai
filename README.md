@@ -1,20 +1,20 @@
 # AmpScope AI
 
-基于 **FastAPI + Vue 3 + ECharts** 与 **Kimi 大模型** 的放大电路波形交互式诊断工作台。
+基于 **FastAPI + Vue 3 + ECharts** 的放大电路波形交互式诊断工作台，支持选择多家 AI 模型参与诊断。
 
 ## 核心功能
 
 - **自定义 CSV 列映射**：支持各类示波器/仿真导出的 CSV 数据，灵活映射时间列、CH1（输入/输出）及可选 CH2 通道与单位缩放。
 - **虚拟示波器双通道框选**：基于 ECharts 实现双通道波形联动展示、缩放（`dataZoom`）与时间区间框选（`brush`）。
 - **FFT / THD 物理指标实测**：基于选区信号自动计算基频、峰峰值 Vpp、有效值 Vrms、前 N 次谐波幅值、总谐波失真（THD）及双通道增益（dB）。
-- **“事实锚定” AI 故障归因**：调用 Kimi 大模型（兼容 OpenAI 接口），严格依据实测物理指标 JSON 进行放大电路故障推理，禁止脱离实测数据编造结论。
+- **“事实锚定” AI 故障归因**：使用当前选择的 AI 模型，根据实测物理指标和电路背景进行故障推理。
 - **历史回溯**：本地 SQLite 记录每次诊断的波形元信息、映射配置、实测指标与 AI 结论；支持按记录 ID 查看详情，旧记录字段缺失时降级展示。
 - **诊断报告导出**：历史详情与诊断结果可直接生成并下载 Markdown 报告（文件名、列映射、实测指标、模型与 AI 结论，`POST /api/report`），支持报告页预览与复制。
 - **Windows 桌面启动**：通过 `scripts/build_exe.ps1` 打包前端与后端。启动 `.exe` 后在独立窗口中打开工作台，可载入内置样本、回看历史并导出报告。
 
 ## 技术栈
 
-- **后端**：Python 3.12+、FastAPI、Uvicorn、Pydantic v2、NumPy、SciPy、Pandas、OpenAI Python SDK
+- **后端**：Python 3.12+、FastAPI、Uvicorn、Pydantic v2、NumPy、SciPy、Pandas、HTTPX
 - **前端**：Vue 3、TypeScript、Vite、Pinia、Vue Router、ECharts、Axios
 - **存储**：SQLite（标准库 `sqlite3`）
 
@@ -126,13 +126,17 @@ npm.cmd --prefix frontend ci
 
 ## 环境变量说明
 
-Windows 桌面版可以从顶栏的 **AI 配置** 保存、验证或清除 Kimi API Key。应用将桌面密钥保存在当前用户的 Windows 凭据管理器中，使用月之暗面的默认服务地址。没有桌面密钥时，应用仍支持环境变量或本地 `.env`。测试连接读取模型列表，不发送波形或电路背景。验证状态在本次运行内有效。
+Windows 桌面版的 **AI 配置** 支持 GPT、Claude、DeepSeek、Kimi 开放平台、Kimi Code、小米 MiMo、Gemini、GLM 和 MiniMax。先选择供应商、套餐及地区，再从预设中选择模型或手动输入模型 ID，点击「保存并启用」。预设是可选示例，模型权限以提供商控制台为准。
+
+Kimi Code 与 Kimi 开放平台、小米 MiMo Token Plan 与按量付费分别使用各自的官方端点。MiniMax 的订阅 Key 与按量 Key 也按通道分开保存。Google 入口使用 AI Studio API Key，Claude 入口使用 Anthropic API Key。智谱提供开放平台通道，GLM Coding Plan 仅供官方指定环境使用。订阅渠道可能限制应用或使用场景，以服务商的套餐条件为准。
+
+密钥按 API 通道存放在当前用户的 Windows 凭据管理器。切换通道不会复用上一条通道的密钥。旧版窗口已保存的 Kimi 密钥继续供国内开放平台使用；`MOONSHOT_API_KEY`、`KIMI_MODEL` 和 `KIMI_BASE_URL` 仍可用于该通道的本地配置。「测试模型」会向选定模型发送一条简短消息，可能消耗少量额度，波形和电路背景不参与测试。验证状态在本次运行内有效。
 
 | 变量名 | 默认值 | 说明 |
 | --- | --- | --- |
 | `MOONSHOT_API_KEY` | 空 | Kimi（Moonshot）API Key，请勿提交真实密钥 |
 | `KIMI_BASE_URL` | `https://api.moonshot.cn/v1` | Kimi OpenAI 兼容接口地址 |
-| `KIMI_MODEL` | `kimi-k2-turbo-preview` | 使用的模型名称 |
+| `KIMI_MODEL` | `kimi-k2.6` | 国内 Kimi 开放平台的默认模型 |
 | `DATA_DIR` | `./data` | 上传 CSV 与 SQLite 历史库存放目录 |
 | `CORS_ORIGINS` | `http://localhost:5173` | 允许跨域来源，多个可用逗号分隔 |
 

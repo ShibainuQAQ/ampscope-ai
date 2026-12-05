@@ -10,7 +10,7 @@ class Settings(BaseSettings):
 
     moonshot_api_key: str = ""
     kimi_base_url: str = "https://api.moonshot.cn/v1"
-    kimi_model: str = "kimi-k2-turbo-preview"
+    kimi_model: str = "kimi-k2.6"
     data_dir: Path = Path("./data")
     cors_origins: str = "http://localhost:5173"
 
