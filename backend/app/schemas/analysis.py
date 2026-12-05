@@ -123,3 +123,9 @@ class HistoryRecord(BaseModel):
     metrics: dict[str, Any]
     diagnosis: str
     model: str
+
+
+class ReportRequest(BaseModel):
+    """Request payload for exporting a Markdown diagnosis report."""
+
+    record_id: int = Field(ge=1, description="诊断历史记录 ID")

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   fetchHistory,
   fetchMetrics,
@@ -31,6 +31,26 @@ function createEmptyMapping(): ColumnMapping {
   }
 }
 
+/** Snapshot of the data context that produced one AI diagnosis result. */
+export interface DiagnosisContext {
+  fileId: string | null
+  filename: string
+  mapping: ColumnMapping | null
+  selection: SelectionRange | null
+}
+
+function fingerprintOf(context: {
+  fileId: string | null
+  mapping: ColumnMapping | null
+  selection: SelectionRange | null
+}): string {
+  return JSON.stringify({
+    fileId: context.fileId ?? null,
+    mapping: context.mapping ?? null,
+    selection: context.selection ?? null,
+  })
+}
+
 export const useSessionStore = defineStore('session', () => {
   const fileId = ref<string | null>(null)
   const filename = ref<string>('')
@@ -46,6 +66,9 @@ export const useSessionStore = defineStore('session', () => {
   const waveform = ref<WaveformResponse | null>(null)
   const metrics = ref<MetricsResult | null>(null)
   const diagnosis = ref<DiagnosisResponse | null>(null)
+  const diagnosisContext = ref<DiagnosisContext | null>(null)
+  const diagnosisError = ref<string | null>(null)
+  const diagnosisReceivedAt = ref<string | null>(null)
   const circuitContext = ref<string>('')
   const historyList = ref<HistoryRecord[]>([])
 
@@ -60,6 +83,42 @@ export const useSessionStore = defineStore('session', () => {
   const analysisError = ref<string | null>(null)
   const selectionError = ref<string | null>(null)
 
+  /** Whether a diagnosis can be triggered right now (valid metrics, no request in flight). */
+  const canDiagnose = computed<boolean>(() => metrics.value !== null && !diagnosing.value)
+
+  /**
+   * True when the displayed diagnosis result belongs to an older file / mapping /
+   * selection context than the one currently shown on the workbench.
+   */
+  const diagnosisIsStale = computed<boolean>(() => {
+    if (!diagnosis.value || !diagnosisContext.value) return false
+    const current = fingerprintOf({
+      fileId: fileId.value,
+      mapping: mapping.value,
+      selection: selection.value,
+    })
+    return current !== fingerprintOf(diagnosisContext.value)
+  })
+
+  /** Human readable description of the context that produced the current result. */
+  const diagnosisContextLabel = computed<string>(() => {
+    const context = diagnosisContext.value
+    if (!context) return ''
+    const parts: string[] = [context.filename || '未命名文件']
+    if (context.selection?.t_start != null && context.selection?.t_end != null) {
+      parts.push(
+        `选区 [${context.selection.t_start.toExponential(3)} s, ` +
+          `${context.selection.t_end.toExponential(3)} s]`,
+      )
+    } else {
+      parts.push('全量数据')
+    }
+    if (context.mapping?.ch1_col) {
+      parts.push(`CH1=${context.mapping.ch1_col}`)
+    }
+    return parts.join(' · ')
+  })
+
   function invalidateResults() {
     contextVersion += 1
     metricsSeq += 1
@@ -67,6 +126,9 @@ export const useSessionStore = defineStore('session', () => {
     metrics.value = null
     selection.value = null
     diagnosis.value = null
+    diagnosisContext.value = null
+    diagnosisError.value = null
+    diagnosisReceivedAt.value = null
     analysisError.value = null
     selectionError.value = null
   }
@@ -262,22 +324,35 @@ export const useSessionStore = defineStore('session', () => {
   const loadWaveformAndMetrics = applyMapping
 
   async function triggerDiagnosis() {
-    if (!metrics.value) {
+    if (!metrics.value || diagnosing.value) {
       return
     }
     diagnosing.value = true
-    errorMessage.value = null
+    diagnosisError.value = null
+
+    const context: DiagnosisContext = {
+      fileId: fileId.value,
+      filename: filename.value || 'waveform.csv',
+      mapping: { ...mapping.value },
+      selection: selection.value ? { ...selection.value } : null,
+    }
+
     try {
+      // A result in flight keeps its own context snapshot: if the user switches
+      // file / mapping / selection meanwhile, the panel marks the result stale
+      // instead of silently attributing it to the new context.
       diagnosis.value = await runDiagnosis({
-        file_id: fileId.value,
-        filename: filename.value || 'waveform.csv',
-        mapping: mapping.value,
-        selection: selection.value,
+        file_id: context.fileId,
+        filename: context.filename,
+        mapping: context.mapping,
+        selection: context.selection,
         metrics: metrics.value,
         circuit_context: circuitContext.value,
       })
+      diagnosisContext.value = context
+      diagnosisReceivedAt.value = new Date().toISOString()
     } catch (err: unknown) {
-      errorMessage.value = err instanceof Error ? err.message : 'AI 诊断请求失败'
+      diagnosisError.value = extractErrorMessage(err, 'AI 诊断请求失败')
     } finally {
       diagnosing.value = false
     }
@@ -289,7 +364,7 @@ export const useSessionStore = defineStore('session', () => {
     try {
       historyList.value = await fetchHistory()
     } catch (err: unknown) {
-      errorMessage.value = err instanceof Error ? err.message : '加载历史记录失败'
+      errorMessage.value = extractErrorMessage(err, '加载历史记录失败')
     } finally {
       loading.value = false
     }
@@ -308,6 +383,12 @@ export const useSessionStore = defineStore('session', () => {
     waveform,
     metrics,
     diagnosis,
+    diagnosisContext,
+    diagnosisError,
+    diagnosisReceivedAt,
+    diagnosisIsStale,
+    diagnosisContextLabel,
+    canDiagnose,
     circuitContext,
     historyList,
     loading,

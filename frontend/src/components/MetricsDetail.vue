@@ -1,0 +1,164 @@
+<script setup lang="ts">
+import { formatNumber, type SafeMetrics } from '../utils/metrics'
+
+const props = defineProps<{
+  metrics: SafeMetrics | null
+}>()
+
+const distortionChannels = (): Array<{
+  name: string
+  evidence: NonNullable<SafeMetrics['distortion']>['ch1']
+}> => {
+  if (!props.metrics?.distortion) return []
+  const channels: Array<{
+    name: string
+    evidence: NonNullable<SafeMetrics['distortion']>['ch1']
+  }> = [{ name: 'CH1', evidence: props.metrics.distortion.ch1 }]
+  if (props.metrics.distortion.ch2) {
+    channels.push({ name: 'CH2', evidence: props.metrics.distortion.ch2 })
+  }
+  return channels
+}
+</script>
+
+<template>
+  <section class="metrics-detail">
+    <p v-if="!metrics" class="muted-tip">该记录未保存实测物理指标。</p>
+    <template v-else>
+      <div class="metric-grid">
+        <div class="metric-item">
+          <span class="label">基频</span>
+          <strong>{{ formatNumber(metrics.freqFundamental, 2, 'Hz') }}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">峰峰值 Vpp</span>
+          <strong>{{ formatNumber(metrics.vpp, 4, 'V') }}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">有效值 Vrms</span>
+          <strong>{{ formatNumber(metrics.vrms, 4, 'V') }}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">THD</span>
+          <strong>{{ metrics.thdText }}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">通道增益（CH1/CH2）</span>
+          <strong>{{ formatNumber(metrics.gainDb, 2, 'dB') }}</strong>
+        </div>
+        <div class="metric-item">
+          <span class="label">样本数</span>
+          <strong>{{ formatNumber(metrics.sampleCount, 0) }}</strong>
+        </div>
+      </div>
+
+      <p v-if="metrics.spectrumUnavailableReason" class="reason-tip">
+        频谱指标说明：{{ metrics.spectrumUnavailableReason }}
+      </p>
+
+      <div class="sub-block">
+        <h3>谐波分量</h3>
+        <p v-if="metrics.harmonics.length === 0" class="muted-tip">该记录未保存谐波数据。</p>
+        <table v-else class="data-table">
+          <thead>
+            <tr>
+              <th>阶次</th>
+              <th>频率</th>
+              <th>幅值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="harmonic in metrics.harmonics" :key="harmonic.order">
+              <td>{{ harmonic.order }}</td>
+              <td>{{ formatNumber(harmonic.frequencyHz, 2, 'Hz') }}</td>
+              <td>{{ formatNumber(harmonic.amplitudeV, 4, 'V') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div v-if="metrics.distortion" class="sub-block">
+        <h3>波形失真证据（时间域）</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>通道</th>
+              <th>正峰值</th>
+              <th>负峰值</th>
+              <th>半波不对称</th>
+              <th>顶部平坦度</th>
+              <th>底部平坦度</th>
+              <th>过零平坦度</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="channel in distortionChannels()" :key="channel.name">
+              <td>{{ channel.name }}</td>
+              <td>{{ formatNumber(channel.evidence?.positivePeakV, 4, 'V') }}</td>
+              <td>{{ formatNumber(channel.evidence?.negativePeakV, 4, 'V') }}</td>
+              <td>{{ formatNumber(channel.evidence?.halfWaveAsymmetryPercent, 2, '%') }}</td>
+              <td>{{ formatNumber(channel.evidence?.upperFlatnessPercent, 2, '%') }}</td>
+              <td>{{ formatNumber(channel.evidence?.lowerFlatnessPercent, 2, '%') }}</td>
+              <td>
+                {{ formatNumber(channel.evidence?.zeroCrossingFlatnessPercent, 2, '%') }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.metrics-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.55rem;
+}
+.metric-item {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.metric-item .label {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+.reason-tip {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #fbbf24;
+}
+.sub-block h3 {
+  font-size: 0.85rem;
+  margin: 0 0 0.4rem;
+  color: #cbd5e1;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+.data-table th,
+.data-table td {
+  border: 1px solid #1e293b;
+  padding: 0.32rem 0.45rem;
+  text-align: left;
+  white-space: nowrap;
+}
+.data-table th {
+  background: #0f172a;
+  color: #94a3b8;
+  font-weight: 500;
+}
+</style>

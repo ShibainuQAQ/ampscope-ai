@@ -1,9 +1,40 @@
-from fastapi import APIRouter, FastAPI
+from pathlib import Path
+
+from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import analysis, diagnosis, health, history, report, upload
 from app.core.config import settings
+
+
+def _mount_frontend(app: FastAPI, static_dir: Path) -> None:
+    """Serve the built frontend with an SPA fallback for client-side routes.
+
+    Static hosting (including the PyInstaller EXE) needs to answer deep links
+    such as ``/history/3`` or ``/report/3`` with ``index.html`` so that the Vue
+    router, not the file server, resolves the route.
+    """
+
+    assets_dir = static_dir / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    index_file = static_dir / "index.html"
+
+    @app.get("/", include_in_schema=False)
+    def serve_index() -> FileResponse:
+        return FileResponse(index_file)
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str) -> FileResponse:
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        candidate = static_dir / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(index_file)
 
 
 def create_app() -> FastAPI:
@@ -33,7 +64,7 @@ def create_app() -> FastAPI:
 
     static_dir = settings.static_dir
     if (static_dir / "index.html").is_file():
-        app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
+        _mount_frontend(app, static_dir)
 
     return app
 
