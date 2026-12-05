@@ -3,7 +3,7 @@ const flakes = Array.from({ length: 28 }, (_, index) => {
   const duration = 17 + (index * 5) % 14
   return {
     left: `${((index * 11) % 29 + 0.5) / 29 * 100}%`,
-    size: `${2 + (index % 4)}px`,
+    size: `${3 + (index % 4)}px`,
     duration: `${duration}s`,
     delay: `-${((index * 13) % 29) / 29 * duration}s`,
     drift: `${index % 2 === 0 ? -28 : 36}px`,
@@ -42,8 +42,9 @@ const flakes = Array.from({ length: 28 }, (_, index) => {
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 1px 3px rgba(111, 133, 145, 0.38);
+  background: #a9c0d0;
+  border: 1px solid #7795ab;
+  box-shadow: 0 1px 2px rgba(80, 111, 134, 0.32);
   animation: snowfall var(--duration) linear var(--delay) infinite;
 }
 
