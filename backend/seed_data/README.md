@@ -1,8 +1,10 @@
 # 内置波形样本
 
-此目录预留四组放大电路波形 CSV，供后续开发接入。
+此目录含四组合成波形，用于演示和对照验收。
 
-- 正常放大
-- 饱和削顶失真
-- 截止削底失真
-- 交越失真
+- `normal.csv`：正常放大。
+- `saturation_clip.csv`：CH2 顶部饱和削顶。
+- `cutoff_clip.csv`：CH2 底部截止削底。
+- `crossover.csv`：CH2 过零死区。
+
+生成方法见 [样本生成说明](../../scripts/sample_generation/README.md)。
