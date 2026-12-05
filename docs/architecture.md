@@ -37,7 +37,19 @@ flowchart LR
 | `POST` | `/api/diagnosis` | 事实锚定 AI 诊断 | `filename`, `metrics`, `circuit_context` | `summary`, `model`, `is_mock`, `history_id` |
 | `GET` | `/api/history` | 获取诊断历史列表 | `limit` (query) | `HistoryRecord[]` |
 | `GET` | `/api/history/{id}` | 获取单条诊断详情 | `record_id` (path) | `HistoryRecord` |
-| `POST` | `/api/report` | 导出诊断报告（TODO） | - | `501 Not Implemented` |
+| `POST` | `/api/report` | 导出诊断报告 | `record_id` | `text/markdown` 附件（`ampscope-report-{id}.md`） |
+| `GET` | `/api/report/{id}` | 直接下载诊断报告 | `record_id` (path) | 同上（浏览器直接下载） |
+
+> 静态托管（含 PyInstaller EXE）时，`/history/:id`、`/report/:id` 等前端路由由 SPA fallback 回退到 `index.html`；`/api/*` 未命中时仍返回 404 JSON。
+
+## 前端路由
+
+| 路径 | 页面 | 说明 |
+| --- | --- | --- |
+| `/` | 诊断工作台 | 上传、列映射、示波器交互、指标与 AI 诊断 |
+| `/history` | 诊断历史列表 | 空/加载/失败状态，点击进入详情 |
+| `/history/:id` | 诊断记录详情 | 列映射、完整实测指标、AI 结论；缺失字段降级展示 |
+| `/report/:id` | 诊断报告预览与导出 | 后端 Markdown 报告预览、下载与复制 |
 
 ## 事实锚定（Fact-Grounding）原则
 
@@ -49,5 +61,5 @@ flowchart LR
 
 1. **完善列映射与单位预设**：支持常见示波器（Rigol / Tektronix / Keysight / Multisim）导出格式一键识别。
 2. **增强信号指标**：补充直流偏置、上升/下降时间、削波对称度与相位差测量。
-3. **诊断报告导出**：实现 `/api/report`，生成包含波形截图、频谱表与 AI 归因的 Markdown / PDF 报告。
+3. **诊断报告增强**：Markdown 导出（`/api/report`）已实现；后续可扩展波形截图与 PDF（需在历史表补充选区与波形快照字段）。
 4. **桌面端一键打包**：完善 `scripts/build_exe.ps1` 与 PyInstaller spec，将前端静态资源打入单文件可执行程序。
