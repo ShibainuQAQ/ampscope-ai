@@ -13,8 +13,8 @@ let active = false
 
 function render() {
   frame = 0
-  x += (targetX - x) * .46
-  y += (targetY - y) * .46
+  x += (targetX - x) * .33
+  y += (targetY - y) * .33
   halo.value?.style.setProperty('transform', `translate3d(${x}px, ${y}px, 0)`)
   if (Math.hypot(targetX - x, targetY - y) > .6) frame = requestAnimationFrame(render)
 }
@@ -42,7 +42,7 @@ function follow(event: PointerEvent) {
   halo.value?.toggleAttribute('data-dragging', dragging)
   if (!frame) frame = requestAnimationFrame(render)
   clearTimeout(idle)
-  if (!dragging) idle = window.setTimeout(hide, 280)
+  if (!dragging) idle = window.setTimeout(hide, 380)
 }
 
 onMounted(() => {
@@ -79,21 +79,35 @@ onBeforeUnmount(() => {
   z-index: 100;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 140ms ease-out;
+  transition: opacity 200ms ease-out;
 }
 .pointer-halo[data-visible] { opacity: 1; }
 .pointer-halo span {
   position: absolute;
-  width: 17px;
-  height: 17px;
-  border: 1px solid color-mix(in srgb, var(--as-accent-soft) 68%, transparent);
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid color-mix(in srgb, var(--as-accent-soft) 88%, transparent);
   border-radius: 50%;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--as-accent-soft) 35%, transparent);
   transform: translate(-50%, -50%);
-  transition: transform 140ms ease-out, border-color 140ms ease-out;
+  transition: transform 230ms cubic-bezier(.16, 1, .3, 1), border-color 180ms ease-out;
+}
+.pointer-halo span::after {
+  position: absolute;
+  inset: -2px;
+  border: 1px solid var(--as-accent-soft);
+  border-radius: inherit;
+  content: '';
+  opacity: 0;
 }
 .pointer-halo[data-dragging] span {
-  transform: translate(-50%, -50%) scale(1.24);
+  transform: translate(-50%, -50%) scale(1.45);
   border-color: var(--as-accent-soft);
+}
+.pointer-halo[data-dragging] span::after { animation: halo-pulse 620ms ease-out both; }
+@keyframes halo-pulse {
+  from { opacity: .75; transform: scale(.9); }
+  to { opacity: 0; transform: scale(1.85); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pointer-halo { display: none; }
