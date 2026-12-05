@@ -9,7 +9,10 @@ from app.schemas.analysis import (
 
 MAX_STEP_DEVIATION = 0.10
 MIN_FFT_SAMPLES = 16
-MIN_CYCLES = 4
+MIN_FUNDAMENTAL_CYCLES = 4
+MIN_THD_CYCLES = 8
+CYCLE_ESTIMATION_TOLERANCE = 0.02
+MAX_FUNDAMENTAL_HARMONIC_ORDER = 12
 MIN_AC_VPP = 1e-6
 HARMONIC_BIN_TOLERANCE = 0.4
 
@@ -54,7 +57,7 @@ def _refine_peak(mags: np.ndarray, peak: int) -> float:
     return peak + float(np.clip(offset, -0.5, 0.5))
 
 
-def _fundamental_bin(mags: np.ndarray, strongest: int, max_harmonics: int) -> float | None:
+def _fundamental_bin(mags: np.ndarray, strongest: int) -> float | None:
     peak_indices = np.flatnonzero(
         (mags[1:-1] > mags[:-2]) & (mags[1:-1] >= mags[2:])
         & (mags[1:-1] >= 0.05 * mags[strongest])
@@ -65,7 +68,7 @@ def _fundamental_bin(mags: np.ndarray, strongest: int, max_harmonics: int) -> fl
     for candidate in peaks[peaks <= strongest_bin]:
         orders = np.rint(strong_peaks / candidate)
         if np.all(
-            (orders >= 1) & (orders <= max_harmonics)
+            (orders >= 1) & (orders <= MAX_FUNDAMENTAL_HARMONIC_ORDER)
             & (np.abs(strong_peaks - orders * candidate) <= HARMONIC_BIN_TOLERANCE)
         ):
             return float(candidate)
@@ -86,16 +89,18 @@ def _spectrum(
     peak = int(np.argmax(mags[1:])) + 1
     if peak >= len(mags) - 1:
         return None, None, [], "fundamental_near_nyquist"
-    peak_bin = _fundamental_bin(mags, peak, max_harmonics)
+    peak_bin = _fundamental_bin(mags, peak)
     if peak_bin is None:
         return None, None, [], "ambiguous_fundamental"
-    if round(peak_bin) < MIN_CYCLES:
+    if round(peak_bin) < MIN_FUNDAMENTAL_CYCLES:
         return None, None, [], "too_few_cycles"
     fundamental = peak_bin / (count * dt)
     energy_scale = 4 / (count * float(np.sum(window**2)))
     harmonics = []
     amplitudes = []
-    for order in range(1, max_harmonics + 1):
+    thd_window_is_long_enough = peak_bin >= MIN_THD_CYCLES - CYCLE_ESTIMATION_TOLERANCE
+    last_order = max_harmonics if thd_window_is_long_enough else 1
+    for order in range(1, last_order + 1):
         target = order * peak_bin
         center_bin = round(target)
         if target >= count / 2 or center_bin + 2 >= (count + 1) // 2:
@@ -107,6 +112,8 @@ def _spectrum(
             order=order, frequency_hz=order * fundamental, amplitude_v=amplitude
         ))
 
+    if not thd_window_is_long_enough:
+        return fundamental, None, harmonics, "too_few_cycles_for_thd"
     if len(amplitudes) < 2 or amplitudes[0] <= 1e-15:
         return fundamental, None, harmonics, "harmonics_near_nyquist"
     thd = 100 * float(np.linalg.norm(amplitudes[1:])) / amplitudes[0]

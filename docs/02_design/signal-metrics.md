@@ -5,8 +5,8 @@
 ## 频谱与采样质量
 
 - 重复或倒序时间戳返回 `400`。以整份记录的中位步长为参考，选区相邻步长偏离参考超过 10% 时返回 `400`。其余可辨识的步长波动用线性插值统一到等间隔。Vpp、Vrms 和增益仍使用原始选区样本。
-- 频谱使用 Hann 窗和 FFT。用已观测到的频峰作候选并进行对数幅度插值，选择能解释显著强峰的最低候选频率。强峰之间缺乏共同的谐波关系时返回 `ambiguous_fundamental`。谐波用预期频率附近五个频点的能量估算。THD 汇总奈奎斯特频率以内可测的第 2 至第 5 阶谐波。
-- 少于 16 点、峰峰值低于 1 µV、主峰落在前 3 个频点或接近奈奎斯特频率时，相应频谱指标返回 `null`。`spectrum_unavailable_reason` 用 `too_few_samples`、`near_dc`、`too_few_cycles`、`fundamental_near_nyquist` 或 `harmonics_near_nyquist` 说明原因。可测的 Vpp、Vrms 和其他数值仍返回。建议验收用至少 4 周期且采样充分的信号。
+- 频谱使用 Hann 窗和 FFT。用已观测到的频峰作候选并进行对数幅度插值，最多检查 12 阶谐波关系，选择能解释显著强峰的最低候选频率。强峰之间缺乏共同的谐波关系时返回 `ambiguous_fundamental`。谐波用预期频率附近五个频点的能量估算。THD 汇总奈奎斯特频率以内可测的第 2 至第 5 阶谐波。
+- 少于 16 点、峰峰值低于 1 µV、基频所在频点不足 4 个周期或接近奈奎斯特频率时，相应频谱指标返回 `null`。能识别基频且估计周期数不足约 8 个时，保留基频和基波幅值，THD 返回 `null`，原因为 `too_few_cycles_for_thd`。其他原因包括 `too_few_samples`、`near_dc`、`too_few_cycles`、`fundamental_near_nyquist` 和 `harmonics_near_nyquist`。可测的 Vpp、Vrms 和其他数值仍返回。
 
 ## 按通道返回的证据
 
