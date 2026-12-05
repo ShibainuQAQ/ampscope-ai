@@ -158,7 +158,7 @@ function applyMapping() {
       </div>
 
       <label class="field">
-        <span>CH1 列 (主通道 / 输出)</span>
+        <span>CH1 列（主通道）</span>
         <select v-model="store.draftMapping.ch1_col">
           <option value="" disabled>请选择 CH1 列</option>
           <option v-for="col in store.columns" :key="col" :value="col">{{ col }}</option>
@@ -194,7 +194,7 @@ function applyMapping() {
       </div>
 
       <label class="field">
-        <span>CH2 列 (可选 / 输入参考)</span>
+        <span>CH2 列（可选）</span>
         <select v-model="store.draftMapping.ch2_col">
           <option :value="null">无 (单通道)</option>
           <option v-for="col in store.columns" :key="col" :value="col">{{ col }}</option>

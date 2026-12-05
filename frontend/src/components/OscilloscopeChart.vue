@@ -94,6 +94,10 @@ function handleClearSelection() {
   emit('select-range', null)
 }
 
+function resetZoom() {
+  chartInstance?.dispatchAction({ type: 'dataZoom', start: 0, end: 100 })
+}
+
 function renderChart() {
   if (!chartInstance) {
     return
@@ -105,14 +109,14 @@ function renderChart() {
   }
 
   const isClaude = props.theme === 'claude'
-  const ch1Color = isClaude ? '#EE8B6B' : '#38bdf8'
+  const ch1Color = isClaude ? '#9ed9bc' : '#38bdf8'
   const ch2Color = isClaude ? '#E8B64A' : '#facc15'
-  const bgColor = isClaude ? '#121110' : '#0b1120'
-  const gridColor = isClaude ? '#262421' : '#1e293b'
-  const axisLabelColor = isClaude ? '#A39E93' : '#94a3b8'
+  const bgColor = isClaude ? '#111719' : '#0b1120'
+  const gridColor = isClaude ? '#293335' : '#1e293b'
+  const axisLabelColor = isClaude ? '#a1b0a9' : '#94a3b8'
   const legendColor = isClaude ? '#F2EFE9' : '#e2e8f0'
-  const brushColor = isClaude ? 'rgba(217, 119, 87, 0.2)' : 'rgba(56, 189, 248, 0.2)'
-  const brushBorder = isClaude ? '#D97757' : '#38bdf8'
+  const brushColor = isClaude ? 'rgba(158, 217, 188, 0.16)' : 'rgba(56, 189, 248, 0.2)'
+  const brushBorder = isClaude ? '#9ed9bc' : '#38bdf8'
 
   const { time, ch1, ch2 } = props.waveform
   const hasCh2 = Boolean(ch2 && ch2.length === time.length)
@@ -126,6 +130,7 @@ function renderChart() {
       showSymbol: false,
       sampling: 'lttb',
       lineStyle: { width: 1.6, color: ch1Color },
+      itemStyle: { color: ch1Color },
       data: ch1SeriesData,
     },
   ]
@@ -149,6 +154,7 @@ function renderChart() {
       showSymbol: false,
       sampling: 'lttb',
       lineStyle: { width: 1.6, color: ch2Color },
+      itemStyle: { color: ch2Color },
       data: time.map((t, idx) => [t, ch2[idx]]),
     })
 
@@ -165,6 +171,7 @@ function renderChart() {
 
   chartInstance.setOption(
     {
+      animation: false,
       backgroundColor: bgColor,
       tooltip: {
         trigger: 'axis',
@@ -175,15 +182,7 @@ function renderChart() {
         data: hasCh2 ? ['CH1 (V)', 'CH2 (V)'] : ['CH1 (V)'],
         textStyle: { color: legendColor },
       },
-      toolbox: {
-        top: 4,
-        right: 8,
-        feature: {
-          brush: { type: ['lineX', 'clear'] },
-          restore: {},
-        },
-        iconStyle: { borderColor: axisLabelColor },
-      },
+      toolbox: { show: false },
       brush: {
         xAxisIndex: 0,
         brushMode: 'single',
@@ -194,10 +193,13 @@ function renderChart() {
           borderColor: brushBorder,
         },
       },
-      grid: { left: 60, right: hasCh2 ? 60 : 24, top: 48, bottom: 72 },
+      grid: { left: 60, right: hasCh2 ? 60 : 24, top: 48, bottom: 84 },
       xAxis: {
         type: 'value',
-        name: 'Time (s)',
+        name: '时间 (s)',
+        nameLocation: 'middle',
+        nameGap: 25,
+        nameTextStyle: { color: axisLabelColor },
         axisLabel: { color: axisLabelColor },
         splitLine: { lineStyle: { color: gridColor } },
       },
@@ -286,8 +288,9 @@ onBeforeUnmount(() => {
 <template>
   <section class="panel-card osc-panel">
     <div class="osc-header">
-      <h2 class="panel-title osc-title">虚拟示波器</h2>
+      <h2 class="panel-title osc-title">示波器</h2>
       <div class="osc-controls">
+        <button type="button" class="btn-secondary" :disabled="!waveform" @click="resetZoom">复位缩放</button>
         <button
           type="button"
           class="btn-secondary"
@@ -332,7 +335,7 @@ onBeforeUnmount(() => {
     <div class="osc-stage">
       <div ref="chartContainer" class="osc-canvas" />
       <div v-if="!waveform" class="osc-empty-overlay">
-        上传 CSV 并点击“应用映射并渲染波形”后显示波形
+        <div><strong>等待波形输入</strong><p>打开 CSV 或从工具栏载入内置样本</p></div>
       </div>
     </div>
   </section>
@@ -392,11 +395,11 @@ onBeforeUnmount(() => {
 .osc-stage {
   position: relative;
   width: 100%;
-  height: 420px;
+  height: clamp(310px, 63vh, 660px);
 }
 .osc-canvas {
   width: 100%;
-  height: 420px;
+  height: 100%;
 }
 .osc-empty-overlay {
   position: absolute;
@@ -406,8 +409,13 @@ onBeforeUnmount(() => {
   justify-content: center;
   color: var(--as-muted);
   background: var(--as-input-bg);
-  border: 1px dashed var(--as-border-strong);
-  border-radius: 8px;
+  background-image: linear-gradient(var(--as-border) 1px, transparent 1px), linear-gradient(90deg, var(--as-border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border: 1px solid var(--as-border);
+  border-radius: 5px;
   pointer-events: none;
 }
+.osc-empty-overlay div { padding: 18px 24px; background: var(--as-input-bg); text-align: center; }
+.osc-empty-overlay strong { color: var(--as-text); font-size: 16px; }
+.osc-empty-overlay p { margin: 5px 0 0; font-size: 12px; }
 </style>

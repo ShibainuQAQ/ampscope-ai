@@ -30,7 +30,7 @@ function triggerSelect() {
 
 <template>
   <section class="panel-card">
-    <h2 class="panel-title">1. 上传波形 CSV</h2>
+    <h2 class="panel-title">数据源</h2>
     <input
       ref="fileInput"
       type="file"
@@ -71,7 +71,8 @@ function triggerSelect() {
       <p><strong>列数：</strong>{{ store.columns.length }}</p>
     </div>
 
-    <div v-if="store.previewRows.length > 0" class="preview-table-wrap">
+    <details v-if="store.previewRows.length > 0" class="preview-table-wrap">
+      <summary>预览数据</summary>
       <table class="preview-table">
         <thead>
           <tr>
@@ -84,7 +85,7 @@ function triggerSelect() {
           </tr>
         </tbody>
       </table>
-    </div>
+    </details>
   </section>
 </template>
 
@@ -139,6 +140,12 @@ function triggerSelect() {
   margin-top: 0.75rem;
   overflow-x: auto;
   max-height: 180px;
+}
+.preview-table-wrap summary {
+  cursor: pointer;
+  font-size: .8rem;
+  color: var(--as-text-sec);
+  padding-block: 4px;
 }
 .preview-table {
   width: 100%;

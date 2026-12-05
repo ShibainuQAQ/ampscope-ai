@@ -152,10 +152,6 @@ async function copyMarkdown() {
     </div>
 
     <template v-else>
-      <p class="report-source">
-        本报告由后端 <code>/api/report</code> 依据诊断记录 #{{ recordId }}
-        生成，包含文件名、列映射、实测指标与诊断结论；下载文件与下方预览内容一致。
-      </p>
       <div class="report-paper">
         <MarkdownBlock :source="markdown" empty-text="该记录未生成报告内容。" />
       </div>
@@ -252,20 +248,9 @@ async function copyMarkdown() {
   border: 1px dashed #7f1d1d;
   color: #fca5a5;
 }
-.report-source {
-  margin: 0 0 0.7rem;
-  font-size: 0.76rem;
-  color: #64748b;
-}
-.report-source code {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 4px;
-  padding: 0 0.25rem;
-}
 .report-paper {
-  background: #0b1220;
-  border: 1px solid #1e293b;
+  background: var(--as-sub-bg);
+  border: 1px solid var(--as-border);
   border-radius: 8px;
   padding: 1rem 1.15rem;
 }

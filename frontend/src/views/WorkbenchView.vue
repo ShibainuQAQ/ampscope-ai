@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import ColumnMapper from '../components/ColumnMapper.vue'
 import CsvUploader from '../components/CsvUploader.vue'
 import DiagnosisPanel from '../components/DiagnosisPanel.vue'
@@ -8,6 +9,7 @@ import { useSessionStore } from '../stores/session'
 import { uiTheme } from '../utils/theme'
 
 const store = useSessionStore()
+const sourceOpen = ref(true)
 </script>
 
 <template>
@@ -16,13 +18,18 @@ const store = useSessionStore()
       {{ store.errorMessage }}
     </div>
 
-    <div class="workbench-grid">
+    <div class="workbench-grid" :class="{ 'source-collapsed': !sourceOpen }">
       <aside class="col-left">
-        <CsvUploader />
-        <ColumnMapper />
+        <button class="source-toggle btn-secondary" :aria-expanded="sourceOpen" aria-controls="source-controls" @click="sourceOpen = !sourceOpen">
+          {{ sourceOpen ? '收起数据源' : '展开数据源' }}
+        </button>
+        <div v-show="sourceOpen" id="source-controls" class="source-controls">
+          <CsvUploader />
+          <ColumnMapper />
+        </div>
       </aside>
 
-      <main class="col-center">
+      <div class="col-center">
         <OscilloscopeChart
           :waveform="store.waveform"
           :selection="store.selection"
@@ -31,7 +38,7 @@ const store = useSessionStore()
           :theme="uiTheme"
           @select-range="store.updateSelection($event)"
         />
-      </main>
+      </div>
 
       <aside class="col-right">
         <MetricsPanel :metrics="store.metrics" :selection="store.selection" />
@@ -57,19 +64,29 @@ const store = useSessionStore()
 }
 .workbench-grid {
   display: grid;
-  grid-template-columns: 300px 1fr 360px;
-  gap: 1rem;
+  grid-template-columns: minmax(190px, .8fr) minmax(0, 2.6fr) minmax(250px, 1fr);
+  gap: 10px;
   align-items: start;
 }
+.workbench-grid.source-collapsed { grid-template-columns: 100px minmax(0, 1fr) minmax(250px, 27%); }
 .col-left,
+.source-controls,
 .col-right {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 10px;
+  min-width: 0;
 }
-@media (max-width: 1200px) {
-  .workbench-grid {
-    grid-template-columns: 1fr;
-  }
+.source-toggle { align-self: start; }
+.col-center { min-width: 0; }
+@media (max-width: 1120px) {
+  .workbench-grid { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); }
+  .workbench-grid.source-collapsed { grid-template-columns: 100px minmax(0, 1fr); }
+  .col-right { grid-column: 2; }
+}
+@media (max-width: 690px) {
+  .workbench-grid, .workbench-grid.source-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .col-center { grid-row: 1; }
+  .col-right { grid-column: 1; }
 }
 </style>

@@ -31,8 +31,8 @@ def _mount_frontend(app: FastAPI, static_dir: Path) -> None:
     def serve_spa(full_path: str) -> FileResponse:
         if full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not Found")
-        candidate = static_dir / full_path
-        if full_path and candidate.is_file():
+        candidate = (static_dir / full_path).resolve()
+        if full_path and candidate.is_relative_to(static_dir.resolve()) and candidate.is_file():
             return FileResponse(candidate)
         return FileResponse(index_file)
 
@@ -61,6 +61,9 @@ def create_app() -> FastAPI:
     api_router.include_router(history.router)
     api_router.include_router(report.router)
     app.include_router(api_router)
+
+    if settings.seed_data_dir.is_dir():
+        app.mount("/samples", StaticFiles(directory=settings.seed_data_dir), name="samples")
 
     static_dir = settings.static_dir
     if (static_dir / "index.html").is_file():

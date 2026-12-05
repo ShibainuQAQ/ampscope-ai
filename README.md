@@ -10,7 +10,7 @@
 - **“事实锚定” AI 故障归因**：调用 Kimi 大模型（兼容 OpenAI 接口），严格依据实测物理指标 JSON 进行放大电路故障推理，禁止脱离实测数据编造结论。
 - **历史回溯**：本地 SQLite 记录每次诊断的波形元信息、映射配置、实测指标与 AI 结论；支持按记录 ID 查看详情，旧记录字段缺失时降级展示。
 - **诊断报告导出**：历史详情与诊断结果可直接生成并下载 Markdown 报告（文件名、列映射、实测指标、模型与 AI 结论，`POST /api/report`），支持报告页预览与复制。
-- **Windows 桌面启动**：通过 `scripts/build_exe.ps1` 打包前端与后端，启动 `.exe` 后自动打开浏览器；静态托管下 `/history/:id`、`/report/:id` 等前端路由可直接访问。
+- **Windows 桌面启动**：通过 `scripts/build_exe.ps1` 打包前端与后端。启动 `.exe` 后在独立窗口中打开工作台，可载入内置样本、回看历史并导出报告。
 
 ## 技术栈
 
@@ -34,7 +34,7 @@ ampscope-ai/
 │   │   └── static/          # 打包时生成的前端资源
 │   ├── seed_data/           # 内置波形样本预留目录
 │   ├── tests/               # pytest 单元测试与接口测试
-│   ├── launcher.py          # 本地服务与浏览器启动器
+│   ├── launcher.py          # 本地服务与独立窗口启动器
 │   ├── build_exe.spec       # PyInstaller 打包配置
 │   ├── pyproject.toml       # ruff & pytest 配置
 │   ├── requirements.txt
@@ -111,12 +111,14 @@ npm run build
 
 ```powershell
 python -m venv backend/.venv
-.\backend\.venv\Scripts\python -m pip install -r backend/requirements.txt pyinstaller
+.\backend\.venv\Scripts\python -m pip install -r backend/requirements-desktop.txt
 npm.cmd --prefix frontend ci
 .\scripts\build_exe.ps1
 ```
 
-打包产物为 `backend/dist/ampscope-ai.exe`。在希望保存数据的工作目录中启动它，例如从仓库根目录运行 `.\backend\dist\ampscope-ai.exe`。程序从 `127.0.0.1:18080` 开始寻找可用端口，健康检查通过后打开浏览器。按 `Ctrl+C` 可退出本地服务。
+打包产物为 `backend/dist/ampscope-ai.exe`。在希望保存数据的工作目录中启动它，例如从仓库根目录运行 `.\backend\dist\ampscope-ai.exe`。程序从 `127.0.0.1:18080` 开始寻找可用端口，健康检查通过后打开 Windows 独立窗口。关闭窗口会停止本地服务。
+
+运行桌面版需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。缺少运行时时，启动器会显示安装提示。前端开发仍可用 Vite，在浏览器中预览工作台。
 
 程序从当前工作目录加载 `.env`，默认将上传文件和 `history.db` 保存到该目录下的 `data/`。前端静态资源和内置样本目录随 EXE 打包。
 
