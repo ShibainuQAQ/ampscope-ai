@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import FrostOverlay from './components/FrostOverlay.vue'
 import MascotStage from './components/MascotStage.vue'
+import PointerHalo from './components/PointerHalo.vue'
 import { useSessionStore } from './stores/session'
 import { cycleFrostMode, frostMode, mascotsEnabled, toggleMascots, toggleUiTheme, uiTheme } from './utils/theme'
 
@@ -17,6 +18,10 @@ const samples = [
 ]
 const sampleLoading = ref(false)
 const openError = ref('')
+const entering = ref(true)
+let entryTimer = 0
+onMounted(() => { entryTimer = window.setTimeout(() => { entering.value = false }, 630) })
+onBeforeUnmount(() => window.clearTimeout(entryTimer))
 
 async function openCsv(file: File) {
   openError.value = ''
@@ -52,21 +57,24 @@ async function loadSample(event: Event) {
 </script>
 
 <template>
-  <div class="app-container">
+  <div class="app-container" :class="{ 'is-entering': entering }">
+    <PointerHalo />
     <FrostOverlay v-if="frostMode !== 'off'" :mode="frostMode" :theme="uiTheme" />
     <MascotStage v-if="mascotsEnabled" :enabled="mascotsEnabled" />
     <header class="top-nav">
-      <div class="brand">
-        <img src="/ampscope-logo.png" alt="" width="40" height="40" />
+      <RouterLink to="/" class="brand icon-control">
+        <img class="motion-icon" src="/ampscope-logo.png" alt="" width="40" height="40" />
         <span>AmpScope <small>AI</small></span>
-      </div>
+      </RouterLink>
       <nav class="nav-links" aria-label="工作区">
         <RouterLink to="/" class="nav-link">工作台</RouterLink>
         <RouterLink to="/history" class="nav-link">诊断历史</RouterLink>
       </nav>
       <div class="tools">
         <input ref="picker" type="file" accept=".csv,text/csv" hidden @change="onPick" />
-        <button class="btn-primary" :disabled="store.uploading || sampleLoading" @click="picker?.click()">打开 CSV</button>
+        <button class="btn-primary icon-control" :disabled="store.uploading || sampleLoading" @click="picker?.click()">
+          <span class="motion-icon folder-icon" aria-hidden="true" />打开 CSV
+        </button>
         <select class="sample-picker" aria-label="载入样本" :disabled="store.uploading || sampleLoading" @change="loadSample">
           <option value="">{{ sampleLoading ? '正在载入…' : '载入样本' }}</option>
           <option v-for="sample in samples" :key="sample.file" :value="sample.file">{{ sample.label }}</option>
@@ -91,7 +99,10 @@ async function loadSample(event: Event) {
 <style scoped>
 .app-container { min-height: 100dvh; }
 .top-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; min-height: 65px; padding: 6px clamp(12px, 2vw, 28px); background: var(--as-nav-bg); border-bottom: 1px solid var(--as-border); }
-.brand { display: flex; align-items: center; gap: 4px; color: var(--as-text); font-size: 18px; font-weight: 650; letter-spacing: -.04em; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 4px; color: var(--as-text); font-size: 18px; font-weight: 650; letter-spacing: -.04em; text-decoration: none; white-space: nowrap; }
+.icon-control.btn-primary { display: inline-flex; align-items: center; gap: 8px; }
+.folder-icon { position: relative; width: 14px; height: 10px; margin-top: 3px; border: 1.4px solid currentColor; border-radius: 2px; color: #b7e5d1; }
+.folder-icon::before { content: ''; position: absolute; left: -1px; top: -4px; width: 7px; height: 4px; border: 1.4px solid currentColor; border-bottom: 0; border-radius: 2px 2px 0 0; }
 .brand img { flex: none; }
 .brand small { margin-left: 3px; color: var(--as-accent-soft); font: 600 11px var(--as-mono); }
 .nav-links, .tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }

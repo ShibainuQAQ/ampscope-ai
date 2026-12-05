@@ -148,8 +148,30 @@ body {
 button:disabled, select:disabled { cursor: not-allowed; }
 .metric-item strong, .osc-status-bar, .data-table td { font-variant-numeric: tabular-nums; }
 .metric-item strong { font-family: var(--as-mono); }
+.motion-icon { transition: transform 160ms ease-out, filter 160ms ease-out; }
+.icon-control:focus-visible .motion-icon { filter: saturate(1.3) brightness(1.15); }
+@media (hover: hover) and (pointer: fine) {
+  .icon-control:hover:not(:disabled) .motion-icon {
+    transform: scale(1.09);
+    filter: saturate(1.3) brightness(1.15);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-entering .main-content .panel-card {
+    animation: instrument-enter 400ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .is-entering .col-left .panel-card { animation-delay: 45ms; }
+  .is-entering .col-right .panel-card { animation-delay: 85ms; }
+  .is-entering .col-right .panel-card:last-child { animation-delay: 135ms; }
+  .is-entering .main-content .panel-card:focus-within { animation: none; }
+}
+@keyframes instrument-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  .icon-control .motion-icon { transform: none !important; }
 }
 
 /* Claude warm theme cross-component surface adaptation */
