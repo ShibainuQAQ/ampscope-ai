@@ -1,0 +1,251 @@
+/* =========================================================
+   AmpScope AI - VIVID GRADIENT EDITION (Parchment High-Contrast)
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --as-serif: 'Source Serif 4', 'Newsreader', Georgia, 'Noto Serif SC', serif;
+  --as-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --as-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+}
+
+/* ==================== 1. 各个主题的独立色系配置 ==================== */
+
+/* 【深蓝科技风】 */
+:root,
+html[data-ampscope-theme="ocean"],
+html[data-ampscope-theme="dark-blue"] {
+  color-scheme: dark;
+  --as-bg-gradient:
+    radial-gradient(circle at 20% 0%, rgba(14, 165, 233, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 80% 100%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+    linear-gradient(135deg, #040d21 0%, #0d1e3f 50%, #1a3b66 100%);
+  --as-card-bg: linear-gradient(145deg, rgba(20, 44, 70, 0.75), rgba(9, 25, 45, 0.85));
+  --as-input-bg: rgba(7, 20, 38, 0.85);
+  --as-text: #edf7ff;
+  --as-text-sec: #c1d3e5;
+  --as-muted: #849bb3;
+  --as-border: rgba(255, 255, 255, 0.15);
+  --as-border-strong: rgba(255, 255, 255, 0.3);
+  --as-card-shadow: 0 12px 36px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 【羊皮纸复古风】(浅色高对比度渐变) */
+html[data-ampscope-theme="parchment"] {
+  color-scheme: light;
+  /* 大幅度拉大渐变色差：顶部纯白高光 -> 中间米色 -> 底部深卡其色 */
+  --as-bg-gradient:
+    radial-gradient(circle at 50% -20%, #ffffff 0%, transparent 60%),
+    linear-gradient(135deg, #f8f2e8 0%, #e6d7c3 40%, #c8b197 100%);
+  --as-card-bg: rgba(255, 255, 255, 0.65);
+  --as-input-bg: rgba(255, 255, 255, 0.85);
+  --as-text: #2c2a28;
+  --as-text-sec: #5c5650;
+  --as-muted: #8a8077;
+  --as-border: rgba(0, 0, 0, 0.08);
+  --as-border-strong: rgba(0, 0, 0, 0.15);
+  --as-card-shadow: 0 12px 36px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* 【暖炭风】 */
+html[data-ampscope-theme="claude"],
+html[data-ampscope-theme="warm"],
+html[data-ampscope-theme="charcoal"] {
+  color-scheme: dark;
+  --as-bg-gradient:
+    radial-gradient(circle at 80% 20%, rgba(234, 88, 12, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 20% 80%, rgba(153, 27, 27, 0.15) 0%, transparent 50%),
+    linear-gradient(135deg, #1f120e 0%, #3d2117 50%, #5c3823 100%);
+  --as-card-bg: linear-gradient(145deg, rgba(75, 48, 38, 0.75), rgba(40, 25, 20, 0.85));
+  --as-input-bg: rgba(32, 20, 16, 0.85);
+  --as-text: #f5eee6;
+  --as-text-sec: #d6c8bb;
+  --as-muted: #b8a495;
+  --as-border: rgba(255, 255, 255, 0.15);
+  --as-border-strong: rgba(255, 255, 255, 0.3);
+  --as-card-shadow: 0 12px 36px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* 【石墨黑灰风】 */
+html[data-ampscope-theme="graphite"],
+html[data-ampscope-theme="gray"] {
+  color-scheme: dark;
+  --as-bg-gradient:
+    radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.25) 0%, transparent 50%),
+    radial-gradient(circle at 90% 90%, rgba(71, 85, 105, 0.2) 0%, transparent 40%),
+    linear-gradient(135deg, #0f1115 0%, #272a31 50%, #404652 100%);
+  --as-card-bg: linear-gradient(145deg, rgba(60, 60, 60, 0.75), rgba(30, 30, 30, 0.85));
+  --as-input-bg: rgba(25, 25, 25, 0.85);
+  --as-text: #f0f0f0;
+  --as-text-sec: #c4c4c4;
+  --as-muted: #999999;
+  --as-border: rgba(255, 255, 255, 0.15);
+  --as-border-strong: rgba(255, 255, 255, 0.3);
+  --as-card-shadow: 0 12px 36px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ==================== 2. 强制替换背景层 ==================== */
+
+html, body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  /* 强制应用高对比度的渐变，并固定不让滚动条破坏 */
+  background: var(--as-bg-gradient) !important;
+  background-attachment: fixed !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  color: var(--as-text);
+  font-family: var(--as-sans);
+  font-size: 13.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: color 0.4s ease, background 0.6s ease;
+}
+
+/* 暴力拔除所有可能的背景颜色遮挡 */
+#app,
+.app-container,
+.main-content,
+#app > div,
+#app > div > div,
+body > div {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--as-text);
+}
+
+body::before, body::after, #app::before, #app::after {
+  display: none !important;
+  background: transparent !important;
+}
+
+/* ==================== 3. 面板与卡片 ==================== */
+
+.panel-card {
+  position: relative;
+  background: var(--as-card-bg) !important;
+  border: 1px solid var(--as-border);
+  border-radius: 14px;
+  padding: 0.95rem 1rem;
+  box-shadow: var(--as-card-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.panel-card:hover {
+  border-color: var(--as-border-strong);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.1), 0 0 18px rgba(0, 0, 0, 0.02);
+}
+
+.panel-card > *:not(.ampscope-frost-layer) {
+  position: relative;
+  z-index: 2;
+}
+
+.panel-title {
+  margin: 0 0 0.85rem;
+  font-family: var(--as-sans);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--as-text) !important;
+}
+
+/* ==================== 4. 按钮与输入框 ==================== */
+
+.btn-primary {
+  background: linear-gradient(110deg, #087db8, #079fc9, #10b9d8) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(94, 219, 255, 0.3);
+  border-radius: 8px;
+  padding: 0.58rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: var(--as-input-bg) !important;
+  color: var(--as-text-sec) !important;
+  border: 1px solid var(--as-border-strong);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+input, select, textarea {
+  color: var(--as-text) !important;
+  background: var(--as-input-bg) !important;
+  border: 1px solid var(--as-border-strong) !important;
+  border-radius: 8px;
+}
+
+/* ==================== 5. 示波器与数据面板 ==================== */
+
+.osc-stage {
+  background-color: var(--as-input-bg) !important;
+  background-image:
+    linear-gradient(var(--as-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--as-border) 1px, transparent 1px) !important;
+  background-size: 40px 40px !important;
+  border: 1px solid var(--as-border-strong);
+  border-radius: 8px;
+}
+
+.metric-item, .info-item {
+  background: var(--as-input-bg);
+  border: 1px solid var(--as-border);
+  border-radius: 9px;
+}
+
+.history-item, .report-paper, .not-found-box {
+  background: var(--as-card-bg) !important;
+  color: var(--as-text-sec) !important;
+  border: 1px solid var(--as-border);
+  border-radius: 10px;
+}
+
+/* 其他细节 */
+h1, h2, h3, h4, h5, h6, strong { color: var(--as-text); }
+p, label { color: var(--as-text-sec); }
+small, .muted-tip { color: var(--as-muted); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.15); border-radius: 8px; }
+
+
+/* =========================================================
+   👇 针对【羊皮纸】主题的专属修正 (浅色模式特调)
+   ========================================================= */
+
+html[data-ampscope-theme="parchment"] .btn-primary {
+  background: linear-gradient(110deg, #b8543f, #c05e46, #d97a63) !important;
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(184, 84, 63, 0.2);
+}
+
+html[data-ampscope-theme="parchment"] .osc-stage {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.06) 1px, transparent 1px) !important;
+}
+
+html[data-ampscope-theme="parchment"] .data-table tr:hover td {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+html[data-ampscope-theme="parchment"] input::placeholder,
+html[data-ampscope-theme="parchment"] textarea::placeholder {
+  color: #9e968e !important;
+}
