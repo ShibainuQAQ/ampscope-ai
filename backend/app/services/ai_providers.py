@@ -10,6 +10,7 @@ class ProviderProfile:
     models: tuple[str, ...]
     protocol: str = "openai"
     subscription: bool = False
+    key_optional: bool = False
 
 
 KIMI_MODELS = ("kimi-k2.6", "kimi-k2.5")
@@ -17,6 +18,18 @@ KIMI_CODE_MODELS = ("kimi-for-coding", "k3-256k", "k3", "kimi-for-coding-highspe
 MIMO_MODELS = ("mimo-v2.5-pro", "mimo-v2.5")
 MINIMAX_MODELS = ("MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.7-highspeed")
 GLM_MODELS = ("glm-5.2", "glm-5", "glm-4.7")
+OPENCODE_FREE_MODELS = (
+    "deepseek-v4.1-flash-free",
+    "glm-5.3-flash-free",
+    "mimo-v2.6-flash-free",
+    "nemotron-3.5-lightning-free",
+    "nemotron-3.5-super-vl-free",
+    "flint-40b-free",
+    "beam-free",
+    "big-pickle",
+    "crouton-alpha-free",
+    "pulse-alpha-free",
+)
 DEFAULT_PROFILE = "kimi-cn"
 
 PROFILES = {
@@ -117,6 +130,44 @@ PROFILES = {
                 ("-global", "api.minimax.io", "国际"),
             )
             for plan_suffix, label in (("", "按量付费"), ("-plan", "订阅套餐"))
+        ),
+        ProviderProfile(
+            "opencode-free",
+            "OpenCode",
+            "本地免费反代 (8787)",
+            "http://127.0.0.1:8787/v1",
+            OPENCODE_FREE_MODELS,
+            key_optional=True,
+        ),
+        ProviderProfile(
+            "opencode-gemini",
+            "OpenCode",
+            "Inference · Chat (Completions)",
+            "https://opencode.ai/inference/openai/v1",
+            ("gemini-3.8-flash", "gemini-4-argon", "gemini-3.5-flash-lite", "gemini-3-flash"),
+        ),
+        ProviderProfile(
+            "opencode-claude",
+            "OpenCode",
+            "Inference · Claude (Messages)",
+            "https://opencode.ai/inference/anthropic",
+            ("claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5", "claude-fable-5-1"),
+            "anthropic",
+        ),
+        ProviderProfile(
+            "opencode-zen-gpt",
+            "OpenCode",
+            "Inference · Zen GPT (Responses)",
+            "https://opencode.ai/inference/openai/v1",
+            ("gpt-6-astra", "gpt-6.1-sol", "gpt-6-luna", "grok-4.7"),
+            "openai-responses",
+        ),
+        ProviderProfile(
+            "custom",
+            "自定义 API",
+            "自定义请求地址与协议",
+            "https://api.openai.com/v1",
+            ("deepseek-v4.1-flash-free", "gpt-5.2", "claude-sonnet-5-5", "gemini-4-hydrogen"),
         ),
     )
 }

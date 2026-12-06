@@ -1,19 +1,27 @@
 import { ref } from 'vue'
 
+export type AiProtocol = 'openai' | 'openai-responses' | 'anthropic'
+
 export interface AiProfile {
   id: string
   vendor: string
   label: string
   base_url: string
   models: string[]
+  protocol: AiProtocol
   subscription: boolean
+  key_optional?: boolean
 }
 
 export interface AiStatus {
   profile: string
   active_profile: string
   model: string
-  source: 'none' | 'windows' | 'environment'
+  source: 'none' | 'windows' | 'environment' | 'local'
+  base_url: string
+  default_base_url: string
+  protocol: AiProtocol
+  key_optional: boolean
   verified: boolean
   endpoint_override: boolean
 }
@@ -21,7 +29,13 @@ export interface AiStatus {
 type BridgeResult = { status: AiStatus } | { error: string }
 
 interface AiBridge {
-  configure_ai(profile: string, model: string, key: string): Promise<BridgeResult>
+  configure_ai(
+    profile: string,
+    model: string,
+    key: string,
+    baseUrl?: string,
+    protocol?: AiProtocol,
+  ): Promise<BridgeResult>
   clear_ai_key(profile: string): Promise<BridgeResult>
   verify_ai_model(profile: string): Promise<BridgeResult>
 }
