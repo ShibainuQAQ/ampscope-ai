@@ -116,16 +116,16 @@ const CHART_PALETTES: Record<
   }
 > = {
   claude: {
-    ch1: '#D97757',
-    ch2: '#9AA8B4',
-    bg: '#1B1A18',
-    grid: '#2A2825',
-    axis: '#8E897D',
-    legend: '#EFECE6',
-    brushBg: 'rgba(201, 100, 66, 0.14)',
-    brushBorder: '#C96442',
-    tooltipBg: '#21201E',
-    tooltipText: '#EFECE6',
+    ch1: '#D08B5B',
+    ch2: '#93A78C',
+    bg: '#12100E',
+    grid: '#2A241E',
+    axis: '#8E8273',
+    legend: '#C9BDAC',
+    brushBg: 'rgba(208, 139, 91, 0.12)',
+    brushBorder: '#D08B5B',
+    tooltipBg: '#1A1613',
+    tooltipText: '#EDE5D8',
   },
   parchment: {
     ch1: '#B85435',
@@ -184,6 +184,7 @@ function renderChart() {
   const legendColor = palette.legend
   const brushColor = palette.brushBg
   const brushBorder = palette.brushBorder
+  const mono = "'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace"
 
   const { time, ch1, ch2 } = props.waveform
   const hasCh2 = Boolean(ch2 && ch2.length === time.length)
@@ -206,10 +207,10 @@ function renderChart() {
     {
       type: 'value',
       name: 'CH1 (V)',
-      nameTextStyle: { color: axisLabelColor },
+      nameTextStyle: { color: axisLabelColor, fontFamily: mono, fontSize: 10 },
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: axisLabelColor },
+      axisLabel: { color: axisLabelColor, fontFamily: mono, fontSize: 10 },
       splitLine: { lineStyle: { color: gridColor } },
     },
   ]
@@ -230,10 +231,10 @@ function renderChart() {
       type: 'value',
       name: 'CH2 (V)',
       position: 'right',
-      nameTextStyle: { color: axisLabelColor },
+      nameTextStyle: { color: axisLabelColor, fontFamily: mono, fontSize: 10 },
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: axisLabelColor },
+      axisLabel: { color: axisLabelColor, fontFamily: mono, fontSize: 10 },
       splitLine: { show: false },
     })
   }
@@ -247,12 +248,14 @@ function renderChart() {
         axisPointer: { type: 'cross' },
         backgroundColor: palette.tooltipBg,
         borderColor: gridColor,
-        textStyle: { color: palette.tooltipText },
+        textStyle: { color: palette.tooltipText, fontFamily: mono },
       },
       legend: {
         top: 6,
         data: hasCh2 ? ['CH1 (V)', 'CH2 (V)'] : ['CH1 (V)'],
-        textStyle: { color: legendColor },
+        textStyle: { color: legendColor, fontFamily: mono, fontSize: 10 },
+        itemWidth: 14,
+        itemHeight: 2,
       },
       toolbox: { show: false },
       brush: {
@@ -271,10 +274,10 @@ function renderChart() {
         name: '时间 (s)',
         nameLocation: 'middle',
         nameGap: 25,
-        nameTextStyle: { color: axisLabelColor },
+        nameTextStyle: { color: axisLabelColor, fontFamily: mono, fontSize: 10 },
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: axisLabelColor },
+        axisLabel: { color: axisLabelColor, fontFamily: mono, fontSize: 10 },
         splitLine: { lineStyle: { color: gridColor } },
       },
       yAxis: yAxes,
@@ -288,8 +291,8 @@ function renderChart() {
           height: 22,
           showDataShadow: false,
           borderColor: gridColor,
-          fillerColor: 'rgba(201, 100, 66, 0.1)',
-          textStyle: { color: axisLabelColor },
+          fillerColor: 'rgba(208, 139, 91, 0.12)',
+          textStyle: { color: axisLabelColor, fontFamily: mono, fontSize: 9 },
         },
       ],
       series,
@@ -365,7 +368,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="panel-card osc-panel">
     <div class="osc-header">
-      <h2 class="panel-title osc-title">示波器</h2>
+      <h2 class="panel-title osc-title"><span class="panel-index">03</span>示波器</h2>
       <div class="osc-controls">
         <button type="button" class="btn-secondary" :disabled="!waveform" @click="resetZoom">复位缩放</button>
         <button
@@ -452,12 +455,34 @@ onBeforeUnmount(() => {
 }
 .osc-controls {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.4rem;
+}
+.osc-controls .btn-secondary {
+  border-color: transparent;
+  background: transparent;
+  color: var(--as-muted);
+  padding: 6px 8px;
+  font-family: var(--as-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+.osc-controls .btn-secondary:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--as-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.osc-controls .btn-secondary.active {
+  background: transparent;
+  border-color: transparent;
+  color: var(--as-accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .btn-secondary.active {
-  background: var(--as-accent);
-  border-color: var(--as-accent-soft);
-  color: #ffffff;
+  background: transparent;
+  border-color: transparent;
+  color: var(--as-accent-soft);
 }
 .btn-secondary:disabled {
   opacity: 0.45;

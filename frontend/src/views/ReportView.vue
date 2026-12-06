@@ -100,7 +100,7 @@ async function copyMarkdown() {
           <span>/</span>
           <span>报告 #{{ Number.isInteger(recordId) && recordId > 0 ? recordId : '?' }}</span>
         </p>
-        <h2 class="panel-title">诊断报告预览与导出</h2>
+        <h2 class="panel-title">诊断报告</h2>
         <p v-if="record" class="report-sub">
           {{ record.filename || '未命名文件' }} · {{ formatDateTime(record.created_at) }} ·
           {{ record.model || '未知模型' }}

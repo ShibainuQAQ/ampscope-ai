@@ -35,7 +35,7 @@ function retryDiagnosis() {
 <template>
   <section class="panel-card">
     <div class="panel-head">
-      <h2 class="panel-title">事实锚定 AI 故障归因</h2>
+      <h2 class="panel-title"><span class="panel-index">05</span>AI 故障归因<span class="panel-note">事实锚定</span></h2>
       <span v-if="store.diagnosis" class="type-badge" :class="{ mock: store.diagnosis.is_mock }">
         {{ store.diagnosis.is_mock ? '占位结果' : '真实模型' }}
       </span>
@@ -156,7 +156,7 @@ function retryDiagnosis() {
         <button
           v-if="store.diagnosis.history_id"
           type="button"
-          class="btn-primary"
+          class="btn-secondary"
           :disabled="downloading"
           @click="exportReport"
         >

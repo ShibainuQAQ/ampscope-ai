@@ -39,7 +39,7 @@ async function exportRecord(recordId: number) {
   <section class="panel-card history-shell">
     <div class="history-header">
       <div>
-        <h2 class="panel-title">诊断历史记录</h2>
+        <h2 class="panel-title">诊断历史</h2>
         <p class="history-sub">
           共 {{ store.historyList.length }} 条记录 · 点击条目查看详情，或直接导出 Markdown 报告
         </p>

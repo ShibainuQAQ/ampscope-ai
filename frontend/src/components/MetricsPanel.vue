@@ -20,7 +20,7 @@ const metricsKey = computed<string>(() => {
 
 <template>
   <section class="panel-card metrics-panel">
-    <h2 class="panel-title">实测物理指标 (FFT / THD)</h2>
+    <h2 class="panel-title"><span class="panel-index">04</span>实测指标<span class="panel-note">FFT / THD</span></h2>
 
     <p v-if="selection?.t_start != null && selection?.t_end != null" class="selection-tag">
       选区窗口：[{{ selection.t_start.toExponential(3) }} s, {{ selection.t_end.toExponential(3) }} s]
@@ -157,10 +157,10 @@ const metricsKey = computed<string>(() => {
 .metrics-empty {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.25rem;
-  padding: 0.9rem 0;
-  text-align: center;
+  padding: 0.4rem 0;
+  text-align: left;
 }
 .metrics-empty .faint {
   font-size: 0.75rem;
