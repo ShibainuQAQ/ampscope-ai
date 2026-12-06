@@ -30,8 +30,9 @@ const html = computed(() => {
 .markdown-body {
   font-size: 0.86rem;
   line-height: 1.65;
-  color: #e2e8f0;
+  color: var(--as-text-sec);
   word-break: break-word;
+  animation: fade-in-soft 0.2s ease both;
 }
 .markdown-body :deep(h1),
 .markdown-body :deep(h2),
@@ -39,7 +40,7 @@ const html = computed(() => {
 .markdown-body :deep(h4),
 .markdown-body :deep(h5),
 .markdown-body :deep(h6) {
-  color: #f1f5f9;
+  color: var(--as-text);
   margin: 0.9rem 0 0.45rem;
   line-height: 1.35;
 }
@@ -66,9 +67,10 @@ const html = computed(() => {
 .markdown-body :deep(blockquote) {
   margin: 0.6rem 0;
   padding: 0.35rem 0.75rem;
-  border-left: 3px solid var(--as-accent);
-  background: var(--as-input-bg);
-  color: var(--as-text-sec);
+  border-left: 2px solid var(--as-border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--as-muted);
 }
 .markdown-body :deep(pre) {
   margin: 0.6rem 0;
@@ -111,6 +113,13 @@ const html = computed(() => {
 }
 .markdown-body :deep(a) {
   color: var(--as-accent-soft);
+  text-decoration: none;
+  border-bottom: 1px dashed color-mix(in srgb, var(--as-accent-soft) 45%, transparent);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.markdown-body :deep(a:hover) {
+  color: var(--as-text);
+  border-bottom-color: var(--as-text);
 }
 .markdown-body :deep(hr) {
   border: none;
@@ -120,5 +129,17 @@ const html = computed(() => {
 .markdown-body :deep(.markdown-empty) {
   margin: 0;
   color: #94a3b8;
+}
+.markdown-body :deep(tbody tr) {
+  animation: fade-in-soft 0.2s ease both;
+  transition: background-color 0.2s ease;
+}
+.markdown-body :deep(tbody tr:nth-child(2)) { animation-delay: 0.05s; }
+.markdown-body :deep(tbody tr:nth-child(3)) { animation-delay: 0.1s; }
+.markdown-body :deep(tbody tr:nth-child(4)) { animation-delay: 0.15s; }
+.markdown-body :deep(tbody tr:nth-child(5)) { animation-delay: 0.2s; }
+.markdown-body :deep(tbody tr:nth-child(6)) { animation-delay: 0.25s; }
+.markdown-body :deep(tbody tr:hover) {
+  background: color-mix(in srgb, var(--as-accent-soft) 6%, transparent);
 }
 </style>

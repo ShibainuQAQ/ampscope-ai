@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatNumber, type SafeMetrics } from '../utils/metrics'
+import AnimatedNumber from './AnimatedNumber.vue'
 
 const props = defineProps<{
   metrics: SafeMetrics | null
@@ -26,29 +27,29 @@ const distortionChannels = (): Array<{
     <p v-if="!metrics" class="muted-tip">该记录未保存实测物理指标。</p>
     <template v-else>
       <div class="metric-grid">
-        <div class="metric-item">
+        <div class="metric-item" style="--i: 0">
           <span class="label">基频</span>
-          <strong>{{ formatNumber(metrics.freqFundamental, 2, 'Hz') }}</strong>
+          <strong><AnimatedNumber :value="metrics.freqFundamental" :digits="2" suffix=" Hz" /></strong>
         </div>
-        <div class="metric-item">
+        <div class="metric-item" style="--i: 1">
           <span class="label">峰峰值 Vpp</span>
-          <strong>{{ formatNumber(metrics.vpp, 4, 'V') }}</strong>
+          <strong><AnimatedNumber :value="metrics.vpp" :digits="4" suffix=" V" /></strong>
         </div>
-        <div class="metric-item">
+        <div class="metric-item" style="--i: 2">
           <span class="label">有效值 Vrms</span>
-          <strong>{{ formatNumber(metrics.vrms, 4, 'V') }}</strong>
+          <strong><AnimatedNumber :value="metrics.vrms" :digits="4" suffix=" V" /></strong>
         </div>
-        <div class="metric-item">
+        <div class="metric-item" style="--i: 3">
           <span class="label">THD</span>
           <strong>{{ metrics.thdText }}</strong>
         </div>
-        <div class="metric-item">
+        <div class="metric-item" style="--i: 4">
           <span class="label">通道增益（CH1/CH2）</span>
-          <strong>{{ formatNumber(metrics.gainDb, 2, 'dB') }}</strong>
+          <strong><AnimatedNumber :value="metrics.gainDb" :digits="2" suffix=" dB" /></strong>
         </div>
-        <div class="metric-item">
+        <div class="metric-item" style="--i: 5">
           <span class="label">样本数</span>
-          <strong>{{ formatNumber(metrics.sampleCount, 0) }}</strong>
+          <strong><AnimatedNumber :value="metrics.sampleCount" :digits="0" /></strong>
         </div>
       </div>
 
@@ -122,17 +123,23 @@ const distortionChannels = (): Array<{
   gap: 0.55rem;
 }
 .metric-item {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 6px;
-  padding: 0.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: var(--as-sub-bg);
+  border: 1px solid var(--as-border);
+  animation: rise-in 0.3s var(--as-ease-out) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+  transition: border-color 0.18s ease;
+}
+.metric-item:hover {
+  border-color: var(--as-border-strong);
 }
 .metric-item .label {
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--as-muted);
 }
 .reason-tip {
   margin: 0;
@@ -142,7 +149,7 @@ const distortionChannels = (): Array<{
 .sub-block h3 {
   font-size: 0.85rem;
   margin: 0 0 0.4rem;
-  color: #cbd5e1;
+  color: var(--as-text-sec);
 }
 .data-table {
   width: 100%;
@@ -151,14 +158,20 @@ const distortionChannels = (): Array<{
 }
 .data-table th,
 .data-table td {
-  border: 1px solid #1e293b;
+  border: 1px solid var(--as-border);
   padding: 0.32rem 0.45rem;
   text-align: left;
   white-space: nowrap;
 }
 .data-table th {
-  background: #0f172a;
-  color: #94a3b8;
+  background: var(--as-input-bg);
+  color: var(--as-muted);
   font-weight: 500;
+}
+.data-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+.data-table tbody tr:hover {
+  background: color-mix(in srgb, var(--as-accent-soft) 6%, transparent);
 }
 </style>

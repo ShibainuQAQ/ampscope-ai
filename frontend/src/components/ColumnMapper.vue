@@ -243,10 +243,12 @@ function applyMapping() {
 
       <button
         type="submit"
-        class="btn-primary"
+        class="btn-primary apply-btn"
         :disabled="validationErrors.length > 0 || isApplying"
+        :aria-busy="isApplying"
       >
-        {{ isApplying ? '加载与计算中...' : '应用映射并渲染波形' }}
+        <span v-if="isApplying" class="btn-spinner" aria-hidden="true" />
+        <span>{{ isApplying ? '加载与计算中...' : '应用映射并渲染波形' }}</span>
       </button>
     </form>
   </section>
@@ -258,12 +260,28 @@ function applyMapping() {
   flex-direction: column;
   gap: 0.65rem;
 }
+.apply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.apply-btn span:last-child {
+  position: relative;
+  z-index: 1;
+}
 .field {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   font-size: 0.85rem;
+  animation: rise-in 0.3s var(--as-ease-out) both;
 }
+.mapper-form > .field:nth-of-type(1) { animation-delay: 40ms; }
+.mapper-form > .field:nth-of-type(2) { animation-delay: 85ms; }
+.mapper-form > .field:nth-of-type(3) { animation-delay: 130ms; }
+.mapper-form > .field:nth-of-type(4) { animation-delay: 175ms; }
+.mapper-form > .field:nth-of-type(5) { animation-delay: 220ms; }
 .field-label {
   font-size: 0.85rem;
 }
@@ -272,8 +290,13 @@ function applyMapping() {
   background: var(--as-input-bg);
   color: var(--as-text);
   border: 1px solid var(--as-border-strong);
-  border-radius: 6px;
-  padding: 0.4rem 0.5rem;
+  border-radius: 9px;
+  padding: 0.42rem 0.5rem;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.field select:hover,
+.field input:hover {
+  border-color: color-mix(in srgb, var(--as-accent-soft) 32%, var(--as-border-strong));
 }
 .scale-hint {
   font-size: 0.74rem;
@@ -285,23 +308,26 @@ function applyMapping() {
   padding: 0.5rem 0.7rem 0.5rem 1.3rem;
   background: #7f1d1d;
   border: 1px solid #ef4444;
-  border-radius: 6px;
+  border-radius: 8px;
   color: #fecaca;
   font-size: 0.78rem;
   line-height: 1.45;
+  animation: shake-in 0.2s ease both;
 }
 .dirty-tip {
   margin: 0;
   font-size: 0.76rem;
   color: #fbbf24;
+  animation: fade-in-soft 0.2s ease both;
 }
 .alert-error {
   background: #7f1d1d;
   border: 1px solid #ef4444;
   color: #fecaca;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 0.45rem 0.65rem;
   font-size: 0.8rem;
   line-height: 1.4;
+  animation: shake-in 0.2s ease both;
 }
 </style>

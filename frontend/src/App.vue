@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import FrostOverlay from './components/FrostOverlay.vue'
 import BackgroundSnow from './components/BackgroundSnow.vue'
 import AiSettings from './components/AiSettings.vue'
 import MascotStage from './components/MascotStage.vue'
-import PointerHalo from './components/PointerHalo.vue'
 import { useSessionStore } from './stores/session'
 import {
   THEME_LABELS,
@@ -18,6 +17,7 @@ import {
 } from './utils/theme'
 
 const router = useRouter()
+const route = useRoute()
 const store = useSessionStore()
 const picker = ref<HTMLInputElement | null>(null)
 const samples = [
@@ -77,7 +77,6 @@ async function loadSample(event: Event) {
 <template>
   <div class="app-container" :class="{ 'is-entering': entering }">
     <BackgroundSnow v-if="uiTheme === 'parchment' && frostMode !== 'off'" />
-    <PointerHalo />
     <FrostOverlay v-if="frostMode !== 'off'" :mode="frostMode" :theme="uiTheme" />
     <MascotStage v-if="mascotsEnabled" :enabled="mascotsEnabled" />
     <header class="top-nav">
@@ -147,7 +146,11 @@ async function loadSample(event: Event) {
     </header>
     <main class="main-content">
       <p v-if="openError" class="open-error" role="alert">{{ openError }}</p>
-      <RouterView />
+      <RouterView v-slot="{ Component }">
+        <Transition name="page" mode="out-in">
+          <component :is="Component" :key="route.path" />
+        </Transition>
+      </RouterView>
     </main>
   </div>
 </template>
@@ -169,6 +172,11 @@ async function loadSample(event: Event) {
   padding: 6px clamp(12px, 2vw, 28px);
   background: var(--as-nav-bg);
   border-bottom: 1px solid var(--as-border);
+  animation: nav-drop 0.32s var(--as-ease-out) both;
+}
+@keyframes nav-drop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .brand {
   display: flex;
@@ -243,19 +251,31 @@ async function loadSample(event: Event) {
   color: var(--as-muted);
   text-decoration: none;
   font-size: 13px;
+  border-radius: 8px;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 .nav-link:hover,
 .nav-link.router-link-active {
   color: var(--as-text);
 }
-.nav-link.router-link-active::after {
+.nav-link::after {
   content: '';
   position: absolute;
   bottom: 4px;
   left: 10px;
   right: 10px;
   height: 2px;
-  background: var(--as-accent-soft);
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--as-accent-soft), var(--as-accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--as-ease-out);
+}
+.nav-link:hover::after {
+  transform: scaleX(0.55);
+}
+.nav-link.router-link-active::after {
+  transform: scaleX(1);
 }
 .sample-picker,
 .theme-chip,
@@ -290,7 +310,15 @@ summary:hover {
   background: var(--as-card-bg);
   border: 1px solid var(--as-border-strong);
   border-radius: 10px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  transform-origin: top right;
+}
+details[open] > .settings-menu {
+  animation: menu-pop 0.18s var(--as-ease-out) both;
+}
+@keyframes menu-pop {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .main-content {
   position: relative;

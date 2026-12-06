@@ -121,8 +121,10 @@ async function copyMarkdown() {
           type="button"
           class="btn-primary"
           :disabled="downloading || loading || !markdown"
+          :aria-busy="downloading"
           @click="exportReport"
         >
+          <span v-if="downloading" class="btn-spinner" aria-hidden="true" />
           {{ downloading ? '导出中…' : '下载 Markdown 报告' }}
         </button>
       </div>
@@ -130,8 +132,12 @@ async function copyMarkdown() {
 
     <p v-if="copyTip" class="tip-line" role="status">{{ copyTip }}</p>
 
-    <div v-if="loading" class="state-box">
-      <p class="muted-tip">正在生成报告…</p>
+    <div v-if="loading" class="report-skeleton" aria-busy="true" aria-label="正在生成报告">
+      <div class="skeleton skeleton-line" style="width: 34%; height: 18px" />
+      <div class="skeleton skeleton-line" style="width: 100%" />
+      <div class="skeleton skeleton-line" style="width: 92%" />
+      <div class="skeleton skeleton-line" style="width: 68%" />
+      <div class="skeleton skeleton-line" style="width: 100%; height: 160px" />
     </div>
 
     <div v-else-if="notFound" class="state-box not-found-box" role="alert">
@@ -163,8 +169,10 @@ async function copyMarkdown() {
           type="button"
           class="btn-primary"
           :disabled="downloading"
+          :aria-busy="downloading"
           @click="exportReport"
         >
+          <span v-if="downloading" class="btn-spinner" aria-hidden="true" />
           {{ downloading ? '导出中…' : '下载 Markdown 报告' }}
         </button>
       </div>
@@ -176,6 +184,7 @@ async function copyMarkdown() {
 .report-shell {
   max-width: 1100px;
   margin: 0 auto;
+  animation: fade-in-soft 0.35s ease both;
 }
 .report-head {
   display: flex;
@@ -187,18 +196,18 @@ async function copyMarkdown() {
 .breadcrumb {
   margin: 0 0 0.3rem;
   font-size: 0.78rem;
-  color: #64748b;
+  color: var(--as-muted);
   display: flex;
   gap: 0.35rem;
 }
 .inline-link {
-  color: #38bdf8;
+  color: var(--as-accent-soft);
   text-decoration: none;
 }
 .report-sub {
   margin: 0;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--as-muted);
 }
 .head-actions {
   display: flex;
@@ -215,20 +224,22 @@ async function copyMarkdown() {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.7rem;
   font-size: 0.8rem;
-  color: #bae6fd;
-  background: #082f49;
-  border: 1px solid #0c4a6e;
-  border-radius: 6px;
+  color: var(--as-accent-soft);
+  background: color-mix(in srgb, var(--as-accent) 10%, transparent);
+  border: 1px solid var(--as-badge-border, var(--as-border));
+  border-radius: 9px;
+  animation: fade-in-soft 0.2s ease both;
 }
 .state-box {
-  padding: 1.5rem 0.75rem;
+  padding: 1.6rem 0.75rem;
   text-align: center;
   border-radius: 8px;
+  animation: fade-in-soft 0.2s ease both;
 }
 .state-title {
   margin: 0 0 0.35rem;
   font-size: 0.95rem;
-  color: #e2e8f0;
+  color: var(--as-text-sec);
 }
 .state-actions {
   display: flex;
@@ -237,27 +248,63 @@ async function copyMarkdown() {
   margin-top: 0.6rem;
 }
 .not-found-box {
-  background: #0f172a;
+  background: var(--as-sub-bg);
   border: 1px dashed #a16207;
 }
 .not-found-box .state-title {
   color: #fbbf24;
 }
 .error-box {
-  background: #1c0a0a;
+  background: rgba(38, 10, 10, 0.55);
   border: 1px dashed #7f1d1d;
   color: #fca5a5;
 }
 .report-paper {
+  position: relative;
   background: var(--as-sub-bg);
   border: 1px solid var(--as-border);
   border-radius: 8px;
-  padding: 1rem 1.15rem;
+  padding: 1.1rem 1.25rem;
+  animation: fade-in-soft 0.24s ease both;
+}
+.report-paper :deep(.markdown-body h1) {
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
+}
+.report-paper :deep(.markdown-body h2) {
+  font-size: 1.04rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--as-border);
+}
+.report-paper :deep(.markdown-body h3) {
+  font-size: 0.94rem;
+  color: var(--as-text-sec);
 }
 .report-actions {
   display: flex;
   gap: 0.5rem;
   justify-content: flex-end;
   margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed color-mix(in srgb, var(--as-border-strong) 70%, transparent);
+}
+.report-actions .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.report-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--as-border);
+  border-radius: 8px;
+  background: var(--as-sub-bg);
+}
+.report-head .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 </style>
