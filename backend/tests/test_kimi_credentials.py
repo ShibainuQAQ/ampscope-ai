@@ -66,7 +66,7 @@ def test_catalog_status_and_same_host_different_minimax_plans(vault):
         catalog = client.get("/api/ai/catalog")
         status = client.get("/api/ai/status", params={"profile": "minimax-global"})
         invalid = client.get("/api/ai/status", params={"profile": "https://example.invalid"})
-    assert len({profile["vendor"] for profile in catalog.json()}) == 8
+    assert len({profile["vendor"] for profile in catalog.json()}) == 10
     assert status.json()["active_profile"] == "minimax-global-plan"
     assert status.json()["model"] == "MiniMax-M3"
     assert "dummy-" not in status.text
@@ -143,3 +143,57 @@ def test_verification_uses_correct_protocol_without_waveform(monkeypatch, profil
     assert len(requests) == 1
     assert profile_id in ai_credentials._verified
     assert "超时" in llm_client.public_ai_error(httpx.ReadTimeout("upstream info"))
+
+
+def test_custom_endpoint_protocol_and_opencode_local(vault, monkeypatch):
+    # Custom remote URL must use HTTPS; local loopback allows HTTP without an API key
+    with pytest.raises(ai_credentials.ConfigurationError):
+        ai_credentials.configure(
+            "custom", "gpt-5.2", "", "http://remote.example.com/v1", "openai"
+        )
+
+    ai_credentials.configure(
+        "opencode-free", "deepseek-v4.1-flash-free", "", "http://127.0.0.1:8787/v1", "openai"
+    )
+    local_status = ai_credentials.status("opencode-free")
+    assert local_status["source"] == "local"
+    assert local_status["key_optional"] is True
+    assert local_status["base_url"] == "http://127.0.0.1:8787/v1"
+    assert local_status["endpoint_override"] is False
+
+    # Override endpoint & protocol on custom profile, verify Responses API routing, then reset URL
+    ai_credentials.configure(
+        "custom",
+        "gpt-6-astra",
+        "dummy-custom-key",
+        "https://opencode.ai/inference/openai/v1/",
+        "openai-responses",
+    )
+    conn = ai_credentials.credential("custom")
+    assert conn.base_url == "https://opencode.ai/inference/openai/v1"
+    assert conn.effective_protocol == "openai-responses"
+    assert ai_credentials.status("custom")["endpoint_override"] is True
+
+    requests = []
+
+    def handle(request: httpx.Request):
+        requests.append(request)
+        assert request.url.path == "/inference/openai/v1/responses"
+        body = json.loads(request.content)
+        assert body["model"] == "gpt-6-astra"
+        assert body["input"] == "Reply with OK."
+        assert body["max_output_tokens"] == 256
+        assert request.headers["Authorization"] == "Bearer dummy-custom-key"
+        return httpx.Response(200, json={"output_text": "OK"})
+
+    local_client = httpx.Client(transport=httpx.MockTransport(handle))
+    monkeypatch.setattr(llm_client.httpx, "Client", lambda **_: local_client)
+    llm_client.verify_connection("custom")
+    assert len(requests) == 1
+    assert ai_credentials.status("custom")["verified"] is True
+
+    ai_credentials.configure("custom", "gpt-6-astra", "", "", "openai")
+    reset_status = ai_credentials.status("custom")
+    assert reset_status["endpoint_override"] is False
+    assert reset_status["protocol"] == "openai"
+    assert reset_status["verified"] is False

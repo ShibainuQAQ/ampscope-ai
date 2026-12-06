@@ -39,8 +39,15 @@ class AiSettingsBridge:
             )
             return {"error": message}
 
-    def configure_ai(self, profile: str, model: str, key: str):
-        return self._call(ai_credentials.configure, profile, model, key)
+    def configure_ai(
+        self,
+        profile: str,
+        model: str,
+        key: str,
+        base_url: str | None = None,
+        protocol: str | None = None,
+    ):
+        return self._call(ai_credentials.configure, profile, model, key, base_url, protocol)
 
     def clear_ai_key(self, profile: str):
         return self._call(ai_credentials.clear, profile)

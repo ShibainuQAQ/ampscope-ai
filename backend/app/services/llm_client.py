@@ -34,21 +34,58 @@ def public_ai_error(error: Exception) -> str:
     return "模型服务暂不可用，请稍后重试。"
 
 
+def _extract_responses_text(data: dict) -> str:
+    direct = data.get("output_text")
+    if isinstance(direct, str) and direct.strip():
+        return direct
+    parts: list[str] = []
+    for item in data.get("output") or ():
+        if not isinstance(item, dict):
+            continue
+        for block in item.get("content") or ():
+            if isinstance(block, dict) and block.get("type") in {"output_text", "text"}:
+                text = block.get("text")
+                if isinstance(text, str):
+                    parts.append(text)
+    if parts:
+        return "\n".join(parts)
+    raise ProviderError(502)
+
+
 def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = False) -> str:
     url = conn.base_url.rstrip("/")
+    protocol = conn.effective_protocol
     headers = {"User-Agent": "AmpScopeAI/0.1"}
-    messages = [{"role": "user", "content": prompt.replace(conn.key, "[已隐藏]")}]
-    payload = {"model": conn.model, "messages": messages}
+    clean_prompt = prompt.replace(conn.key, "[已隐藏]") if conn.key else prompt
 
-    if conn.profile.protocol == "anthropic":
+    if protocol == "anthropic":
         endpoint = f"{url}/messages"
-        headers.update({"x-api-key": conn.key, "anthropic-version": "2023-06-01"})
-        payload.update(system=system, max_tokens=256 if verify else 4096)
+        if conn.key:
+            headers["x-api-key"] = conn.key
+        headers["anthropic-version"] = "2023-06-01"
+        payload: dict[str, object] = {
+            "model": conn.model,
+            "messages": [{"role": "user", "content": clean_prompt}],
+            "system": system,
+            "max_tokens": 256 if verify else 4096,
+        }
+    elif protocol == "openai-responses":
+        endpoint = f"{url}/responses"
+        if conn.key:
+            headers["Authorization"] = f"Bearer {conn.key}"
+        payload = {"model": conn.model, "input": clean_prompt}
+        if system:
+            payload["instructions"] = system
+        if verify:
+            payload["max_output_tokens"] = 256
     else:
         endpoint = f"{url}/chat/completions"
-        headers["Authorization"] = f"Bearer {conn.key}"
+        if conn.key:
+            headers["Authorization"] = f"Bearer {conn.key}"
+        messages = [{"role": "user", "content": clean_prompt}]
         if system:
             messages.insert(0, {"role": "system", "content": system})
+        payload = {"model": conn.model, "messages": messages}
         if verify:
             token_parameter = (
                 "max_completion_tokens" if conn.profile.id == "openai" else "max_tokens"
@@ -72,10 +109,12 @@ def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = Fals
     if minimax_status.get("status_code", 0) != 0:
         raise ProviderError(502, str(minimax_status["status_code"]))
     try:
-        if conn.profile.protocol == "anthropic":
+        if protocol == "anthropic":
             content = "\n".join(
                 block["text"] for block in data["content"] if block["type"] == "text"
             )
+        elif protocol == "openai-responses":
+            content = _extract_responses_text(data)
         else:
             content = data["choices"][0]["message"].get("content") or ""
     except (IndexError, KeyError, TypeError):
@@ -83,12 +122,14 @@ def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = Fals
     if not isinstance(content, str):
         raise ProviderError(502)
     content = re.sub(r"<think>.*?(?:</think>|\Z)", "", content, flags=re.DOTALL | re.IGNORECASE)
-    return content.replace(conn.key, "[已隐藏]").strip()
+    if conn.key:
+        content = content.replace(conn.key, "[已隐藏]")
+    return content.strip()
 
 
 def verify_connection(profile_id: str) -> None:
     conn = ai_credentials.credential(profile_id)
-    if not conn.key:
+    if not conn.key and conn.source != "local":
         raise ConfigurationError("请先保存该套餐的 API Key。")
     _complete(conn, "", "Reply with OK.", verify=True)
     ai_credentials.mark_verified(conn)
@@ -129,7 +170,7 @@ def _mock_summary(request: DiagnosisRequest) -> str:
 
 def diagnose_amplifier(request: DiagnosisRequest) -> tuple[str, str, bool]:
     conn = ai_credentials.credential()
-    if not conn.key:
+    if not conn.key and conn.source != "local":
         return _mock_summary(request), "mock-local", True
 
     metrics_json = json.dumps(request.metrics.model_dump(), ensure_ascii=False, indent=2)

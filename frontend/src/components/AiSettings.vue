@@ -2,8 +2,66 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   aiStatus, fetchAiCatalog, fetchAiStatus, getAiBridge, refreshAiStatus,
-  type AiProfile, type AiStatus,
+  type AiProfile, type AiProtocol, type AiStatus,
 } from '../utils/aiSettings'
+
+interface RequestTemplate {
+  id: string
+  label: string
+  profileId: string
+  baseUrl: string
+  protocol: AiProtocol
+  model: string
+}
+
+const REQUEST_TEMPLATES: RequestTemplate[] = [
+  {
+    id: 'opencode-free',
+    label: 'OpenCode 本地 (8787)',
+    profileId: 'opencode-free',
+    baseUrl: 'http://127.0.0.1:8787/v1',
+    protocol: 'openai',
+    model: 'deepseek-v4.1-flash-free',
+  },
+  {
+    id: 'opencode-gemini',
+    label: 'OpenCode · Chat',
+    profileId: 'opencode-gemini',
+    baseUrl: 'https://opencode.ai/inference/openai/v1',
+    protocol: 'openai',
+    model: 'gemini-3.8-flash',
+  },
+  {
+    id: 'opencode-claude',
+    label: 'OpenCode · Claude',
+    profileId: 'opencode-claude',
+    baseUrl: 'https://opencode.ai/inference/anthropic',
+    protocol: 'anthropic',
+    model: 'claude-sonnet-5-5',
+  },
+  {
+    id: 'opencode-zen-gpt',
+    label: 'OpenCode · Responses',
+    profileId: 'opencode-zen-gpt',
+    baseUrl: 'https://opencode.ai/inference/openai/v1',
+    protocol: 'openai-responses',
+    model: 'gpt-6-astra',
+  },
+  {
+    id: 'custom',
+    label: '自定义 API',
+    profileId: 'custom',
+    baseUrl: 'https://api.openai.com/v1',
+    protocol: 'openai',
+    model: '',
+  },
+]
+
+const PROTOCOL_OPTIONS: Array<{ value: AiProtocol; label: string; suffix: string }> = [
+  { value: 'openai', label: 'OpenAI Chat (openai-completions)', suffix: '/chat/completions' },
+  { value: 'openai-responses', label: 'OpenAI Responses (openai-responses)', suffix: '/responses' },
+  { value: 'anthropic', label: 'Anthropic Messages (anthropic-messages)', suffix: '/messages' },
+]
 
 const dialog = ref<HTMLDialogElement | null>(null)
 const keyField = ref<HTMLInputElement | null>(null)
@@ -16,6 +74,8 @@ const catalog = ref<AiProfile[]>([])
 const vendor = ref('')
 const profileId = ref('')
 const model = ref('')
+const baseUrl = ref('')
+const protocol = ref<AiProtocol>('openai')
 const customModel = ref(false)
 const selected = ref<AiStatus | null>(null)
 let selectionVersion = 0
@@ -24,6 +84,20 @@ const vendors = computed(() => [...new Set(catalog.value.map(item => item.vendor
 const profiles = computed(() => catalog.value.filter(item => item.vendor === vendor.value))
 const profile = computed(() => profiles.value.find(item => item.id === profileId.value))
 const modelOptions = computed(() => profile.value?.models ?? [])
+const normalizedBaseUrl = computed(() => baseUrl.value.trim().replace(/\/+$/, ''))
+const selectedDefaultUrl = computed(() => (profile.value?.base_url ?? '').trim().replace(/\/+$/, ''))
+const endpointModified = computed(
+  () => Boolean(profile.value) && normalizedBaseUrl.value !== '' && normalizedBaseUrl.value !== selectedDefaultUrl.value,
+)
+const isLocalEndpoint = computed(
+  () => Boolean(profile.value?.key_optional)
+    || /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]|[^/]+\.local)(:|\/|$)/i.test(normalizedBaseUrl.value),
+)
+const previewEndpoint = computed(() => {
+  const base = normalizedBaseUrl.value || selectedDefaultUrl.value || 'https://api.example.com/v1'
+  const suffix = PROTOCOL_OPTIONS.find(item => item.value === protocol.value)?.suffix ?? '/chat/completions'
+  return `${base}${suffix}`
+})
 const statusLabel = computed(() => label(aiStatus.value))
 const activeModelLabel = computed(() => {
   const status = aiStatus.value
@@ -31,12 +105,20 @@ const activeModelLabel = computed(() => {
   if (status.source === 'none') return '未配置'
   return status.model
 })
-const canVerify = computed(() => selected.value?.source !== 'none' && selected.value?.model === model.value && !keyEdited.value)
+const canVerify = computed(
+  () =>
+    selected.value?.source !== 'none'
+    && selected.value?.model === model.value
+    && (selected.value?.base_url ?? '').replace(/\/+$/, '') === normalizedBaseUrl.value
+    && selected.value?.protocol === protocol.value
+    && !keyEdited.value,
+)
 
 function label(status: AiStatus | null) {
   if (!status) return '状态未知'
   if (status.source === 'none') return '未配置'
   if (status.verified) return '已验证'
+  if (status.source === 'local') return '本地反代'
   return status.source === 'windows' ? '已保存' : '文件或环境变量'
 }
 
@@ -57,10 +139,37 @@ async function chooseProfile(id: string) {
     if (version !== selectionVersion) return
     selected.value = state
     model.value = state.model
+    baseUrl.value = state.base_url
+    protocol.value = state.protocol
     customModel.value = !modelOptions.value.includes(state.model)
   } catch {
     if (version === selectionVersion) error.value = '无法读取所选套餐的配置。'
   }
+}
+
+async function applyTemplate(tpl: RequestTemplate) {
+  const target = catalog.value.find(item => item.id === tpl.profileId)
+  if (!target) return
+  vendor.value = target.vendor
+  await chooseProfile(target.id)
+  if (profileId.value !== target.id) return
+  if (tpl.id === 'custom' && selected.value?.endpoint_override) {
+    baseUrl.value = selected.value.base_url
+  } else {
+    baseUrl.value = tpl.baseUrl
+  }
+  protocol.value = tpl.protocol
+  if (tpl.model) {
+    model.value = tpl.model
+    customModel.value = !target.models.includes(tpl.model)
+  }
+  notice.value = `已套用模板「${tpl.label}」，核对参数后点击「保存并启用」即可生效。`
+}
+
+function restoreDefaultEndpoint() {
+  if (!profile.value) return
+  baseUrl.value = profile.value.base_url
+  protocol.value = profile.value.protocol
 }
 
 function changeVendor(event: Event) {
@@ -102,13 +211,20 @@ async function act(action: 'save' | 'verify' | 'clear') {
   busy.value = true
   notice.value = error.value = ''
   try {
-    const result = action === 'save' ? await bridge.configure_ai(id, model.value, key)
-      : action === 'verify' ? await bridge.verify_ai_model(id) : await bridge.clear_ai_key(id)
+    const result = action === 'save'
+      ? await bridge.configure_ai(id, model.value, key, normalizedBaseUrl.value, protocol.value)
+      : action === 'verify'
+        ? await bridge.verify_ai_model(id)
+        : await bridge.clear_ai_key(id)
     if ('error' in result) { error.value = result.error; return }
     selected.value = result.status
+    baseUrl.value = result.status.base_url
+    protocol.value = result.status.protocol
+    model.value = result.status.model
+    customModel.value = !modelOptions.value.includes(result.status.model)
     if (result.status.active_profile === id) aiStatus.value = result.status
     notice.value = {
-      save: '已保存并启用该模型。', verify: '模型调用测试通过。', clear: '该套餐的桌面密钥已清除。',
+      save: '已保存并启用该配置。', verify: '模型调用测试通过。', clear: '该套餐的桌面密钥已清除。',
     }[action]
   } catch { error.value = '操作失败，请重试。' }
   finally { busy.value = false }
@@ -132,7 +248,7 @@ onBeforeUnmount(() => {
   </button>
   <dialog ref="dialog" class="panel-card ai-dialog" aria-labelledby="ai-title" @close="resetField">
     <header>
-      <h2 id="ai-title" class="panel-title">AI 模型配置</h2>
+      <h2 id="ai-title" class="panel-title">AI 模型与接口配置</h2>
       <button type="button" class="btn-secondary" @click="dialog?.close()">关闭</button>
     </header>
     <p v-if="aiStatus" class="active-model">
@@ -140,39 +256,95 @@ onBeforeUnmount(() => {
       <strong v-if="aiStatus.source !== 'none'">{{ aiStatus.model }}</strong>
       <span v-else>未配置（当前为占位模式）</span>
       <template v-if="aiStatus.source !== 'none'"> · {{ statusLabel }}</template>
+      <small v-if="aiStatus.endpoint_override" class="override-badge">自定义地址</small>
     </p>
     <form v-if="desktop && catalog.length" @submit.prevent="act('save')">
       <fieldset :disabled="busy">
+        <div class="template-strip">
+          <span class="template-heading">OpenCode / 自定义请求模板</span>
+          <div class="template-pills">
+            <button
+              v-for="tpl in REQUEST_TEMPLATES"
+              :key="tpl.id"
+              type="button"
+              class="btn-secondary template-pill"
+              :class="{ active: profileId === tpl.profileId && protocol === tpl.protocol }"
+              @click="applyTemplate(tpl)"
+            >
+              {{ tpl.label }}
+            </button>
+          </div>
+        </div>
+
         <div class="profile-fields">
           <label for="ai-vendor">供应商</label>
           <select id="ai-vendor" :value="vendor" @change="changeVendor">
             <option v-for="item in vendors" :key="item" :value="item">{{ item }}</option>
           </select>
-          <label for="ai-profile">套餐与地区</label>
+          <label for="ai-profile">套餐与通道</label>
           <select id="ai-profile" :value="profileId" @change="chooseProfile(($event.target as HTMLSelectElement).value)">
             <option v-for="item in profiles" :key="item.id" :value="item.id">{{ item.label }}</option>
           </select>
         </div>
-        <p v-if="profile" class="endpoint"><code>{{ profile.base_url }}</code></p>
+
+        <div class="endpoint-editor">
+          <div class="endpoint-head">
+            <label for="ai-base-url">请求地址 (Base URL)</label>
+            <button
+              v-if="endpointModified || (selected && protocol !== profile?.protocol)"
+              type="button"
+              class="reset-link"
+              @click="restoreDefaultEndpoint"
+            >
+              恢复默认
+            </button>
+          </div>
+          <input
+            id="ai-base-url"
+            v-model.trim="baseUrl"
+            type="url"
+            spellcheck="false"
+            maxlength="256"
+            placeholder="https://api.example.com/v1 或 http://127.0.0.1:8787/v1"
+            required
+          />
+          <label for="ai-protocol">请求协议 (API 格式)</label>
+          <select id="ai-protocol" v-model="protocol">
+            <option v-for="item in PROTOCOL_OPTIONS" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </option>
+          </select>
+          <p class="endpoint">实际请求：<code>POST {{ previewEndpoint }}</code></p>
+        </div>
+
         <p v-if="profile?.subscription" class="muted-tip">请使用此套餐专用 Key。能否调用及可选模型以供应商的套餐权限为准。</p>
-        <p v-if="selected?.endpoint_override" class="muted-tip">当前配置文件使用了自定义服务地址。通过此界面保存的 Key 使用上方官方地址。</p>
+
         <label for="ai-model">模型</label>
         <select id="ai-model" :value="customModel ? '' : model" @change="changeModel">
           <option v-for="item in modelOptions" :key="item" :value="item">{{ item }}</option>
           <option value="">手动输入模型 ID</option>
         </select>
-        <input v-if="customModel" v-model.trim="model" aria-label="手动输入模型 ID" maxlength="96" spellcheck="false" required />
+        <input v-if="customModel" v-model.trim="model" aria-label="手动输入模型 ID" maxlength="96" spellcheck="false" placeholder="输入模型 ID，如 deepseek-v4.1-flash-free" required />
         <label for="ai-key">API Key <small>· {{ label(selected) }}</small></label>
-        <input id="ai-key" ref="keyField" type="password" autocomplete="off" spellcheck="false" maxlength="512" placeholder="留空保留此套餐的现有密钥" @input="keyEdited = true" />
+        <input
+          id="ai-key"
+          ref="keyField"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="512"
+          :placeholder="isLocalEndpoint ? '本机 OpenCode 反代可留空（或填写任意本地密钥）' : '留空保留此套餐的现有密钥'"
+          @input="keyEdited = true"
+        />
         <div class="actions">
-          <button type="submit" class="btn-primary" :disabled="!selected || !model">保存并启用</button>
+          <button type="submit" class="btn-primary" :disabled="!selected || !model || !normalizedBaseUrl">保存并启用</button>
           <button type="button" class="btn-secondary" :disabled="!canVerify" @click="act('verify')">测试模型</button>
           <button type="button" class="btn-secondary" :disabled="selected?.source !== 'windows'" @click="act('clear')">清除此套餐密钥</button>
         </div>
       </fieldset>
-      <p class="muted-tip">密钥按套餐保存到 Windows 凭据管理器。测试只发送一条简短消息，可能消耗少量额度。</p>
+      <p class="muted-tip">密钥按套餐保存到 Windows 凭据管理器；远程接口强制 HTTPS，仅本机环回地址支持 HTTP 与免密调用。</p>
     </form>
-    <p v-else-if="!desktop">在桌面版管理供应商和密钥。开发环境可通过本地 <code>.env</code> 配置 Kimi 开放平台。</p>
+    <p v-else-if="!desktop">在桌面版管理供应商、自定义请求地址与 OpenCode 模板。开发环境可通过本地 <code>.env</code> 配置。</p>
     <p v-if="busy" role="status">正在处理…</p>
     <p v-if="notice" role="status">{{ notice }}</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -182,7 +354,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .ai-config { display: inline-flex; align-items: center; gap: 7px; border-color: var(--as-border-strong); white-space: nowrap; }
 .ai-config span { display: inline-flex; align-items: center; gap: 5px; color: var(--as-muted); font-size: .72rem; }
-.ai-dialog { width: min(510px, calc(100% - 28px)); max-height: calc(100dvh - 32px); color: var(--as-text); padding: 20px; border-radius: 12px; }
+.ai-dialog { width: min(590px, calc(100% - 28px)); max-height: calc(100dvh - 32px); color: var(--as-text); padding: 20px; border-radius: 12px; }
 .ai-dialog[open] { animation: dialog-in 0.2s var(--as-ease-out) both; }
 @keyframes dialog-in {
   from { opacity: 0; transform: translateY(6px); }
@@ -191,14 +363,30 @@ onBeforeUnmount(() => {
 .ai-dialog::backdrop { background: #080d0dcc; animation: fade-in-soft 0.2s ease both; }
 header, .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .panel-title { margin: 0; }
-.active-model { padding-bottom: 10px; border-bottom: 1px solid var(--as-border); }
+.active-model { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--as-border); }
 .active-model strong, code { overflow-wrap: anywhere; }
-fieldset { display: grid; gap: 7px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.override-badge {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--as-border-strong);
+  background: var(--as-input-bg);
+  color: var(--as-accent-soft);
+}
+fieldset { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.template-strip { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--as-border); border-radius: 8px; background: var(--as-sub-bg); }
+.template-heading { font-size: 0.76rem; color: var(--as-muted); font-weight: 500; }
+.template-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.template-pill { padding: 4px 9px; font-size: 0.76rem; border-radius: 6px; }
+.template-pill.active { border-color: var(--as-accent-soft); color: var(--as-text); }
 .profile-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
 .profile-fields label { grid-row: 1; }
+.endpoint-editor { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--as-border); border-radius: 8px; background: var(--as-sub-bg); }
+.endpoint-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reset-link { background: transparent; border: 0; padding: 0; color: var(--as-accent-soft); font-size: 0.76rem; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 input, select { width: 100%; min-width: 0; padding: 8px; color: var(--as-text); background: var(--as-input-bg); border: 1px solid var(--as-border-strong); border-radius: 8px; transition: border-color .25s ease, box-shadow .25s ease; }
 input:focus, select:focus { border-color: color-mix(in srgb, var(--as-accent-soft) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--as-accent) 13%, transparent); outline: none; }
-small, .endpoint { color: var(--as-muted); }
+small, .endpoint { color: var(--as-muted); font-size: 0.76rem; }
 .endpoint, fieldset .muted-tip { margin: 0; }
 .actions { justify-content: flex-start; margin-top: 7px; }
 .error { color: #ff998b; }
