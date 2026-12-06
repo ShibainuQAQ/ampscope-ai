@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-export type AiProtocol = 'openai' | 'openai-responses' | 'anthropic'
+export type AiProtocol = 'openai' | 'openai-responses' | 'anthropic' | 'google-generative-ai'
 
 export interface AiProfile {
   id: string
@@ -10,18 +10,16 @@ export interface AiProfile {
   models: string[]
   protocol: AiProtocol
   subscription: boolean
-  key_optional?: boolean
 }
 
 export interface AiStatus {
   profile: string
   active_profile: string
   model: string
-  source: 'none' | 'windows' | 'environment' | 'local'
+  source: 'none' | 'windows' | 'environment'
   base_url: string
   default_base_url: string
   protocol: AiProtocol
-  key_optional: boolean
   verified: boolean
   endpoint_override: boolean
 }

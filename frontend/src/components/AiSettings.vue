@@ -16,40 +16,40 @@ interface RequestTemplate {
 
 const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
-    id: 'opencode-free',
-    label: 'OpenCode 本地 (8787)',
-    profileId: 'opencode-free',
-    baseUrl: 'http://127.0.0.1:8787/v1',
+    id: 'opencode-openai',
+    label: 'OpenCode OpenAI',
+    profileId: 'opencode-openai',
+    baseUrl: 'https://opencode.ai/zen/v1',
     protocol: 'openai',
-    model: 'deepseek-v4.1-flash-free',
+    model: 'deepseek-v4-flash',
   },
   {
-    id: 'opencode-gemini',
-    label: 'OpenCode · Chat',
-    profileId: 'opencode-gemini',
-    baseUrl: 'https://opencode.ai/inference/openai/v1',
-    protocol: 'openai',
-    model: 'gemini-3.8-flash',
-  },
-  {
-    id: 'opencode-claude',
-    label: 'OpenCode · Claude',
-    profileId: 'opencode-claude',
-    baseUrl: 'https://opencode.ai/inference/anthropic',
+    id: 'opencode-anthropic',
+    label: 'OpenCode Anthropic',
+    profileId: 'opencode-anthropic',
+    baseUrl: 'https://opencode.ai/zen',
     protocol: 'anthropic',
-    model: 'claude-sonnet-5-5',
+    model: 'claude-sonnet-4-8',
   },
   {
-    id: 'opencode-zen-gpt',
-    label: 'OpenCode · Responses',
-    profileId: 'opencode-zen-gpt',
-    baseUrl: 'https://opencode.ai/inference/openai/v1',
+    id: 'opencode-google',
+    label: 'OpenCode Google',
+    profileId: 'opencode-google',
+    baseUrl: 'https://opencode.ai/zen/v1',
+    protocol: 'google-generative-ai',
+    model: 'gemini-3-flash',
+  },
+  {
+    id: 'opencode-responses',
+    label: 'OpenCode Responses',
+    profileId: 'opencode-responses',
+    baseUrl: 'https://opencode.ai/zen/v1',
     protocol: 'openai-responses',
-    model: 'gpt-6-astra',
+    model: 'gpt-5',
   },
   {
     id: 'custom',
-    label: '自定义 API',
+    label: '自定义云端 API',
     profileId: 'custom',
     baseUrl: 'https://api.openai.com/v1',
     protocol: 'openai',
@@ -57,10 +57,11 @@ const REQUEST_TEMPLATES: RequestTemplate[] = [
   },
 ]
 
-const PROTOCOL_OPTIONS: Array<{ value: AiProtocol; label: string; suffix: string }> = [
-  { value: 'openai', label: 'OpenAI Chat (openai-completions)', suffix: '/chat/completions' },
-  { value: 'openai-responses', label: 'OpenAI Responses (openai-responses)', suffix: '/responses' },
-  { value: 'anthropic', label: 'Anthropic Messages (anthropic-messages)', suffix: '/messages' },
+const PROTOCOL_OPTIONS: Array<{ value: AiProtocol; label: string }> = [
+  { value: 'openai', label: 'OpenAI Chat (openai-completions)' },
+  { value: 'openai-responses', label: 'OpenAI Responses (openai-responses)' },
+  { value: 'anthropic', label: 'Anthropic Messages (anthropic-messages)' },
+  { value: 'google-generative-ai', label: 'Google Gemini (google-generative-ai)' },
 ]
 
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -89,14 +90,15 @@ const selectedDefaultUrl = computed(() => (profile.value?.base_url ?? '').trim()
 const endpointModified = computed(
   () => Boolean(profile.value) && normalizedBaseUrl.value !== '' && normalizedBaseUrl.value !== selectedDefaultUrl.value,
 )
-const isLocalEndpoint = computed(
-  () => Boolean(profile.value?.key_optional)
-    || /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]|[^/]+\.local)(:|\/|$)/i.test(normalizedBaseUrl.value),
-)
 const previewEndpoint = computed(() => {
-  const base = normalizedBaseUrl.value || selectedDefaultUrl.value || 'https://api.example.com/v1'
-  const suffix = PROTOCOL_OPTIONS.find(item => item.value === protocol.value)?.suffix ?? '/chat/completions'
-  return `${base}${suffix}`
+  const base = normalizedBaseUrl.value || selectedDefaultUrl.value || 'https://opencode.ai/zen/v1'
+  if (protocol.value === 'anthropic') {
+    return base.endsWith('/v1') ? `${base}/messages` : `${base}/v1/messages`
+  }
+  if (protocol.value === 'google-generative-ai') {
+    return `${base}/models/${model.value || '{model}'}:generateContent`
+  }
+  return protocol.value === 'openai-responses' ? `${base}/responses` : `${base}/chat/completions`
 })
 const statusLabel = computed(() => label(aiStatus.value))
 const activeModelLabel = computed(() => {
@@ -118,7 +120,6 @@ function label(status: AiStatus | null) {
   if (!status) return '状态未知'
   if (status.source === 'none') return '未配置'
   if (status.verified) return '已验证'
-  if (status.source === 'local') return '本地反代'
   return status.source === 'windows' ? '已保存' : '文件或环境变量'
 }
 
@@ -305,7 +306,7 @@ onBeforeUnmount(() => {
             type="url"
             spellcheck="false"
             maxlength="256"
-            placeholder="https://api.example.com/v1 或 http://127.0.0.1:8787/v1"
+            placeholder="https://opencode.ai/zen/v1 或 https://api.openai.com/v1"
             required
           />
           <label for="ai-protocol">请求协议 (API 格式)</label>
@@ -324,7 +325,7 @@ onBeforeUnmount(() => {
           <option v-for="item in modelOptions" :key="item" :value="item">{{ item }}</option>
           <option value="">手动输入模型 ID</option>
         </select>
-        <input v-if="customModel" v-model.trim="model" aria-label="手动输入模型 ID" maxlength="96" spellcheck="false" placeholder="输入模型 ID，如 deepseek-v4.1-flash-free" required />
+        <input v-if="customModel" v-model.trim="model" aria-label="手动输入模型 ID" maxlength="96" spellcheck="false" placeholder="输入模型 ID，如 deepseek-v4-flash" required />
         <label for="ai-key">API Key <small>· {{ label(selected) }}</small></label>
         <input
           id="ai-key"
@@ -333,7 +334,7 @@ onBeforeUnmount(() => {
           autocomplete="off"
           spellcheck="false"
           maxlength="512"
-          :placeholder="isLocalEndpoint ? '本机 OpenCode 反代可留空（或填写任意本地密钥）' : '留空保留此套餐的现有密钥'"
+          placeholder="留空保留此套餐的现有密钥"
           @input="keyEdited = true"
         />
         <div class="actions">
@@ -342,7 +343,7 @@ onBeforeUnmount(() => {
           <button type="button" class="btn-secondary" :disabled="selected?.source !== 'windows'" @click="act('clear')">清除此套餐密钥</button>
         </div>
       </fieldset>
-      <p class="muted-tip">密钥按套餐保存到 Windows 凭据管理器；远程接口强制 HTTPS，仅本机环回地址支持 HTTP 与免密调用。</p>
+      <p class="muted-tip">密钥按套餐保存到 Windows 凭据管理器；远程接口强制 HTTPS，支持 OpenAI、Anthropic 与 Google 原生格式。</p>
     </form>
     <p v-else-if="!desktop">在桌面版管理供应商、自定义请求地址与 OpenCode 模板。开发环境可通过本地 <code>.env</code> 配置。</p>
     <p v-if="busy" role="status">正在处理…</p>

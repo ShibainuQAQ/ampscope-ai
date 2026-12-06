@@ -52,6 +52,25 @@ def _extract_responses_text(data: dict) -> str:
     raise ProviderError(502)
 
 
+def _extract_google_text(data: dict) -> str:
+    candidates = data.get("candidates")
+    if not isinstance(candidates, list) or not candidates:
+        raise ProviderError(502)
+    parts = ((candidates[0] or {}).get("content") or {}).get("parts")
+    if not isinstance(parts, list):
+        raise ProviderError(502)
+    texts = [
+        part["text"]
+        for part in parts
+        if isinstance(part, dict) and isinstance(part.get("text"), str) and not part.get("thought")
+    ]
+    return "\n".join(texts)
+
+
+def _anthropic_endpoint(url: str) -> str:
+    return f"{url}/messages" if url.endswith("/v1") else f"{url}/v1/messages"
+
+
 def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = False) -> str:
     url = conn.base_url.rstrip("/")
     protocol = conn.effective_protocol
@@ -59,7 +78,7 @@ def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = Fals
     clean_prompt = prompt.replace(conn.key, "[已隐藏]") if conn.key else prompt
 
     if protocol == "anthropic":
-        endpoint = f"{url}/messages"
+        endpoint = _anthropic_endpoint(url)
         if conn.key:
             headers["x-api-key"] = conn.key
         headers["anthropic-version"] = "2023-06-01"
@@ -69,6 +88,17 @@ def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = Fals
             "system": system,
             "max_tokens": 256 if verify else 4096,
         }
+    elif protocol == "google-generative-ai":
+        endpoint = f"{url}/models/{conn.model}:generateContent"
+        if conn.key:
+            headers["x-goog-api-key"] = conn.key
+        payload = {
+            "contents": [{"role": "user", "parts": [{"text": clean_prompt}]}],
+        }
+        if system:
+            payload["systemInstruction"] = {"parts": [{"text": system}]}
+        if verify:
+            payload["generationConfig"] = {"maxOutputTokens": 256}
     elif protocol == "openai-responses":
         endpoint = f"{url}/responses"
         if conn.key:
@@ -113,6 +143,8 @@ def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = Fals
             content = "\n".join(
                 block["text"] for block in data["content"] if block["type"] == "text"
             )
+        elif protocol == "google-generative-ai":
+            content = _extract_google_text(data)
         elif protocol == "openai-responses":
             content = _extract_responses_text(data)
         else:
@@ -129,7 +161,7 @@ def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = Fals
 
 def verify_connection(profile_id: str) -> None:
     conn = ai_credentials.credential(profile_id)
-    if not conn.key and conn.source != "local":
+    if not conn.key:
         raise ConfigurationError("请先保存该套餐的 API Key。")
     _complete(conn, "", "Reply with OK.", verify=True)
     ai_credentials.mark_verified(conn)
@@ -170,7 +202,7 @@ def _mock_summary(request: DiagnosisRequest) -> str:
 
 def diagnose_amplifier(request: DiagnosisRequest) -> tuple[str, str, bool]:
     conn = ai_credentials.credential()
-    if not conn.key and conn.source != "local":
+    if not conn.key:
         return _mock_summary(request), "mock-local", True
 
     metrics_json = json.dumps(request.metrics.model_dump(), ensure_ascii=False, indent=2)
