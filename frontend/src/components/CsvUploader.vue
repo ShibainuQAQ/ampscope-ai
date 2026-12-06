@@ -30,7 +30,7 @@ function triggerSelect() {
 
 <template>
   <section class="panel-card">
-    <h2 class="panel-title">数据源</h2>
+    <h2 class="panel-title"><span class="panel-index">01</span>数据源</h2>
     <input
       ref="fileInput"
       type="file"
@@ -48,10 +48,11 @@ function triggerSelect() {
     >
       <button
         type="button"
-        class="btn-primary"
+        class="btn-primary upload-btn"
         :disabled="store.uploading"
         @click="triggerSelect"
       >
+        <span v-if="store.uploading" class="btn-spinner" aria-hidden="true" />
         {{ store.uploading ? '解析中...' : '选择或拖拽 CSV 文件' }}
       </button>
       <p class="drop-hint">支持示波器 / 仿真导出的 .csv 文件</p>
@@ -95,18 +96,23 @@ function triggerSelect() {
 }
 .drop-zone {
   border: 1px dashed var(--as-border-strong);
-  border-radius: 8px;
-  padding: 0.75rem;
+  border-radius: 9px;
+  padding: 0.85rem 0.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   background: var(--as-input-bg);
-  transition: border-color 0.15s, background-color 0.15s;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 .drop-zone.dragging {
-  border-color: var(--as-accent-soft);
-  background: var(--as-sub-bg);
+  border-color: var(--as-accent);
+  background: color-mix(in srgb, var(--as-accent) 6%, var(--as-input-bg));
+}
+.upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .drop-hint {
   margin: 0;
@@ -117,21 +123,24 @@ function triggerSelect() {
   margin: 0.55rem 0 0;
   font-size: 0.76rem;
   color: #fbbf24;
+  animation: fade-in-soft 0.4s ease both;
 }
 .alert-error {
   margin-top: 0.65rem;
   background: #7f1d1d;
   border: 1px solid #ef4444;
   color: #fecaca;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 0.45rem 0.65rem;
   font-size: 0.8rem;
   line-height: 1.4;
+  animation: shake-in 0.4s ease both;
 }
 .meta-box {
   margin-top: 0.75rem;
   font-size: 0.85rem;
   color: var(--as-text-sec);
+  animation: fade-in-soft 0.24s ease both;
 }
 .meta-box p {
   margin: 0.2rem 0;
@@ -140,6 +149,10 @@ function triggerSelect() {
   margin-top: 0.75rem;
   overflow-x: auto;
   max-height: 180px;
+  animation: fade-in-soft 0.4s ease both;
+}
+.preview-table-wrap[open] .preview-table {
+  animation: fade-in-soft 0.3s ease both;
 }
 .preview-table-wrap summary {
   cursor: pointer;
