@@ -2,6 +2,14 @@
 
 基于 **FastAPI + Vue 3 + ECharts** 的放大电路波形交互式诊断工作台，支持选择多家 AI 模型参与诊断。
 
+## Windows 桌面版
+
+- **已克隆仓库**：双击根目录的 [ampscope-ai.exe](./ampscope-ai.exe)。
+- **直接下载**：从 [GitHub Releases](https://github.com/ShibainuQAQ/ampscope-ai/releases) 下载 Windows ZIP，解压后双击 `ampscope-ai.exe`。压缩包包含程序、使用说明和 SHA-256 校验文件。
+- **首次启动**：需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。打开程序后可载入内置样本或上传 CSV。需要真实 AI 诊断时，再到工具栏的「AI 配置」选择供应商、套餐与模型并填入 Key。
+
+前端、后端和内置样本已打包进 EXE。发布包中没有 API Key、用户上传数据或诊断历史。
+
 ## 核心功能
 
 - **自定义 CSV 列映射**：支持各类示波器/仿真导出的 CSV 数据，灵活映射时间列、CH1（输入/输出）及可选 CH2 通道与单位缩放。
@@ -62,7 +70,7 @@ ampscope-ai/
 └── .gitignore
 ```
 
-## 快速开始
+## 源码开发
 
 ### 1. 环境变量配置
 
@@ -117,6 +125,8 @@ npm.cmd --prefix frontend ci
 ```
 
 打包产物为 `backend/dist/ampscope-ai.exe`。可以双击启动，或从仓库根目录运行 `.\backend\dist\ampscope-ai.exe`。程序从 `127.0.0.1:18080` 开始寻找可用端口，健康检查通过后打开 Windows 独立窗口。关闭窗口会停止本地服务。
+
+更新根目录的可执行文件时，从仓库根目录运行 `Copy-Item backend/dist/ampscope-ai.exe ampscope-ai.exe -Force`。
 
 运行桌面版需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。缺少运行时时，启动器会显示安装提示。前端开发仍可用 Vite，在浏览器中预览工作台。
 

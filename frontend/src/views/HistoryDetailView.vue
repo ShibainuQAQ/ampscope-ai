@@ -78,7 +78,7 @@ async function exportReport() {
           <span>/</span>
           <span>记录 #{{ Number.isInteger(recordId) && recordId > 0 ? recordId : '?' }}</span>
         </p>
-        <h2 class="panel-title">诊断记录详情</h2>
+        <h2 class="panel-title">诊断记录</h2>
       </div>
       <div class="head-actions">
         <button type="button" class="btn-secondary" :disabled="loading" @click="load">
@@ -106,8 +106,18 @@ async function exportReport() {
 
     <p v-if="downloadError" class="error-inline" role="alert">{{ downloadError }}</p>
 
-    <div v-if="loading" class="state-box">
-      <p class="muted-tip">正在加载记录 #{{ recordId }} …</p>
+    <div v-if="loading" class="detail-skeleton" aria-busy="true" aria-label="正在加载记录">
+      <div class="info-grid">
+        <div v-for="n in 5" :key="n" class="info-item skeleton-card">
+          <span class="skeleton skeleton-line" style="width: 42%" />
+          <span class="skeleton skeleton-line" style="width: 66%; height: 14px" />
+        </div>
+      </div>
+      <div v-for="n in 3" :key="n" class="skeleton-block">
+        <span class="skeleton skeleton-line" style="width: 18%; height: 14px" />
+        <span class="skeleton skeleton-line" style="width: 100%" />
+        <span class="skeleton skeleton-line" style="width: 86%" />
+      </div>
     </div>
 
     <div v-else-if="notFound" class="state-box not-found-box" role="alert">
@@ -154,7 +164,7 @@ async function exportReport() {
         </div>
       </div>
 
-      <section class="detail-section">
+      <section class="detail-section" style="--i: 0">
         <h3>列映射</h3>
         <p v-if="!mappingRows" class="muted-tip">该记录未保存列映射信息（可能由旧版本写入）。</p>
         <table v-else class="data-table">
@@ -167,12 +177,12 @@ async function exportReport() {
         </table>
       </section>
 
-      <section class="detail-section">
+      <section class="detail-section" style="--i: 1">
         <h3>实测物理指标</h3>
         <MetricsDetail :metrics="safeMetrics" />
       </section>
 
-      <section class="detail-section">
+      <section class="detail-section" style="--i: 2">
         <h3>AI 故障归因结论</h3>
         <MarkdownBlock
           :source="record.diagnosis"
@@ -192,6 +202,7 @@ async function exportReport() {
 .detail-shell {
   max-width: 1100px;
   margin: 0 auto;
+  animation: fade-in-soft 0.35s ease both;
 }
 .detail-head {
   display: flex;
@@ -203,12 +214,12 @@ async function exportReport() {
 .breadcrumb {
   margin: 0 0 0.3rem;
   font-size: 0.78rem;
-  color: #64748b;
+  color: var(--as-muted);
   display: flex;
   gap: 0.35rem;
 }
 .inline-link {
-  color: #38bdf8;
+  color: var(--as-accent-soft);
   text-decoration: none;
 }
 .head-actions {
@@ -229,17 +240,19 @@ async function exportReport() {
   color: #fecaca;
   background: #450a0a;
   border: 1px solid #b91c1c;
-  border-radius: 6px;
+  border-radius: 8px;
+  animation: shake-in 0.4s ease both;
 }
 .state-box {
-  padding: 1.5rem 0.75rem;
+  padding: 1.6rem 0.75rem;
   text-align: center;
   border-radius: 8px;
+  animation: fade-in-soft 0.4s ease both;
 }
 .state-title {
   margin: 0 0 0.35rem;
   font-size: 0.95rem;
-  color: #e2e8f0;
+  color: var(--as-text-sec);
 }
 .state-actions {
   display: flex;
@@ -248,7 +261,7 @@ async function exportReport() {
   margin-top: 0.6rem;
 }
 .not-found-box {
-  background: #0f172a;
+  background: var(--as-sub-bg);
   border: 1px dashed #a16207;
 }
 .not-found-box .state-title {
@@ -266,35 +279,45 @@ async function exportReport() {
   margin-bottom: 0.85rem;
 }
 .info-item {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 6px;
-  padding: 0.5rem 0.6rem;
+  background: var(--as-sub-bg);
+  border: 1px solid var(--as-border);
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
 }
+.info-grid .info-item {
+  animation: rise-in 0.3s var(--as-ease-out) both;
+}
+.info-grid .info-item:nth-child(1) { animation-delay: 40ms; }
+.info-grid .info-item:nth-child(2) { animation-delay: 80ms; }
+.info-grid .info-item:nth-child(3) { animation-delay: 120ms; }
+.info-grid .info-item:nth-child(4) { animation-delay: 160ms; }
+.info-grid .info-item:nth-child(5) { animation-delay: 200ms; }
 .info-item .label {
   font-size: 0.74rem;
-  color: #94a3b8;
+  color: var(--as-muted);
 }
 .info-item strong {
   font-size: 0.85rem;
-  color: #e2e8f0;
+  color: var(--as-text-sec);
   word-break: break-word;
 }
 .mock-badge {
   font-size: 0.7rem;
   color: #fde68a;
-  background: #78350f;
-  border-radius: 4px;
-  padding: 0 0.35rem;
+  background: rgba(120, 53, 15, 0.55);
+  border-radius: 999px;
+  padding: 0 0.4rem;
   margin-left: 0.3rem;
 }
 .detail-section {
   margin-top: 0.9rem;
   padding-top: 0.8rem;
-  border-top: 1px solid #1e293b;
+  border-top: 1px solid var(--as-border);
+  animation: rise-in 0.3s var(--as-ease-out) both;
+  animation-delay: calc(0.24s + var(--i, 0) * 80ms);
 }
 .detail-section h3 {
   margin: 0 0 0.55rem;
@@ -308,22 +331,40 @@ async function exportReport() {
 }
 .data-table th,
 .data-table td {
-  border: 1px solid #1e293b;
+  border: 1px solid var(--as-border);
   padding: 0.35rem 0.5rem;
   text-align: left;
 }
 .data-table th {
   width: 220px;
-  background: #0f172a;
-  color: #94a3b8;
+  background: var(--as-input-bg);
+  color: var(--as-muted);
   font-weight: 500;
 }
 .limit-note {
   margin: 0.9rem 0 0;
   padding-top: 0.7rem;
-  border-top: 1px dashed #1e293b;
+  border-top: 1px dashed var(--as-border);
   font-size: 0.76rem;
-  color: #64748b;
+  color: var(--as-muted);
   line-height: 1.5;
+}
+.detail-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding-top: 0.2rem;
+}
+.detail-skeleton .info-item {
+  gap: 0.5rem;
+}
+.skeleton-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem;
+  border: 1px solid var(--as-border);
+  border-radius: 8px;
+  background: var(--as-sub-bg);
 }
 </style>
