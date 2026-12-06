@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import ColumnMapper from '../components/ColumnMapper.vue'
 import CsvUploader from '../components/CsvUploader.vue'
 import DiagnosisPanel from '../components/DiagnosisPanel.vue'
@@ -10,6 +10,29 @@ import { uiTheme } from '../utils/theme'
 
 const store = useSessionStore()
 const sourceOpen = ref(true)
+const collapsing = ref(false)
+let collapseTimer = 0
+
+function setLayoutBusy(busy: boolean) {
+  document.documentElement.classList.toggle('is-layout-busy', busy)
+}
+
+function toggleSource() {
+  if (collapsing.value) return
+  collapsing.value = true
+  setLayoutBusy(true)
+  sourceOpen.value = !sourceOpen.value
+  window.clearTimeout(collapseTimer)
+  collapseTimer = window.setTimeout(() => {
+    collapsing.value = false
+    setLayoutBusy(false)
+  }, 320)
+}
+
+onBeforeUnmount(() => {
+  window.clearTimeout(collapseTimer)
+  setLayoutBusy(false)
+})
 </script>
 
 <template>
@@ -24,9 +47,17 @@ const sourceOpen = ref(true)
       {{ store.errorMessage }}
     </div>
 
-    <div class="workbench-grid" :class="{ 'source-collapsed': !sourceOpen }">
+    <div
+      class="workbench-grid"
+      :class="{ 'source-collapsed': !sourceOpen, 'is-collapsing': collapsing }"
+    >
       <aside class="col-left">
-        <button class="source-toggle btn-secondary" :aria-expanded="sourceOpen" aria-controls="source-controls" @click="sourceOpen = !sourceOpen">
+        <button
+          class="source-toggle btn-secondary"
+          :aria-expanded="sourceOpen"
+          aria-controls="source-controls"
+          @click="toggleSource"
+        >
           <span class="toggle-dot" :class="{ open: sourceOpen }" aria-hidden="true" />
           {{ sourceOpen ? '收起数据源' : '展开数据源' }}
         </button>

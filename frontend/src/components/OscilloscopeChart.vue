@@ -29,7 +29,30 @@ const interactionMode = ref<'pan' | 'brush'>('pan')
 
 let chartInstance: echarts.ECharts | null = null
 let resizeObserver: ResizeObserver | null = null
+let resizeTimer = 0
 let suppressBrushEvent = false
+
+/**
+ * Delay chart resizes until the layout change settles. The data-source
+ * sidebar toggles the grid track width, which would otherwise trigger a
+ * burst of ECharts resizes while the full-screen ambient background and
+ * panel backdrop filters are still repainting.
+ */
+function scheduleChartResize() {
+  window.clearTimeout(resizeTimer)
+  resizeTimer = window.setTimeout(() => {
+    if (!chartInstance || !chartContainer.value) return
+    const rect = chartContainer.value.getBoundingClientRect()
+    if (rect.width < 2 || rect.height < 2) return
+    if (
+      chartInstance.getWidth() === Math.round(rect.width) &&
+      chartInstance.getHeight() === Math.round(rect.height)
+    ) {
+      return
+    }
+    chartInstance.resize()
+  }, 90)
+}
 
 interface BrushArea {
   coordRange?: [number, number]
@@ -334,7 +357,7 @@ onMounted(() => {
   })
 
   resizeObserver = new ResizeObserver(() => {
-    chartInstance?.resize()
+    scheduleChartResize()
   })
   resizeObserver.observe(chartContainer.value)
 
@@ -358,6 +381,8 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  window.clearTimeout(resizeTimer)
+  resizeTimer = 0
   resizeObserver?.disconnect()
   resizeObserver = null
   chartInstance?.dispose()
