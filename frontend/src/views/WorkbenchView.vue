@@ -87,9 +87,12 @@ onBeforeUnmount(() => {
           :selection="store.selection"
           :loading="store.metricsLoading"
         />
-        <DiagnosisPanel />
       </aside>
     </div>
+
+    <section class="workbench-diagnosis" aria-label="AI 故障归因">
+      <DiagnosisPanel />
+    </section>
   </div>
 </template>
 
@@ -198,6 +201,11 @@ onBeforeUnmount(() => {
 }
 .col-center {
   min-width: 0;
+}
+.workbench-diagnosis {
+  width: 100%;
+  min-width: 0;
+  margin-top: 20px;
 }
 @media (max-width: 1120px) {
   .workbench-grid,

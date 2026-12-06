@@ -172,7 +172,9 @@ async function loadSample(event: Event) {
   gap: 8px 24px;
   min-height: 62px;
   padding: 6px clamp(12px, 2vw, 28px);
-  background: var(--as-nav-bg);
+  background: var(--as-nav-bg, var(--as-input-bg));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--as-border);
   animation: nav-drop 0.32s var(--as-ease-out) both;
 }
