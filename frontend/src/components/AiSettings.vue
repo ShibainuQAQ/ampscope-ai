@@ -25,6 +25,12 @@ const profiles = computed(() => catalog.value.filter(item => item.vendor === ven
 const profile = computed(() => profiles.value.find(item => item.id === profileId.value))
 const modelOptions = computed(() => profile.value?.models ?? [])
 const statusLabel = computed(() => label(aiStatus.value))
+const activeModelLabel = computed(() => {
+  const status = aiStatus.value
+  if (!status) return '状态未知'
+  if (status.source === 'none') return '未配置'
+  return status.model
+})
 const canVerify = computed(() => selected.value?.source !== 'none' && selected.value?.model === model.value && !keyEdited.value)
 
 function label(status: AiStatus | null) {
@@ -122,14 +128,19 @@ onBeforeUnmount(() => {
 
 <template>
   <button type="button" class="ai-config btn-secondary" @click="open">
-    AI 配置 <span>{{ statusLabel }}</span>
+    AI 配置 <span>{{ activeModelLabel }}</span>
   </button>
   <dialog ref="dialog" class="panel-card ai-dialog" aria-labelledby="ai-title" @close="resetField">
     <header>
       <h2 id="ai-title" class="panel-title">AI 模型配置</h2>
       <button type="button" class="btn-secondary" @click="dialog?.close()">关闭</button>
     </header>
-    <p v-if="aiStatus" class="active-model">当前模型 <strong>{{ aiStatus.model }}</strong> · {{ statusLabel }}</p>
+    <p v-if="aiStatus" class="active-model">
+      当前模型
+      <strong v-if="aiStatus.source !== 'none'">{{ aiStatus.model }}</strong>
+      <span v-else>未配置（当前为占位模式）</span>
+      <template v-if="aiStatus.source !== 'none'"> · {{ statusLabel }}</template>
+    </p>
     <form v-if="desktop && catalog.length" @submit.prevent="act('save')">
       <fieldset :disabled="busy">
         <div class="profile-fields">
