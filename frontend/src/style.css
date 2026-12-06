@@ -327,11 +327,11 @@ html[data-ampscope-theme="claude"] .app-container::after {
 
 /* ---- Masthead ---- */
 html[data-ampscope-theme="claude"] .top-nav {
-  background: var(--as-card-bg);
+  background: var(--as-input-bg);
   border-bottom: 1px solid var(--as-border-strong);
   box-shadow: none;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
 
 html[data-ampscope-theme="claude"] .brand {
