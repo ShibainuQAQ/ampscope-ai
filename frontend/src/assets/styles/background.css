@@ -38,10 +38,10 @@ html[data-ampscope-theme="dark-blue"] {
 /* 【羊皮纸复古风】(浅色高对比度渐变) */
 html[data-ampscope-theme="parchment"] {
   color-scheme: light;
-  /* 大幅度拉大渐变色差：顶部纯白高光 -> 中间米色 -> 底部深卡其色 */
+  /* 左上保留纸面高光，右下过渡到饱和的琥珀褐。 */
   --as-bg-gradient:
-    radial-gradient(circle at 50% -20%, #ffffff 0%, transparent 60%),
-    linear-gradient(135deg, #f8f2e8 0%, #e6d7c3 40%, #c8b197 100%);
+    radial-gradient(ellipse at 12% 6%, #fff9e7 0%, transparent 54%),
+    linear-gradient(145deg, #fbefd5 5%, #edce94 44%, #c49253 72%, #8b542b 100%);
   --as-card-bg: rgba(255, 255, 255, 0.65);
   --as-input-bg: rgba(255, 255, 255, 0.85);
   --as-text: #2c2a28;
