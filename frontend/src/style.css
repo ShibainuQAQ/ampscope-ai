@@ -102,6 +102,11 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+html[data-ampscope-theme="parchment"] body {
+  background-image: linear-gradient(140deg, #faf7ec 0%, #f2ead9 52%, #e8d7b8 100%);
+  background-attachment: fixed;
+}
+
 .panel-card {
   position: relative;
   background: var(--as-card-bg);
