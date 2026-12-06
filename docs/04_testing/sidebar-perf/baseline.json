@@ -1,0 +1,61 @@
+{
+  "label": "baseline",
+  "throttle": 4,
+  "base": "http://127.0.0.1:8000",
+  "runs": [
+    {
+      "index": 1,
+      "collapsedBefore": false,
+      "collapsedAfter": true,
+      "frames": 52,
+      "maxFrame": 100,
+      "p95Frame": 16.7,
+      "over33": 1,
+      "over50": 1,
+      "longTasks": 1,
+      "longTaskMs": 87
+    },
+    {
+      "index": 2,
+      "collapsedBefore": true,
+      "collapsedAfter": false,
+      "frames": 52,
+      "maxFrame": 83.3,
+      "p95Frame": 33.3,
+      "over33": 1,
+      "over50": 1,
+      "longTasks": 1,
+      "longTaskMs": 84
+    },
+    {
+      "index": 3,
+      "collapsedBefore": false,
+      "collapsedAfter": true,
+      "frames": 54,
+      "maxFrame": 66.7,
+      "p95Frame": 16.8,
+      "over33": 2,
+      "over50": 1,
+      "longTasks": 1,
+      "longTaskMs": 77
+    },
+    {
+      "index": 4,
+      "collapsedBefore": true,
+      "collapsedAfter": false,
+      "frames": 53,
+      "maxFrame": 83.4,
+      "p95Frame": 33.3,
+      "over33": 1,
+      "over50": 1,
+      "longTasks": 1,
+      "longTaskMs": 77
+    }
+  ],
+  "aggregate": {
+    "maxFrame": 100,
+    "over50": 4,
+    "longTasks": 4,
+    "longTaskMs": 325
+  }
+}

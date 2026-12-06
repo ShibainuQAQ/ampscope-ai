@@ -249,3 +249,22 @@ html[data-ampscope-theme="parchment"] input::placeholder,
 html[data-ampscope-theme="parchment"] textarea::placeholder {
   color: #9e968e !important;
 }
+
+/* ==================== 6. Layout transition performance guard ====================
+   Collapsing the data-source sidebar reflows the workbench grid while the
+   full-screen ambient gradients and panel backdrop blur are animating.
+   Pause the expensive layers for the ~320ms layout transition so the
+   collapse stays at ~60fps on mid-range GPUs. */
+html.is-layout-busy .ambient-color__wash {
+  animation-play-state: paused !important;
+}
+
+html.is-layout-busy .background-snow,
+html.is-layout-busy .mascot-stage,
+html.is-layout-busy .ampscope-frost-layer {
+  animation-play-state: paused !important;
+}
+
+html.is-layout-busy .osc-stage {
+  transition: none !important;
+}

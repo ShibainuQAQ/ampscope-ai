@@ -51,6 +51,8 @@ defineProps<{ theme: UiTheme }>()
 .ambient-color__wash {
   position: absolute;
   inset: -36%;
+  will-change: transform;
+  backface-visibility: hidden;
   background:
     radial-gradient(ellipse at 42% 36%, var(--ambient-first) 7%, transparent 46%),
     radial-gradient(ellipse at 73% 64%, var(--ambient-second) 9%, transparent 44%);

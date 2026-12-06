@@ -1,0 +1,61 @@
+{
+  "label": "hub-x1",
+  "throttle": 1,
+  "base": "http://127.0.0.1:8000",
+  "runs": [
+    {
+      "index": 1,
+      "collapsedBefore": false,
+      "collapsedAfter": true,
+      "frames": 49,
+      "maxFrame": 16.8,
+      "p95Frame": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    },
+    {
+      "index": 2,
+      "collapsedBefore": true,
+      "collapsedAfter": false,
+      "frames": 50,
+      "maxFrame": 16.8,
+      "p95Frame": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    },
+    {
+      "index": 3,
+      "collapsedBefore": false,
+      "collapsedAfter": true,
+      "frames": 49,
+      "maxFrame": 16.7,
+      "p95Frame": 16.7,
+      "over33": 0,
+      "over50": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    },
+    {
+      "index": 4,
+      "collapsedBefore": true,
+      "collapsedAfter": false,
+      "frames": 49,
+      "maxFrame": 16.8,
+      "p95Frame": 16.8,
+      "over33": 0,
+      "over50": 0,
+      "longTasks": 0,
+      "longTaskMs": 0
+    }
+  ],
+  "aggregate": {
+    "maxFrame": 16.8,
+    "over50": 0,
+    "longTasks": 0,
+    "longTaskMs": 0
+  }
+}
