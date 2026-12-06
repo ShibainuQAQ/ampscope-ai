@@ -23,6 +23,7 @@ frontend/.vite/
 build/
 dist/
 *.exe
+!/ampscope-ai.exe
 *.spec
 !backend/build_exe.spec
 
