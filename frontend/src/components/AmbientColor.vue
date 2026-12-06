@@ -21,54 +21,55 @@ defineProps<{ theme: UiTheme }>()
 }
 
 [data-palette="parchment"] {
-  --ambient-first: #ffc457b8;
-  --ambient-second: #e781a4a8;
-  --ambient-third: #8178d77d;
-  --ambient-fourth: #ffe7a2bc;
+  --ambient-first: #ffbd42f0;
+  --ambient-second: #ff5c96df;
+  --ambient-third: #735af0df;
+  --ambient-fourth: #35b7ebd9;
 }
 
 [data-palette="claude"] {
-  --ambient-first: #ed6f397a;
-  --ambient-second: #ae3d636e;
-  --ambient-third: #884bb35c;
-  --ambient-fourth: #f2a34e70;
+  --ambient-first: #ff773ae8;
+  --ambient-second: #f03375df;
+  --ambient-third: #8848eddf;
+  --ambient-fourth: #ffbc4fbb;
 }
 
 [data-palette="graphite"] {
-  --ambient-first: #4e97a580;
-  --ambient-second: #8056c478;
-  --ambient-third: #4274b585;
-  --ambient-fourth: #4bb69761;
+  --ambient-first: #14c4dce8;
+  --ambient-second: #8550f4ed;
+  --ambient-third: #356df4df;
+  --ambient-fourth: #29e0aebc;
 }
 
 [data-palette="ocean"] {
-  --ambient-first: #2a92df9c;
-  --ambient-second: #8266e580;
-  --ambient-third: #30b6c593;
-  --ambient-fourth: #507be78c;
+  --ambient-first: #258cffed;
+  --ambient-second: #a357ffed;
+  --ambient-third: #ff5fbaed;
+  --ambient-fourth: #20e1f4cd;
 }
 
 .ambient-color__wash {
   position: absolute;
-  inset: -25%;
+  inset: -36%;
   background:
-    radial-gradient(ellipse at 23% 19%, var(--ambient-first), transparent 45%),
-    radial-gradient(ellipse at 83% 67%, var(--ambient-second), transparent 47%);
-  animation: ambient-drift 17s ease-in-out infinite alternate;
+    radial-gradient(ellipse at 42% 36%, var(--ambient-first) 7%, transparent 46%),
+    radial-gradient(ellipse at 73% 64%, var(--ambient-second) 9%, transparent 44%);
+  animation: ambient-sweep 6.5s ease-in-out -2.5s infinite alternate;
 }
 
 .ambient-color__wash--secondary {
   background:
-    radial-gradient(ellipse at 68% 20%, var(--ambient-third), transparent 42%),
-    radial-gradient(ellipse at 24% 79%, var(--ambient-fourth), transparent 43%);
-  animation-duration: 23s;
-  animation-delay: -9s;
+    radial-gradient(ellipse at 64% 31%, var(--ambient-third) 6%, transparent 38%),
+    radial-gradient(ellipse at 36% 69%, var(--ambient-fourth) 8%, transparent 42%);
+  animation-duration: 9s;
+  animation-delay: -4s;
   animation-direction: alternate-reverse;
 }
 
-@keyframes ambient-drift {
-  from { transform: translate3d(-9%, -5%, 0) rotate(-9deg) scale(1.04); }
-  to { transform: translate3d(9%, 7%, 0) rotate(10deg) scale(1.16); }
+@keyframes ambient-sweep {
+  from { transform: translate3d(-24%, -12%, 0) rotate(-24deg) scale(1.12); }
+  48% { transform: translate3d(5%, 14%, 0) rotate(19deg) scale(1.24, 0.91); }
+  to { transform: translate3d(24%, -10%, 0) rotate(43deg) scale(1.02, 1.18); }
 }
 
 @media (prefers-reduced-motion: reduce) {
