@@ -78,7 +78,7 @@ async function exportReport() {
           <span>/</span>
           <span>记录 #{{ Number.isInteger(recordId) && recordId > 0 ? recordId : '?' }}</span>
         </p>
-        <h2 class="panel-title">诊断记录详情</h2>
+        <h2 class="panel-title">诊断记录</h2>
       </div>
       <div class="head-actions">
         <button type="button" class="btn-secondary" :disabled="loading" @click="load">

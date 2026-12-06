@@ -30,7 +30,7 @@ function triggerSelect() {
 
 <template>
   <section class="panel-card">
-    <h2 class="panel-title">数据源</h2>
+    <h2 class="panel-title"><span class="panel-index">01</span>数据源</h2>
     <input
       ref="fileInput"
       type="file"
