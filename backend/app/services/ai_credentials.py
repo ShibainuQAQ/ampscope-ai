@@ -18,6 +18,7 @@ PROTOCOL_ALIASES = {
     "openai-responses": "openai-responses",
     "anthropic": "anthropic",
     "anthropic-messages": "anthropic",
+    "google-generative-ai": "google-generative-ai",
 }
 desktop_enabled = False
 _verified: dict[str, bytes] = {}
@@ -104,8 +105,6 @@ def _connection(
             resolved_protocol,
         )
     resolved_url = override_url or profile.base_url
-    if profile.key_optional or _is_local_url(resolved_url):
-        return Connection(profile, model, "", "local", resolved_url, resolved_protocol)
     return Connection(profile, model, "", "none", resolved_url, resolved_protocol)
 
 
@@ -177,12 +176,8 @@ def status(profile_id: str | None = None) -> dict[str, str | bool]:
             "base_url": conn.base_url,
             "default_base_url": conn.profile.base_url,
             "protocol": conn.effective_protocol,
-            "key_optional": bool(conn.profile.key_optional or _is_local_url(conn.base_url)),
             "endpoint_override": effective_url != default_url,
-            "verified": bool(
-                (conn.key or conn.source == "local")
-                and _fingerprint(conn) == _verified.get(conn.profile.id)
-            ),
+            "verified": bool(conn.key and _fingerprint(conn) == _verified.get(conn.profile.id)),
         }
 
 
