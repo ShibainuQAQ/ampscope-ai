@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import FrostOverlay from './components/FrostOverlay.vue'
 import BackgroundSnow from './components/BackgroundSnow.vue'
+import AmbientColor from './components/AmbientColor.vue'
 import AiSettings from './components/AiSettings.vue'
 import MascotStage from './components/MascotStage.vue'
 import { useSessionStore } from './stores/session'
@@ -76,6 +77,7 @@ async function loadSample(event: Event) {
 
 <template>
   <div class="app-container" :class="{ 'is-entering': entering }">
+    <AmbientColor :theme="uiTheme" />
     <BackgroundSnow v-if="uiTheme === 'parchment' && frostMode !== 'off'" />
     <FrostOverlay v-if="frostMode !== 'off'" :mode="frostMode" :theme="uiTheme" />
     <MascotStage v-if="mascotsEnabled" :enabled="mascotsEnabled" />
