@@ -6,7 +6,7 @@ const FROST_KEY = 'ampscope_frost_mode_v3'
 const MASCOTS_KEY = 'ampscope_mascots_v3'
 
 /** Warm editorial dark ("暖炭") is the default: matte surfaces, hairline borders, serif display type. */
-const DEFAULT_THEME: UiTheme = 'claude'
+const DEFAULT_THEME: UiTheme = 'parchment'
 const THEME_CYCLE: UiTheme[] = ['claude', 'parchment', 'graphite', 'ocean']
 const FROST_CYCLE: FrostMode[] = ['full', 'frame', 'off']
 
@@ -36,7 +36,7 @@ function readFrostMode(): FrostMode {
   } catch {
     // Ignore storage errors
   }
-  return 'off'
+  return 'full'
 }
 
 function readMascotsEnabled(): boolean {
