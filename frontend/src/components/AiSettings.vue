@@ -169,10 +169,15 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.ai-config { display: inline-flex; align-items: center; gap: 7px; border-color: var(--as-accent); white-space: nowrap; }
-.ai-config span { color: var(--as-accent-soft); font-size: .72rem; }
-.ai-dialog { width: min(510px, calc(100% - 28px)); max-height: calc(100dvh - 32px); color: var(--as-text); padding: 20px; }
-.ai-dialog::backdrop { background: #080d0dc0; }
+.ai-config { display: inline-flex; align-items: center; gap: 7px; border-color: var(--as-border-strong); white-space: nowrap; }
+.ai-config span { display: inline-flex; align-items: center; gap: 5px; color: var(--as-muted); font-size: .72rem; }
+.ai-dialog { width: min(510px, calc(100% - 28px)); max-height: calc(100dvh - 32px); color: var(--as-text); padding: 20px; border-radius: 12px; }
+.ai-dialog[open] { animation: dialog-in 0.2s var(--as-ease-out) both; }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ai-dialog::backdrop { background: #080d0dcc; animation: fade-in-soft 0.2s ease both; }
 header, .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .panel-title { margin: 0; }
 .active-model { padding-bottom: 10px; border-bottom: 1px solid var(--as-border); }
@@ -180,7 +185,8 @@ header, .actions { display: flex; align-items: center; justify-content: space-be
 fieldset { display: grid; gap: 7px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .profile-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
 .profile-fields label { grid-row: 1; }
-input, select { width: 100%; min-width: 0; padding: 8px; color: var(--as-text); background: var(--as-input-bg); border: 1px solid var(--as-border-strong); border-radius: 5px; }
+input, select { width: 100%; min-width: 0; padding: 8px; color: var(--as-text); background: var(--as-input-bg); border: 1px solid var(--as-border-strong); border-radius: 8px; transition: border-color .25s ease, box-shadow .25s ease; }
+input:focus, select:focus { border-color: color-mix(in srgb, var(--as-accent-soft) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--as-accent) 13%, transparent); outline: none; }
 small, .endpoint { color: var(--as-muted); }
 .endpoint, fieldset .muted-tip { margin: 0; }
 .actions { justify-content: flex-start; margin-top: 7px; }

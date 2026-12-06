@@ -69,17 +69,36 @@ function retryDiagnosis() {
     <button
       type="button"
       class="btn-primary diagnose-btn"
+      :aria-busy="store.diagnosing"
       :disabled="!store.canDiagnose"
       @click="retryDiagnosis"
     >
-      {{
-        store.diagnosing
-          ? '诊断推理中…'
-          : store.diagnosis
-            ? '按当前上下文重新诊断'
-            : '基于实测指标发起 AI 诊断'
-      }}
+      <span v-if="store.diagnosing" class="btn-spinner" aria-hidden="true" />
+      <span class="diagnose-label">
+        {{
+          store.diagnosing
+            ? '诊断推理中…'
+            : store.diagnosis
+              ? '按当前上下文重新诊断'
+              : '基于实测指标发起 AI 诊断'
+        }}
+      </span>
     </button>
+
+    <div v-if="store.diagnosing" class="diagnosis-pending" role="status" aria-live="polite">
+      <div class="pending-head">
+        <span class="pending-orbit" aria-hidden="true" />
+        <div class="pending-copy">
+          <strong>正在基于实测指标进行事实锚定推理…</strong>
+          <span>模型将严格引用当前选区指标，不虚构未测数据。</span>
+        </div>
+      </div>
+      <div class="pending-lines" aria-hidden="true">
+        <span class="skeleton skeleton-line" style="width: 92%" />
+        <span class="skeleton skeleton-line" style="width: 74%" />
+        <span class="skeleton skeleton-line" style="width: 58%" />
+      </div>
+    </div>
 
     <div v-if="store.diagnosisError" class="diag-error" role="alert">
       <span>{{ store.diagnosisError }}</span>
@@ -93,7 +112,7 @@ function retryDiagnosis() {
       </button>
     </div>
 
-    <div v-if="store.diagnosis" class="diagnosis-result">
+    <div v-if="store.diagnosis" class="diagnosis-result" aria-live="polite">
       <div v-if="store.diagnosisIsStale" class="stale-banner" role="status">
         <strong>该结论属于旧上下文</strong>
         <span>结果归属：{{ store.diagnosisContextLabel }}</span>
@@ -161,19 +180,19 @@ function retryDiagnosis() {
   margin-bottom: 0.75rem;
 }
 .type-badge {
-  font-size: 0.72rem;
-  color: #38bdf8;
-  background: #082f49;
-  border: 1px solid #0c4a6e;
+  font-size: 0.7rem;
+  color: var(--as-text-sec);
+  background: var(--as-sub-bg);
+  border: 1px solid var(--as-border-strong);
   border-radius: 4px;
-  padding: 0.1rem 0.4rem;
+  padding: 1px 6px;
   margin-bottom: 0.75rem;
   white-space: nowrap;
 }
 .type-badge.mock {
-  color: #fde68a;
-  background: #78350f;
-  border-color: #92400e;
+  color: #d9b36a;
+  background: transparent;
+  border-color: rgba(202, 158, 84, 0.4);
 }
 .context-label {
   display: flex;
@@ -183,24 +202,39 @@ function retryDiagnosis() {
   margin-bottom: 0.75rem;
 }
 .context-label textarea {
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid #334155;
-  border-radius: 6px;
+  background: var(--as-input-bg);
+  color: var(--as-text);
+  border: 1px solid var(--as-border-strong);
+  border-radius: 8px;
   padding: 0.5rem;
   resize: vertical;
   font-family: inherit;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.context-label textarea:focus {
+  border-color: color-mix(in srgb, var(--as-accent) 50%, var(--as-border-strong));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--as-accent) 10%, transparent);
+  outline: none;
 }
 .availability-tip {
   margin: 0 0 0.65rem;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--as-muted);
 }
 .availability-tip.ready {
-  color: #38bdf8;
+  color: var(--as-accent-soft);
 }
 .diagnose-btn {
   width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.diagnose-btn .diagnose-label,
+.diagnose-btn .btn-spinner {
+  position: relative;
+  z-index: 1;
 }
 .diag-error {
   margin-top: 0.75rem;
@@ -211,25 +245,69 @@ function retryDiagnosis() {
   background: #450a0a;
   border: 1px solid #b91c1c;
   color: #fecaca;
-  border-radius: 6px;
+  border-radius: 9px;
   padding: 0.55rem 0.7rem;
   font-size: 0.8rem;
 }
+.diagnosis-pending {
+  position: relative;
+  margin-top: 0.85rem;
+  padding: 0.8rem;
+  border: 1px solid var(--as-border);
+  border-radius: 8px;
+  background: var(--as-sub-bg);
+  animation: fade-in-soft 0.2s ease both;
+}
+.pending-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0.65rem;
+}
+.pending-orbit {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid color-mix(in srgb, var(--as-muted) 35%, transparent);
+  border-top-color: var(--as-accent-soft);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.pending-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.pending-copy strong {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--as-text-sec);
+}
+.pending-copy span {
+  font-size: 0.76rem;
+  color: var(--as-muted);
+}
+.pending-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .diagnosis-result {
   margin-top: 0.85rem;
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 6px;
-  padding: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  background: var(--as-sub-bg);
+  border: 1px solid var(--as-border);
+  animation: rise-in 0.24s var(--as-ease-out) both;
 }
 .stale-banner {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
   margin: -0.15rem 0 0.65rem;
-  background: #422006;
-  border: 1px solid #a16207;
-  color: #fde68a;
+  background: rgba(66, 50, 24, 0.35);
+  border: 1px solid rgba(161, 120, 48, 0.5);
+  color: #dcbf85;
   border-radius: 6px;
   padding: 0.5rem 0.65rem;
   font-size: 0.76rem;
@@ -240,25 +318,33 @@ function retryDiagnosis() {
   flex-wrap: wrap;
   gap: 0.6rem;
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--as-muted);
   margin-bottom: 0.35rem;
 }
 .muted-inline {
-  color: #64748b;
+  color: var(--as-muted);
+  opacity: 0.8;
 }
 .record-link {
-  color: #38bdf8;
+  color: var(--as-accent-soft);
+  text-decoration: none;
+  border-bottom: 1px dashed color-mix(in srgb, var(--as-accent-soft) 45%, transparent);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.record-link:hover {
+  color: var(--as-text);
+  border-bottom-color: var(--as-text);
 }
 .mock-badge {
-  background: #78350f;
-  color: #fde68a;
-  padding: 0 0.4rem;
+  background: rgba(95, 74, 34, 0.35);
+  color: #dcbf85;
+  padding: 1px 6px;
   border-radius: 4px;
 }
 .context-tag {
   margin: 0 0 0.55rem;
   font-size: 0.74rem;
-  color: #64748b;
+  color: var(--as-muted);
   word-break: break-word;
 }
 .diag-actions {
@@ -267,6 +353,8 @@ function retryDiagnosis() {
   gap: 0.5rem;
   margin-top: 0.85rem;
   align-items: center;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--as-border);
 }
 .link-btn {
   text-decoration: none;

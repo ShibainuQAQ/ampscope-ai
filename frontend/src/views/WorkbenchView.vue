@@ -21,12 +21,15 @@ const sourceOpen = ref(true)
     <div class="workbench-grid" :class="{ 'source-collapsed': !sourceOpen }">
       <aside class="col-left">
         <button class="source-toggle btn-secondary" :aria-expanded="sourceOpen" aria-controls="source-controls" @click="sourceOpen = !sourceOpen">
+          <span class="toggle-dot" :class="{ open: sourceOpen }" aria-hidden="true" />
           {{ sourceOpen ? '收起数据源' : '展开数据源' }}
         </button>
-        <div v-show="sourceOpen" id="source-controls" class="source-controls">
-          <CsvUploader />
-          <ColumnMapper />
-        </div>
+        <Transition name="collapse">
+          <div v-show="sourceOpen" id="source-controls" class="source-controls">
+            <CsvUploader />
+            <ColumnMapper />
+          </div>
+        </Transition>
       </aside>
 
       <div class="col-center">
@@ -35,13 +38,18 @@ const sourceOpen = ref(true)
           :selection="store.selection"
           :metrics-loading="store.metricsLoading"
           :selection-error="store.selectionError"
+          :waveform-loading="store.waveformLoading"
           :theme="uiTheme"
           @select-range="store.updateSelection($event)"
         />
       </div>
 
       <aside class="col-right">
-        <MetricsPanel :metrics="store.metrics" :selection="store.selection" />
+        <MetricsPanel
+          :metrics="store.metrics"
+          :selection="store.selection"
+          :loading="store.metricsLoading"
+        />
         <DiagnosisPanel />
       </aside>
     </div>
@@ -64,7 +72,7 @@ const sourceOpen = ref(true)
 }
 .workbench-grid {
   display: grid;
-  grid-template-columns: minmax(190px, .8fr) minmax(0, 2.6fr) minmax(250px, 1fr);
+  grid-template-columns: minmax(200px, 0.82fr) minmax(0, 2.45fr) minmax(310px, 1fr);
   gap: 10px;
   align-items: start;
 }
@@ -77,7 +85,26 @@ const sourceOpen = ref(true)
   gap: 10px;
   min-width: 0;
 }
-.source-toggle { align-self: start; }
+.source-toggle { align-self: start; display: inline-flex; align-items: center; gap: 7px; }
+.toggle-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--as-muted);
+  transition: background-color 0.18s ease;
+}
+.toggle-dot.open {
+  background: var(--as-accent-soft);
+}
+.collapse-enter-active,
+.collapse-leave-active {
+  transition: opacity 0.18s ease, transform 0.2s var(--as-ease-out);
+}
+.collapse-enter-from,
+.collapse-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
 .col-center { min-width: 0; }
 @media (max-width: 1120px) {
   .workbench-grid { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); }
