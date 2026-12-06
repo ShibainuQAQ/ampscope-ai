@@ -1,3 +1,7 @@
+/* =========================================================
+   AmpScope AI - DISTINCTIVE MULTI-THEME GRADIENT EDITION
+   ========================================================= */
+
 *,
 *::before,
 *::after {
@@ -5,120 +9,126 @@
 }
 
 :root {
-  --as-serif: 'Source Serif 4', 'Newsreader', Georgia, 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
+  --as-serif: 'Source Serif 4', 'Newsreader', Georgia, 'Noto Serif SC', serif;
   --as-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
-  --as-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  --as-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+
+  --as-border: rgba(255, 255, 255, 0.15);
+  --as-border-strong: rgba(255, 255, 255, 0.3);
+  --as-accent: #089acb;
+  --as-accent-hover: #12bce0;
+  --as-accent-soft: #53dfff;
+  --as-badge-bg: rgba(0, 177, 220, 0.13);
+  --as-badge-border: rgba(58, 202, 239, 0.35);
+  --as-card-shadow: 0 12px 36px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
+/* ==================== 1. 各个主题的独立色系配置 ==================== */
+
+/* 【深蓝科技风】 默认 & Ocean */
 :root,
-html[data-ampscope-theme="claude"] {
+html[data-ampscope-theme="ocean"],
+html[data-ampscope-theme="dark-blue"] {
   color-scheme: dark;
-  --as-bg: #141110;
-  --as-nav-bg: #141110;
-  --as-card-bg: #1a1613;
-  --as-sub-bg: #1b1714;
-  --as-input-bg: #12100e;
-  --as-border: rgba(236, 225, 206, 0.1);
-  --as-border-strong: rgba(236, 225, 206, 0.24);
-  --as-text: #ede5d8;
-  --as-text-sec: #c9bdac;
-  --as-muted: #8e8273;
-  --as-accent: #d08b5b;
-  --as-accent-hover: #dc9a6c;
-  --as-accent-soft: #e0a97f;
-  --as-badge-bg: transparent;
-  --as-badge-border: rgba(236, 225, 206, 0.2);
-  --as-card-shadow: none;
-  --as-paper: #ece3d2;
-  --as-ink: #201b15;
-  --as-cta-bg: #e9dfcb;
-  --as-cta-hover: #f3ead9;
-  --as-cta-text: #1a1510;
+  --as-bg-gradient:
+    radial-gradient(circle at 80% 20%, rgba(8, 154, 203, 0.25) 0%, transparent 60%),
+    linear-gradient(135deg, #0a1931 0%, #11324d 40%, #0e4b75 100%);
+  --as-card-bg: linear-gradient(145deg, rgba(20, 44, 70, 0.75), rgba(9, 25, 45, 0.85));
+  --as-input-bg: rgba(7, 20, 38, 0.85);
+  --as-text: #edf7ff;
+  --as-text-sec: #c1d3e5;
+  --as-muted: #849bb3;
 }
 
+/* 【羊皮纸复古风】 Parchment */
 html[data-ampscope-theme="parchment"] {
-  color-scheme: light;
-  --as-bg: #F5F3EC;
-  --as-nav-bg: rgba(252, 251, 248, 0.94);
-  --as-card-bg: #FCFBF8;
-  --as-sub-bg: #EFECE4;
-  --as-input-bg: #FFFFFF;
-  --as-border: rgba(26, 25, 23, 0.11);
-  --as-border-strong: rgba(26, 25, 23, 0.22);
-  --as-text: #1A1917;
-  --as-text-sec: #3E3B36;
-  --as-muted: #6E685F;
-  --as-accent: #C96442;
-  --as-accent-hover: #B55436;
-  --as-accent-soft: #B55436;
-  --as-badge-bg: rgba(201, 100, 66, 0.1);
-  --as-badge-border: rgba(201, 100, 66, 0.32);
-  --as-card-shadow: 0 1px 3px rgba(26, 25, 23, 0.06);
-}
-
-html[data-ampscope-theme="graphite"] {
   color-scheme: dark;
-  --as-bg: #15191c;
-  --as-nav-bg: #1b2023;
-  --as-card-bg: #1c2225;
-  --as-sub-bg: #252d30;
-  --as-input-bg: #151b1d;
-  --as-border: #303a3d;
-  --as-border-strong: #465458;
-  --as-text: #ecf1ee;
-  --as-text-sec: #c4cfca;
-  --as-muted: #a1b0a9;
-  --as-accent: #347460;
-  --as-accent-hover: #3b806a;
-  --as-accent-soft: #a1dec0;
-  --as-badge-bg: rgba(52, 116, 96, 0.22);
-  --as-badge-border: rgba(161, 222, 192, 0.35);
-  --as-card-shadow: none;
+  /* 复古褐黄渐变 */
+  --as-bg-gradient:
+    radial-gradient(circle at 50% 30%, rgba(181, 148, 71, 0.3) 0%, transparent 60%),
+    linear-gradient(135deg, #3b3322 0%, #5c4d31 40%, #80683e 100%);
+  --as-card-bg: linear-gradient(145deg, rgba(85, 70, 45, 0.75), rgba(50, 42, 26, 0.85));
+  --as-input-bg: rgba(38, 32, 20, 0.85);
+  --as-text: #fcf6e8;
+  --as-text-sec: #e8d9bd;
+  --as-muted: #d1c2a6;
 }
 
-html[data-ampscope-theme="ocean"] {
+/* 【暖炭风】 Claude / Warm / Charcoal */
+html[data-ampscope-theme="claude"],
+html[data-ampscope-theme="warm"],
+html[data-ampscope-theme="charcoal"] {
   color-scheme: dark;
-  --as-bg: #141518;
-  --as-nav-bg: #17181b;
-  --as-card-bg: #1b1d21;
-  --as-sub-bg: #17191c;
-  --as-input-bg: #131417;
-  --as-border: rgba(236, 239, 244, 0.09);
-  --as-border-strong: rgba(236, 239, 244, 0.18);
-  --as-text: #eceff4;
-  --as-text-sec: #c3c8d1;
-  --as-muted: #8d94a0;
-  --as-accent: #6b7fa8;
-  --as-accent-hover: #7d92bb;
-  --as-accent-soft: #9db0d4;
-  --as-badge-bg: rgba(107, 127, 168, 0.14);
-  --as-badge-border: rgba(157, 176, 212, 0.3);
-  --as-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  /* 暖棕焦糖渐变 */
+  --as-bg-gradient:
+    radial-gradient(circle at 20% 20%, rgba(196, 115, 72, 0.25) 0%, transparent 60%),
+    linear-gradient(135deg, #2b1b17 0%, #4a2e22 40%, #6e4532 100%);
+  --as-card-bg: linear-gradient(145deg, rgba(75, 48, 38, 0.75), rgba(40, 25, 20, 0.85));
+  --as-input-bg: rgba(32, 20, 16, 0.85);
+  --as-text: #f5eee6;
+  --as-text-sec: #d6c8bb;
+  --as-muted: #b8a495;
 }
 
-body {
+/* 【石墨黑灰风】 Graphite */
+html[data-ampscope-theme="graphite"],
+html[data-ampscope-theme="gray"] {
+  color-scheme: dark;
+  /* 工业纯灰渐变 */
+  --as-bg-gradient:
+    radial-gradient(circle at 80% 80%, rgba(150, 150, 150, 0.2) 0%, transparent 60%),
+    linear-gradient(135deg, #1c1c1c 0%, #333333 40%, #4d4d4d 100%);
+  --as-card-bg: linear-gradient(145deg, rgba(60, 60, 60, 0.75), rgba(30, 30, 30, 0.85));
+  --as-input-bg: rgba(25, 25, 25, 0.85);
+  --as-text: #f0f0f0;
+  --as-text-sec: #c4c4c4;
+  --as-muted: #999999;
+}
+
+/* ==================== 2. 强制应用渐变背景 ==================== */
+
+/* 把背景强行绑在 html 和 body 上，确保铺满全屏 */
+html, body {
+  min-height: 100vh;
   margin: 0;
+  padding: 0;
+  background: var(--as-bg-gradient) !important;
+  background-attachment: fixed !important;
+  background-size: cover !important;
+  color: var(--as-text);
   font-family: var(--as-sans);
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  background-color: var(--as-bg);
-  color: var(--as-text);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  text-rendering: optimizeLegibility;
+  transition: color 0.4s ease, background 0.6s ease;
 }
 
-html[data-ampscope-theme="parchment"] body {
-  background-image: linear-gradient(140deg, #faf7ec 0%, #f2ead9 52%, #e8d7b8 100%);
-  background-attachment: fixed;
+/* 强制 Vue 挂载点和所有主容器透明，露出底部的渐变 */
+#app, .app-container, .main-content {
+  position: relative;
+  min-height: 100vh;
+  background: transparent !important;
+  color: var(--as-text);
 }
+
+/* ==================== 3. 深色玻璃卡片 ==================== */
 
 .panel-card {
   position: relative;
-  background: var(--as-card-bg);
+  background: var(--as-card-bg) !important;
   border: 1px solid var(--as-border);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 0.95rem 1rem;
   box-shadow: var(--as-card-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.panel-card:hover {
+  border-color: var(--as-border-strong);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3), 0 0 18px rgba(0, 160, 220, 0.055);
 }
 
 .panel-card > *:not(.ampscope-frost-layer) {
@@ -126,9 +136,18 @@ html[data-ampscope-theme="parchment"] body {
   z-index: 2;
 }
 
-[data-ampscope-frost-rel="1"] {
-  position: relative !important;
+.panel-title {
+  margin: 0 0 0.85rem;
+  font-family: var(--as-sans);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--as-text) !important;
 }
+
+/* ==================== 4. 玻璃层兼容 ==================== */
+
+[data-ampscope-frost-rel="1"] { position: relative !important; }
 
 .ampscope-frost-layer {
   position: absolute;
@@ -143,8 +162,7 @@ html[data-ampscope-theme="parchment"] body {
 
 .ampscope-frost-layer > canvas {
   position: absolute;
-  left: 0;
-  top: 0;
+  left: 0; top: 0;
   display: block;
   pointer-events: none;
 }
@@ -156,263 +174,126 @@ html[data-ampscope-theme="parchment"] body {
   z-index: 90;
 }
 
-.panel-title {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--as-text);
-}
+/* ==================== 5. 文字颜色与基础元素 ==================== */
 
-.muted-tip {
-  font-size: 0.84rem;
-  color: var(--as-muted);
-}
+h1, h2, h3, h4, h5, h6 { color: var(--as-text); }
+p { color: var(--as-text-sec); }
+label { color: var(--as-text-sec); }
+small, .muted-tip { color: var(--as-muted); }
+strong { color: var(--as-text); }
+a { color: var(--as-accent-soft); transition: color 0.2s ease; }
+a:hover { color: #a0efff; }
+
+/* ==================== 6. 按钮 ==================== */
 
 .btn-primary {
-  background: var(--as-accent);
-  color: #ffffff;
-  border: none;
-  border-radius: 7px;
-  padding: 0.52rem 0.95rem;
-  font-family: var(--as-sans);
-  font-size: 0.85rem;
-  font-weight: 500;
+  background: linear-gradient(110deg, #087db8, #079fc9, #10b9d8) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(94, 219, 255, 0.3);
+  border-radius: 8px;
+  padding: 0.58rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  box-shadow: 0 4px 14px rgba(0, 153, 210, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
-
 .btn-primary:hover:not(:disabled) {
-  background: var(--as-accent-hover);
-}
-
-.btn-primary:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(0, 180, 230, 0.28);
 }
 
 .btn-secondary {
-  background: var(--as-sub-bg);
-  color: var(--as-text-sec);
+  background: var(--as-input-bg) !important;
+  color: var(--as-text-sec) !important;
   border: 1px solid var(--as-border-strong);
-  border-radius: 7px;
-  padding: 0.36rem 0.75rem;
-  font-family: var(--as-sans);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
   font-size: 0.82rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: all 0.2s ease;
 }
-
 .btn-secondary:hover:not(:disabled) {
-  border-color: var(--as-muted);
-  color: var(--as-text);
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: var(--as-accent-soft);
+  color: var(--as-text) !important;
 }
 
-:focus-visible {
-  outline: 2px solid var(--as-accent-soft);
-  outline-offset: 2px;
-}
+/* ==================== 7. 输入框与下拉菜单 ==================== */
 
-button:disabled,
-select:disabled {
-  cursor: not-allowed;
-}
-
-.metric-item strong,
-.osc-status-bar,
-.data-table td {
-  font-variant-numeric: tabular-nums;
-}
-
-.metric-item strong {
-  font-family: var(--as-mono);
-}
-
-.motion-icon { transition: transform 160ms ease, opacity 160ms ease; }
-.icon-control:focus-visible .motion-icon { opacity: .85; }
-@media (hover: hover) and (pointer: fine) {
-  .icon-control:hover:not(:disabled) .motion-icon {
-    transform: scale(1.06);
-    opacity: .9;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
-  .icon-control .motion-icon { transform: none !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
-  .icon-control .motion-icon { transform: none !important; }
-}
-
-/* ── Claude Editorial Typography & Matte Surfaces (claude + parchment) ─── */
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .panel-card {
-  border-radius: 12px;
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .panel-title,
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .osc-empty-overlay strong,
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .state-title {
-  font-family: var(--as-serif);
-  font-weight: 500;
-  font-size: 1.05rem;
-  letter-spacing: -0.015em;
-  color: var(--as-text);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .btn-primary {
+input, select, textarea {
+  color: var(--as-text) !important;
+  background: var(--as-input-bg) !important;
+  border: 1px solid var(--as-border-strong) !important;
   border-radius: 8px;
+  transition: all 0.2s ease;
 }
+input::placeholder, textarea::placeholder { color: var(--as-muted) !important; opacity: 1; }
+input:hover, select:hover, textarea:hover { border-color: rgba(255, 255, 255, 0.3) !important; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--as-accent-hover) !important;
+  box-shadow: 0 0 0 3px rgba(0, 174, 220, 0.12);
+}
+select option { color: var(--as-text); background: #1a1a1a; }
 
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .btn-secondary {
-  background: transparent;
+/* ==================== 8. 示波器工作区域 ==================== */
+
+.osc-stage {
+  background-color: var(--as-input-bg) !important;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) !important;
+  background-size: 40px 40px !important;
+  border: 1px solid var(--as-border-strong);
   border-radius: 8px;
+  overflow: hidden;
 }
+.osc-status-bar { color: var(--as-muted); font-family: var(--as-mono); }
+.osc-empty-overlay strong { color: var(--as-text) !important; }
 
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .btn-secondary:hover:not(:disabled) {
-  background: var(--as-sub-bg);
-}
+/* ==================== 9. 物理指标与面板 ==================== */
 
-/* Editorial Spec Rows: eliminate box-in-box inside MetricsPanel & HistoryDetail */
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .metric-grid {
-  gap: 0.25rem 0.9rem;
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .metric-item,
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .info-item {
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--as-border);
-  border-radius: 0;
-  padding: 0.45rem 0.1rem;
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .metric-item .label,
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .info-item .label {
-  color: var(--as-muted);
-  font-size: 0.74rem;
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .metric-item strong,
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .info-item strong {
-  color: var(--as-text);
-  font-weight: 500;
-}
-
-/* Reading-grade serif prose for AI Diagnosis & Report Markdown */
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .markdown-body {
-  font-family: var(--as-serif);
-  font-size: 0.92rem;
-  line-height: 1.72;
-  color: var(--as-text);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .markdown-body :is(h1, h2, h3, h4, h5, h6) {
-  font-family: var(--as-serif);
-  font-weight: 600;
-  color: var(--as-text);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"]) .app-container .markdown-body :is(code, pre) {
-  font-family: var(--as-mono);
-}
-
-/* Clean neutral surface overrides across claude, parchment, and graphite */
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container :is(select, input, textarea) {
+.metric-item, .info-item {
   background: var(--as-input-bg);
-  color: var(--as-text);
+  border: 1px solid var(--as-border);
+  border-radius: 9px;
+  transition: all 0.2s ease;
+}
+.metric-item:hover, .info-item:hover {
+  background: rgba(255, 255, 255, 0.08);
   border-color: var(--as-border-strong);
 }
+.metric-item .label, .info-item .label { color: var(--as-muted) !important; }
+.metric-item strong, .info-item strong { color: var(--as-text) !important; font-family: var(--as-mono); }
 
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container :is(.diagnosis-result, .history-item, .report-paper, .not-found-box) {
-  background: var(--as-sub-bg);
-  border-color: var(--as-border);
+/* ==================== 10. 表格与历史 ==================== */
+
+.data-table th { color: var(--as-text) !important; background: var(--as-input-bg) !important; border-color: var(--as-border) !important; }
+.data-table td { color: var(--as-text-sec) !important; border-color: var(--as-border) !important; }
+.data-table tr:hover td { background: rgba(255, 255, 255, 0.05); }
+
+.history-item, .report-paper, .not-found-box {
+  background: var(--as-card-bg) !important;
+  color: var(--as-text-sec) !important;
+  border: 1px solid var(--as-border);
+  border-radius: 10px;
 }
+.item-title { color: var(--as-text) !important; }
+.item-title:hover { color: var(--as-accent-soft) !important; }
 
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container :is(.model-badge, .legacy-badge, .report-source code) {
-  background: var(--as-input-bg);
-  border-color: var(--as-border-strong);
-  color: var(--as-text-sec);
-}
+/* ==================== 11. 其他细节 ==================== */
 
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container .type-badge {
-  color: var(--as-accent-soft);
-  background: var(--as-badge-bg);
-  border-color: var(--as-badge-border);
-}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
 
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container :is(.availability-tip, .diag-meta, .item-time, .markdown-empty) {
-  color: var(--as-muted);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container :is(.availability-tip.ready, .selection-tag, .record-link, .item-metrics) {
-  color: var(--as-accent-soft);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container :is(.harmonics-box h3, .detail-section h3) {
-  color: var(--as-text-sec);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container :is(.harmonics-box li, .item-diag, .item-title) {
-  color: var(--as-text);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container :is(.context-tag, .muted-inline, .limit-note, .report-source) {
-  color: var(--as-muted);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container .item-title:hover {
-  color: var(--as-accent-soft);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container .detail-section {
-  border-top-color: var(--as-border);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container .data-table th {
-  background: var(--as-input-bg);
-  color: var(--as-muted);
-  border-color: var(--as-border);
-}
-
-:is(html[data-ampscope-theme="claude"], html[data-ampscope-theme="parchment"], html[data-ampscope-theme="graphite"]) .app-container .data-table td {
-  border-color: var(--as-border);
-  color: var(--as-text-sec);
-}
-
-html[data-ampscope-theme="graphite"] .app-container :is(.metric-item, .info-item) {
-  background: var(--as-sub-bg);
-  border-color: var(--as-border);
-}
-
-/* Light-mode (parchment) readability adjustments for status badges & alerts */
-html[data-ampscope-theme="parchment"] .app-container :is(.alert-error, .validation-list, .selection-error, .diag-error, .error-banner, .error-box) {
-  background: #FEF2F2;
-  border-color: #FCA5A5;
-  color: #991B1B;
-}
-
-html[data-ampscope-theme="parchment"] .app-container .report-error {
-  color: #B91C1C;
-}
-
-html[data-ampscope-theme="parchment"] .app-container :is(.mock-badge, .type-badge.mock, .stale-banner) {
-  background: #FEF3C7;
-  border-color: #F59E0B;
-  color: #92400E;
-}
-
-html[data-ampscope-theme="parchment"] .app-container :is(.reupload-tip, .dirty-tip) {
-  color: #B45309;
-}
-
-html[data-ampscope-theme="parchment"] .app-container .osc-status-bar .status-loading {
-  color: #B45309;
-}
-
-html[data-ampscope-theme="parchment"] .app-container .preview-table th,
-html[data-ampscope-theme="parchment"] .app-container .preview-table td {
-  border-color: var(--as-border);
-  color: var(--as-text-sec);
+.markdown-body code, .markdown-body pre {
+  color: var(--as-accent-soft) !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  border: 1px solid var(--as-border);
 }
 
 /* ══════════════════════════════════════════════════════════════════════
