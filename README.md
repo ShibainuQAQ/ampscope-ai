@@ -14,7 +14,7 @@
 
 仓库提供基于 Docker Compose 的受控展示部署：自动构建 Vue 前端，FastAPI 单进程托管页面与 API，Caddy 配置 HTTPS 和统一访问密码，SQLite 与上传文件保存在持久化数据卷中。Linux 服务器可通过 `AI_PROFILE`、`AI_API_KEY`、`AI_BASE_URL`、`AI_MODEL` 和 `AI_PROTOCOL` 配置模型，原有 Kimi 环境变量继续兼容。
 
-详细步骤见 [云服务器展示部署说明](./deploy/README.md)。该方案适合短期评委演示，不是面向不特定用户的多租户系统。
+详细步骤见 [云服务器展示部署说明](./deploy/README.md)。该方案适合短期评委演示，不是面向不特定用户的多租户系统。现场讲解可参照 [6 分钟评委展示稿](./docs/judge-demo-script.md)。
 
 ## 核心功能
 
