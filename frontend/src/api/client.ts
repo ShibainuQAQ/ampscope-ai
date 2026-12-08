@@ -49,6 +49,13 @@ export interface UploadPreviewResponse {
   total_rows: number
 }
 
+export interface UploadedFileInfo {
+  file_id: string
+  filename: string
+  size_bytes: number
+  uploaded_at: string
+}
+
 export function formatThd(metrics: MetricsResult, digits = 3): string {
   if (metrics.thd_percent == null) return '不可用'
   const orders = (metrics.harmonics ?? []).filter((harmonic) => harmonic.order >= 2)
@@ -94,6 +101,20 @@ export async function uploadCsv(file: File): Promise<UploadPreviewResponse> {
   formData.append('file', file)
   const { data } = await api.post<UploadPreviewResponse>('/upload', formData)
   return data
+}
+
+export async function fetchUploads(): Promise<UploadedFileInfo[]> {
+  const { data } = await api.get<UploadedFileInfo[]>('/uploads')
+  return data
+}
+
+export async function fetchUploadedCsv(fileId: string): Promise<UploadPreviewResponse> {
+  const { data } = await api.get<UploadPreviewResponse>(`/upload/${fileId}`)
+  return data
+}
+
+export async function deleteUploadedCsv(fileId: string): Promise<void> {
+  await api.delete(`/upload/${fileId}`)
 }
 
 export async function fetchWaveform(payload: {

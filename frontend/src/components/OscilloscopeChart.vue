@@ -393,7 +393,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="panel-card osc-panel">
     <div class="osc-header">
-      <h2 class="panel-title osc-title"><span class="panel-index">03</span>示波器</h2>
+      <h2 class="panel-title osc-title"><span class="panel-index">04</span>示波器</h2>
       <div class="osc-controls">
         <button type="button" class="btn-secondary" :disabled="!waveform" @click="resetZoom">复位缩放</button>
         <button

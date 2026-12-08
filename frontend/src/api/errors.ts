@@ -7,7 +7,7 @@ interface DetailItem {
 const ERROR_TRANSLATIONS: Array<{ match: RegExp; zh: string }> = [
   {
     match: /status code 50[234]|Bad Gateway|Service Unavailable|Gateway Timeout/i,
-    zh: '后端服务暂时不可用，请确认 uvicorn 已在 8000 端口启动',
+    zh: '服务器暂时不可用，请稍后重试或联系管理员',
   },
   { match: /History record \d+ not found/i, zh: '历史记录不存在，可能已被删除' },
   { match: /LLM diagnosis failed/i, zh: 'AI 诊断服务调用失败，请检查网络或 API Key 后重试' },
@@ -61,7 +61,7 @@ export function isNotFoundError(err: unknown): boolean {
 export function extractErrorMessage(err: unknown, fallback: string): string {
   if (axios.isAxiosError(err)) {
     if (!err.response) {
-      return '无法连接后端服务，请确认 uvicorn 已在 8000 端口启动'
+      return '无法连接服务器，请检查网络连接或稍后重试'
     }
 
     const data = err.response.data as unknown

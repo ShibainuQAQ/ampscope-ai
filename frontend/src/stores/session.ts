@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import {
   fetchHistory,
   fetchMetrics,
+  fetchUploadedCsv,
   fetchWaveform,
   runDiagnosis,
   uploadCsv,
@@ -11,6 +12,7 @@ import {
   type HistoryRecord,
   type MetricsResult,
   type SelectionRange,
+  type UploadPreviewResponse,
   type WaveformResponse,
 } from '../api/client'
 import { extractErrorMessage } from '../api/errors'
@@ -133,12 +135,7 @@ export const useSessionStore = defineStore('session', () => {
     selectionError.value = null
   }
 
-  async function handleUpload(file: File) {
-    if (!file.name.toLowerCase().endsWith('.csv')) {
-      uploadError.value = '仅支持 .csv 文件'
-      return
-    }
-
+  function resetWaveform() {
     invalidateResults()
     fileId.value = null
     filename.value = ''
@@ -149,57 +146,80 @@ export const useSessionStore = defineStore('session', () => {
     draftMapping.value = createEmptyMapping()
     mappingApplied.value = false
     uploadError.value = null
-    uploading.value = true
+  }
 
+  function applyUploadPreview(res: UploadPreviewResponse) {
+    fileId.value = res.file_id
+    filename.value = res.filename
+    columns.value = res.columns
+    previewRows.value = res.preview_rows
+    totalRows.value = res.total_rows
+
+    if (res.columns.length < 2) {
+      uploadError.value = '至少需要时间列和一个通道列'
+      draftMapping.value = {
+        time_col: res.columns[0] ?? '',
+        ch1_col: '',
+        ch2_col: null,
+        time_scale: 1,
+        ch1_scale: 1,
+        ch2_scale: 1,
+      }
+      return
+    }
+
+    const timeIdx = guessTimeColumn(res.columns)
+    const timeCol = res.columns[timeIdx] ?? res.columns[0] ?? ''
+    const otherCols = res.columns.filter((_, idx) => idx !== timeIdx)
+    const ch1Col = otherCols[0] ?? ''
+    const ch2Col = otherCols[1] ?? null
+
+    draftMapping.value = {
+      time_col: timeCol,
+      ch1_col: ch1Col,
+      ch2_col: ch2Col,
+      time_scale: guessScaleFromHeader(timeCol, 'time') ?? 1,
+      ch1_scale: ch1Col ? (guessScaleFromHeader(ch1Col, 'volt') ?? 1) : 1,
+      ch2_scale: ch2Col ? (guessScaleFromHeader(ch2Col, 'volt') ?? 1) : 1,
+    }
+  }
+
+  async function handleUpload(file: File) {
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      uploadError.value = '仅支持 .csv 文件'
+      return
+    }
+
+    resetWaveform()
+    uploading.value = true
     const ver = contextVersion
 
     try {
       const res = await uploadCsv(file)
-      if (ver !== contextVersion) {
-        return
-      }
-
-      fileId.value = res.file_id
-      filename.value = res.filename
-      columns.value = res.columns
-      previewRows.value = res.preview_rows
-      totalRows.value = res.total_rows
-
-      if (res.columns.length < 2) {
-        uploadError.value = '至少需要时间列和一个通道列'
-        draftMapping.value = {
-          time_col: res.columns[0] ?? '',
-          ch1_col: '',
-          ch2_col: null,
-          time_scale: 1,
-          ch1_scale: 1,
-          ch2_scale: 1,
-        }
-        return
-      }
-
-      const timeIdx = guessTimeColumn(res.columns)
-      const timeCol = res.columns[timeIdx] ?? res.columns[0] ?? ''
-      const otherCols = res.columns.filter((_, idx) => idx !== timeIdx)
-      const ch1Col = otherCols[0] ?? ''
-      const ch2Col = otherCols[1] ?? null
-
-      draftMapping.value = {
-        time_col: timeCol,
-        ch1_col: ch1Col,
-        ch2_col: ch2Col,
-        time_scale: guessScaleFromHeader(timeCol, 'time') ?? 1,
-        ch1_scale: ch1Col ? (guessScaleFromHeader(ch1Col, 'volt') ?? 1) : 1,
-        ch2_scale: ch2Col ? (guessScaleFromHeader(ch2Col, 'volt') ?? 1) : 1,
-      }
+      if (ver === contextVersion) applyUploadPreview(res)
     } catch (err: unknown) {
       if (ver === contextVersion) {
         uploadError.value = extractErrorMessage(err, '上传 CSV 失败')
       }
     } finally {
+      if (ver === contextVersion) uploading.value = false
+    }
+  }
+
+  async function loadCloudFile(cloudFileId: string) {
+    resetWaveform()
+    uploading.value = true
+    const ver = contextVersion
+
+    try {
+      const res = await fetchUploadedCsv(cloudFileId)
+      if (ver === contextVersion) applyUploadPreview(res)
+    } catch (err: unknown) {
       if (ver === contextVersion) {
-        uploading.value = false
+        uploadError.value = extractErrorMessage(err, '加载云端波形失败')
       }
+    } finally {
+      if (ver === contextVersion) uploading.value = false
     }
   }
 
@@ -401,7 +421,9 @@ export const useSessionStore = defineStore('session', () => {
     analysisError,
     selectionError,
     invalidateResults,
+    resetWaveform,
     handleUpload,
+    loadCloudFile,
     applyMapping,
     loadWaveformAndMetrics,
     updateSelection,

@@ -53,9 +53,9 @@ function triggerSelect() {
         @click="triggerSelect"
       >
         <span v-if="store.uploading" class="btn-spinner" aria-hidden="true" />
-        {{ store.uploading ? '解析中...' : '选择或拖拽 CSV 文件' }}
+        {{ store.uploading ? '上传并解析中...' : '选择或拖拽 CSV 文件' }}
       </button>
-      <p class="drop-hint">支持示波器 / 仿真导出的 .csv 文件</p>
+      <p class="drop-hint">支持示波器 / 仿真 CSV，上传后自动保存到云端</p>
     </div>
 
     <p v-if="store.fileId" class="reupload-tip">
