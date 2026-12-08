@@ -11,8 +11,14 @@ class Settings(BaseSettings):
     moonshot_api_key: str = ""
     kimi_base_url: str = "https://api.moonshot.cn/v1"
     kimi_model: str = "kimi-k2.6"
+    ai_profile: str = ""
+    ai_api_key: str = ""
+    ai_base_url: str = ""
+    ai_model: str = ""
+    ai_protocol: str = ""
     data_dir: Path = Path("./data")
     cors_origins: str = "http://localhost:5173"
+    max_upload_mb: int = 20
 
     model_config = SettingsConfigDict(
         env_file=Path.cwd() / ".env",

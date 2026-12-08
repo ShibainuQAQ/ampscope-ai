@@ -14,7 +14,13 @@ async def upload_csv(file: UploadFile = File(...)) -> UploadPreviewResponse:
     if not filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Only .csv files are supported")
 
-    content = await file.read()
+    max_upload_bytes = settings.max_upload_mb * 1024 * 1024
+    content = await file.read(max_upload_bytes + 1)
+    if len(content) > max_upload_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail=f"CSV file exceeds the {settings.max_upload_mb} MB upload limit",
+        )
     if not content:
         raise HTTPException(status_code=400, detail="Uploaded CSV file is empty")
 

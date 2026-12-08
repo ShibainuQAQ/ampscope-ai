@@ -10,6 +10,12 @@
 
 前端、后端和内置样本已打包进 EXE。发布包中没有 API Key、用户上传数据或诊断历史。
 
+## 云服务器评委展示版
+
+仓库提供基于 Docker Compose 的受控展示部署：自动构建 Vue 前端，FastAPI 单进程托管页面与 API，Caddy 配置 HTTPS 和统一访问密码，SQLite 与上传文件保存在持久化数据卷中。Linux 服务器可通过 `AI_PROFILE`、`AI_API_KEY`、`AI_BASE_URL`、`AI_MODEL` 和 `AI_PROTOCOL` 配置模型，原有 Kimi 环境变量继续兼容。
+
+详细步骤见 [云服务器展示部署说明](./deploy/README.md)。该方案适合短期评委演示，不是面向不特定用户的多租户系统。
+
 ## 核心功能
 
 - **自定义 CSV 列映射**：支持各类示波器/仿真导出的 CSV 数据，灵活映射时间列、CH1（输入/输出）及可选 CH2 通道与单位缩放。
@@ -147,8 +153,14 @@ Kimi Code 与 Kimi 开放平台、小米 MiMo Token Plan 与按量付费分别�
 | `MOONSHOT_API_KEY` | 空 | Kimi（Moonshot）API Key，请勿提交真实密钥 |
 | `KIMI_BASE_URL` | `https://api.moonshot.cn/v1` | Kimi OpenAI 兼容接口地址 |
 | `KIMI_MODEL` | `kimi-k2.6` | 国内 Kimi 开放平台的默认模型 |
+| `AI_PROFILE` | 空 | Linux 服务端模型通道；留空使用原有 Kimi 配置 |
+| `AI_API_KEY` | 空 | Linux 服务端模型密钥，请勿提交真实密钥 |
+| `AI_BASE_URL` | 空 | 可选的模型接口地址覆盖 |
+| `AI_MODEL` | 空 | 可选的模型 ID 覆盖 |
+| `AI_PROTOCOL` | 空 | 可选的协议覆盖：`openai`、`openai-responses`、`anthropic` |
 | `DATA_DIR` | `./data` | 上传 CSV 与 SQLite 历史库存放目录 |
 | `CORS_ORIGINS` | `http://localhost:5173` | 允许跨域来源，多个可用逗号分隔 |
+| `MAX_UPLOAD_MB` | `20` | 单个 CSV 上传大小上限，单位 MiB |
 
 ## 协作规范
 
