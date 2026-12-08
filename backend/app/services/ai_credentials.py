@@ -58,7 +58,14 @@ def _is_local_url(url: str) -> bool:
 
 
 def _preferences() -> tuple[str, dict[str, str], dict[str, str], dict[str, str]]:
-    raw = _vault().get_password(SERVICE, PREFERENCES) if desktop_enabled else None
+    if not desktop_enabled:
+        active = settings.ai_profile.strip() or DEFAULT_PROFILE
+        models = {active: settings.ai_model.strip()} if settings.ai_model.strip() else {}
+        base_urls = {active: settings.ai_base_url.strip()} if settings.ai_base_url.strip() else {}
+        protocols = {active: settings.ai_protocol.strip()} if settings.ai_protocol.strip() else {}
+        return active, models, base_urls, protocols
+
+    raw = _vault().get_password(SERVICE, PREFERENCES)
     if not raw:
         return DEFAULT_PROFILE, {}, {}, {}
     saved = json.loads(raw)
@@ -94,7 +101,24 @@ def _connection(
             override_url or profile.base_url,
             resolved_protocol,
         )
-    if profile.id == DEFAULT_PROFILE and (fallback := settings.moonshot_api_key.strip()):
+    server_profile = settings.ai_profile.strip() or DEFAULT_PROFILE
+    if not desktop_enabled and profile.id == server_profile:
+        environment_key = settings.ai_api_key.strip()
+        if profile.id == DEFAULT_PROFILE and not environment_key:
+            environment_key = settings.moonshot_api_key.strip()
+        default_url = settings.kimi_base_url if profile.id == DEFAULT_PROFILE else profile.base_url
+        if environment_key:
+            return Connection(
+                profile,
+                model,
+                environment_key,
+                "environment",
+                override_url or default_url,
+                resolved_protocol,
+            )
+    if desktop_enabled and profile.id == DEFAULT_PROFILE and (
+        fallback := settings.moonshot_api_key.strip()
+    ):
         return Connection(
             profile,
             model,
