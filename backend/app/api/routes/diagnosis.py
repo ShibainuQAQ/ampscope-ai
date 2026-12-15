@@ -19,7 +19,7 @@ def get_ai_status(profile: str | None = None) -> dict[str, str | bool]:
     except ai_credentials.ConfigurationError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
     except Exception:
-        raise HTTPException(status_code=503, detail="无法读取 Windows 凭据。") from None
+        raise HTTPException(status_code=503, detail="无法读取 系统凭据。") from None
 
 
 @router.get("/ai/catalog")

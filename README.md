@@ -2,6 +2,12 @@
 
 基于 **FastAPI + Vue 3 + ECharts** 的放大电路波形交互式诊断工作台，支持选择多家 AI 模型参与诊断。
 
+## macOS 桌面版（Apple Silicon）
+
+解压 `AmpScope-AI-macOS-arm64.zip`，将 `AmpScope AI.app` 拖到“应用程序”后双击打开。应用采用临时签名，未经 Apple 公证。密钥保存在 macOS 钥匙串，历史记录默认位于 `~/Library/Application Support/AmpScope AI/data`。
+
+在已安装 Xcode 命令行工具、Python 3.12 和 Node.js 24 的 Apple Silicon Mac 上，从仓库根目录运行 `bash scripts/build_macos.sh`，应用和 ZIP 均输出到 `dist/`。
+
 ## Windows 桌面版
 
 - **已克隆仓库**：双击根目录的 [ampscope-ai.exe](./ampscope-ai.exe)。
