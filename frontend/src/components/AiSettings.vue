@@ -16,12 +16,20 @@ interface RequestTemplate {
 
 const REQUEST_TEMPLATES: RequestTemplate[] = [
   {
+    id: 'opencode-free',
+    label: 'OpenCode 本地 (8787)',
+    profileId: 'opencode-free',
+    baseUrl: 'http://127.0.0.1:8787/v1',
+    protocol: 'openai',
+    model: 'deepseek-v4.1-flash-free',
+  },
+  {
     id: 'opencode-openai',
     label: 'OpenCode OpenAI',
     profileId: 'opencode-openai',
     baseUrl: 'https://opencode.ai/zen/v1',
     protocol: 'openai',
-    model: 'deepseek-v4-flash',
+    model: 'deepseek-v4.1-flash',
   },
   {
     id: 'opencode-anthropic',
@@ -29,7 +37,7 @@ const REQUEST_TEMPLATES: RequestTemplate[] = [
     profileId: 'opencode-anthropic',
     baseUrl: 'https://opencode.ai/zen',
     protocol: 'anthropic',
-    model: 'claude-sonnet-4-8',
+    model: 'claude-sonnet-4-6',
   },
   {
     id: 'opencode-google',
@@ -37,7 +45,7 @@ const REQUEST_TEMPLATES: RequestTemplate[] = [
     profileId: 'opencode-google',
     baseUrl: 'https://opencode.ai/zen/v1',
     protocol: 'google-generative-ai',
-    model: 'gemini-3-flash',
+    model: 'gemini-3.5-flash',
   },
   {
     id: 'opencode-responses',
@@ -49,7 +57,7 @@ const REQUEST_TEMPLATES: RequestTemplate[] = [
   },
   {
     id: 'custom',
-    label: '自定义云端 API',
+    label: '自定义 API',
     profileId: 'custom',
     baseUrl: 'https://api.openai.com/v1',
     protocol: 'openai',
@@ -90,10 +98,13 @@ const selectedDefaultUrl = computed(() => (profile.value?.base_url ?? '').trim()
 const endpointModified = computed(
   () => Boolean(profile.value) && normalizedBaseUrl.value !== '' && normalizedBaseUrl.value !== selectedDefaultUrl.value,
 )
+const isLocalEndpoint = computed(
+  () => /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i.test(normalizedBaseUrl.value || selectedDefaultUrl.value),
+)
 const previewEndpoint = computed(() => {
   const base = normalizedBaseUrl.value || selectedDefaultUrl.value || 'https://opencode.ai/zen/v1'
   if (protocol.value === 'anthropic') {
-    return base.endsWith('/v1') ? `${base}/messages` : `${base}/v1/messages`
+    return base.endsWith('/v1') || base.endsWith('/inference/anthropic') ? `${base}/messages` : `${base}/v1/messages`
   }
   if (protocol.value === 'google-generative-ai') {
     return `${base}/models/${model.value || '{model}'}:generateContent`
@@ -120,7 +131,8 @@ function label(status: AiStatus | null) {
   if (!status) return '状态未知'
   if (status.source === 'none') return '未配置'
   if (status.verified) return '已验证'
-  return status.source === 'windows' ? '已保存' : '文件或环境变量'
+  if (status.source === 'local') return '本地反代'
+  return ['windows', 'keychain'].includes(status.source) ? '已保存' : '文件或环境变量'
 }
 
 function updateBridge() { desktop.value = Boolean(getAiBridge()?.configure_ai) }
@@ -306,7 +318,7 @@ onBeforeUnmount(() => {
             type="url"
             spellcheck="false"
             maxlength="256"
-            placeholder="https://opencode.ai/zen/v1 或 https://api.openai.com/v1"
+            placeholder="https://api.example.com/v1 或 http://127.0.0.1:8787/v1"
             required
           />
           <label for="ai-protocol">请求协议 (API 格式)</label>
@@ -325,7 +337,7 @@ onBeforeUnmount(() => {
           <option v-for="item in modelOptions" :key="item" :value="item">{{ item }}</option>
           <option value="">手动输入模型 ID</option>
         </select>
-        <input v-if="customModel" v-model.trim="model" aria-label="手动输入模型 ID" maxlength="96" spellcheck="false" placeholder="输入模型 ID，如 deepseek-v4-flash" required />
+        <input v-if="customModel" v-model.trim="model" aria-label="手动输入模型 ID" maxlength="96" spellcheck="false" placeholder="输入模型 ID，如 deepseek-v4.1-flash-free" required />
         <label for="ai-key">API Key <small>· {{ label(selected) }}</small></label>
         <input
           id="ai-key"
@@ -334,16 +346,16 @@ onBeforeUnmount(() => {
           autocomplete="off"
           spellcheck="false"
           maxlength="512"
-          placeholder="留空保留此套餐的现有密钥"
+          :placeholder="isLocalEndpoint ? '本机 OpenCode 反代可留空（或填写任意本地密钥）' : '留空保留此套餐的现有密钥'"
           @input="keyEdited = true"
         />
         <div class="actions">
           <button type="submit" class="btn-primary" :disabled="!selected || !model || !normalizedBaseUrl">保存并启用</button>
           <button type="button" class="btn-secondary" :disabled="!canVerify" @click="act('verify')">测试模型</button>
-          <button type="button" class="btn-secondary" :disabled="selected?.source !== 'windows'" @click="act('clear')">清除此套餐密钥</button>
+          <button type="button" class="btn-secondary" :disabled="!['windows', 'keychain'].includes(selected?.source ?? '')" @click="act('clear')">清除此套餐密钥</button>
         </div>
       </fieldset>
-      <p class="muted-tip">密钥按套餐保存到 Windows 凭据管理器；远程接口强制 HTTPS，支持 OpenAI、Anthropic 与 Google 原生格式。</p>
+      <p class="muted-tip">密钥按套餐保存到 系统凭据管理器或 macOS 钥匙串；远程接口强制 HTTPS，仅本机环回地址支持 HTTP 与免密调用。</p>
     </form>
     <p v-else-if="!desktop">在桌面版管理供应商、自定义请求地址与 OpenCode 模板。开发环境可通过本地 <code>.env</code> 配置。</p>
     <p v-if="busy" role="status">正在处理…</p>

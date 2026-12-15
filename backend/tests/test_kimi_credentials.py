@@ -145,6 +145,60 @@ def test_verification_uses_correct_protocol_without_waveform(monkeypatch, profil
     assert "超时" in llm_client.public_ai_error(httpx.ReadTimeout("upstream info"))
 
 
+def test_custom_endpoint_protocol_and_opencode_local(vault, monkeypatch):
+    # Custom remote URL must use HTTPS; local loopback allows HTTP without an API key
+    with pytest.raises(ai_credentials.ConfigurationError):
+        ai_credentials.configure(
+            "custom", "gpt-5.2", "", "http://remote.example.com/v1", "openai"
+        )
+
+    ai_credentials.configure(
+        "opencode-free", "deepseek-v4.1-flash-free", "", "http://127.0.0.1:8787/v1", "openai"
+    )
+    local_status = ai_credentials.status("opencode-free")
+    assert local_status["source"] == "local"
+    assert local_status["key_optional"] is True
+    assert local_status["base_url"] == "http://127.0.0.1:8787/v1"
+    assert local_status["endpoint_override"] is False
+
+    # Override endpoint & protocol on custom profile, verify Responses API routing, then reset URL
+    ai_credentials.configure(
+        "custom",
+        "gpt-6-astra",
+        "dummy-custom-key",
+        "https://opencode.ai/inference/openai/v1/",
+        "openai-responses",
+    )
+    conn = ai_credentials.credential("custom")
+    assert conn.base_url == "https://opencode.ai/inference/openai/v1"
+    assert conn.effective_protocol == "openai-responses"
+    assert ai_credentials.status("custom")["endpoint_override"] is True
+
+    requests = []
+
+    def handle(request: httpx.Request):
+        requests.append(request)
+        assert request.url.path == "/inference/openai/v1/responses"
+        body = json.loads(request.content)
+        assert body["model"] == "gpt-6-astra"
+        assert body["input"] == "Reply with OK."
+        assert body["max_output_tokens"] == 256
+        assert request.headers["Authorization"] == "Bearer dummy-custom-key"
+        return httpx.Response(200, json={"output_text": "OK"})
+
+    local_client = httpx.Client(transport=httpx.MockTransport(handle))
+    monkeypatch.setattr(llm_client.httpx, "Client", lambda **_: local_client)
+    llm_client.verify_connection("custom")
+    assert len(requests) == 1
+    assert ai_credentials.status("custom")["verified"] is True
+
+    ai_credentials.configure("custom", "gpt-6-astra", "", "", "openai")
+    reset_status = ai_credentials.status("custom")
+    assert reset_status["endpoint_override"] is False
+    assert reset_status["protocol"] == "openai"
+    assert reset_status["verified"] is False
+
+
 def test_custom_endpoint_and_opencode_cloud_protocols(vault, monkeypatch):
     # Remote custom endpoints require HTTPS
     with pytest.raises(ai_credentials.ConfigurationError):
@@ -160,7 +214,7 @@ def test_custom_endpoint_and_opencode_cloud_protocols(vault, monkeypatch):
         if request.url.path == "/zen/v1/messages":
             assert request.headers["x-api-key"] == "dummy-opencode-key"
             return httpx.Response(200, json={"content": [{"type": "text", "text": "OK"}]})
-        if request.url.path == "/zen/v1/models/gemini-3-flash:generateContent":
+        if request.url.path == "/zen/v1/models/gemini-3.5-flash:generateContent":
             assert request.headers["x-goog-api-key"] == "dummy-opencode-key"
             body = json.loads(request.content)
             assert body["contents"][0]["parts"][0]["text"] == "Reply with OK."
@@ -197,7 +251,7 @@ def test_custom_endpoint_and_opencode_cloud_protocols(vault, monkeypatch):
     # 1. OpenCode Zen Anthropic (baseURL https://opencode.ai/zen -> /zen/v1/messages)
     ai_credentials.configure(
         "opencode-anthropic",
-        "claude-sonnet-4-8",
+        "claude-sonnet-4-6",
         "dummy-opencode-key",
         "https://opencode.ai/zen",
         "anthropic-messages",
@@ -207,7 +261,7 @@ def test_custom_endpoint_and_opencode_cloud_protocols(vault, monkeypatch):
     # 2. OpenCode Zen Google (google-generative-ai -> /zen/v1/models/{model}:generateContent)
     ai_credentials.configure(
         "opencode-google",
-        "gemini-3-flash",
+        "gemini-3.5-flash",
         "dummy-opencode-key",
         "https://opencode.ai/zen/v1",
         "google-generative-ai",
@@ -230,7 +284,7 @@ def test_custom_endpoint_and_opencode_cloud_protocols(vault, monkeypatch):
     llm_client.verify_connection("custom")
     assert [r.url.path for r in recorded] == [
         "/zen/v1/messages",
-        "/zen/v1/models/gemini-3-flash:generateContent",
+        "/zen/v1/models/gemini-3.5-flash:generateContent",
         "/zen/v1/responses",
     ]
     assert ai_credentials.status("custom")["verified"] is True
@@ -240,3 +294,19 @@ def test_custom_endpoint_and_opencode_cloud_protocols(vault, monkeypatch):
     assert reset_status["endpoint_override"] is False
     assert reset_status["protocol"] == "openai"
     assert reset_status["verified"] is False
+
+
+def test_legacy_and_zen_are_independent(vault):
+    ai_credentials.configure("opencode-claude", "claude-sonnet-5-5", "old-key")
+    ai_credentials.configure("opencode-anthropic", "claude-sonnet-4-6", "zen-key")
+    legacy = ai_credentials.credential("opencode-claude")
+    assert legacy.key == "old-key"
+    assert llm_client._anthropic_endpoint(legacy.base_url).endswith("/inference/anthropic/messages")
+    assert ai_credentials.credential().key == "zen-key"
+
+
+def test_remote_override_never_inherits_local_mode(vault):
+    ai_credentials.configure("opencode-free", "model", "", "https://example.com/v1")
+    assert ai_credentials.status("opencode-free")["source"] == "none"
+    ai_credentials.configure("custom", "model", "", "http://localhost:11434/v1")
+    assert ai_credentials.credential().source == "local"

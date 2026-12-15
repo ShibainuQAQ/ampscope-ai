@@ -68,7 +68,7 @@ def _extract_google_text(data: dict) -> str:
 
 
 def _anthropic_endpoint(url: str) -> str:
-    return f"{url}/messages" if url.endswith("/v1") else f"{url}/v1/messages"
+    return f"{url}/messages" if url.endswith(("/v1", "/inference/anthropic")) else f"{url}/v1/messages"
 
 
 def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = False) -> str:
@@ -161,7 +161,7 @@ def _complete(conn: Connection, system: str, prompt: str, *, verify: bool = Fals
 
 def verify_connection(profile_id: str) -> None:
     conn = ai_credentials.credential(profile_id)
-    if not conn.key:
+    if not conn.key and conn.source != "local":
         raise ConfigurationError("请先保存该套餐的 API Key。")
     _complete(conn, "", "Reply with OK.", verify=True)
     ai_credentials.mark_verified(conn)
@@ -202,7 +202,7 @@ def _mock_summary(request: DiagnosisRequest) -> str:
 
 def diagnose_amplifier(request: DiagnosisRequest) -> tuple[str, str, bool]:
     conn = ai_credentials.credential()
-    if not conn.key:
+    if not conn.key and conn.source != "local":
         return _mock_summary(request), "mock-local", True
 
     metrics_json = json.dumps(request.metrics.model_dump(), ensure_ascii=False, indent=2)
