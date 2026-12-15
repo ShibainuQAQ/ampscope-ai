@@ -1,3 +1,4 @@
+import sys
 import json
 import re
 from dataclasses import dataclass, field
@@ -43,6 +44,11 @@ class ConfigurationError(ValueError):
 
 
 def _vault():
+    if sys.platform == "darwin":
+        from keyring.backends.macOS import Keyring
+
+        return Keyring()
+
     from keyring.backends.Windows import WinVaultKeyring
 
     return WinVaultKeyring()
@@ -90,7 +96,7 @@ def _connection(
             profile,
             model,
             saved,
-            "windows",
+            "keychain" if sys.platform == "darwin" else "windows",
             override_url or profile.base_url,
             resolved_protocol,
         )
