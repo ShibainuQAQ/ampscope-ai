@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-export type AiProtocol = 'openai' | 'openai-responses' | 'anthropic'
+export type AiProtocol = 'openai' | 'openai-responses' | 'anthropic' | 'google-generative-ai'
 
 export interface AiProfile {
   id: string
