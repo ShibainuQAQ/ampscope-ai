@@ -59,3 +59,17 @@ def test_history_reader_releases_database_file(tmp_path: Path) -> None:
     history = tmp_path / "history.db"
     assert list_history_records(history) == []
     history.rename(tmp_path / "moved-history.db")
+
+
+def test_mac_bundle_uses_application_support(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    executable = tmp_path / "AmpScope AI.app/Contents/MacOS/AmpScope AI"
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(executable))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("DATA_DIR", raising=False)
+    monkeypatch.chdir(tmp_path)
+    home = tmp_path / "Library/Application Support/AmpScope AI"
+    assert load_settings().history_db_path == home / "data/history.db"
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "custom"))
+    assert load_settings().history_db_path == tmp_path / "custom/history.db"
