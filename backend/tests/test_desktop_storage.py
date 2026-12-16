@@ -67,6 +67,7 @@ def test_mac_bundle_uses_application_support(tmp_path: Path, monkeypatch: pytest
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", str(executable))
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.delenv("DATA_DIR", raising=False)
     monkeypatch.chdir(tmp_path)
     home = tmp_path / "Library/Application Support/AmpScope AI"

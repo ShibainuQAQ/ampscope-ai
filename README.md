@@ -186,3 +186,11 @@ cp docs/ci-workflow.yml.example .github/workflows/ci.yml
 ```
 
 随后提交并推送 `.github/workflows/ci.yml` 即可激活自动检查。
+
+## 桌面示波器采集
+
+在工作台展开「示波器采集」。选择虚拟示波器并连接，可切换七种信号和时基。连续采集时暂停只影响软件。冻结并分析会将当前屏幕帧作为 CSV 送入原分析流程，模拟文件名带 SIM 标记。保存 CSV 后可重新导入。事件按钮可保存最近一次报警及前后各最多两帧的 JSON，切换配置或断开前请保存。
+
+实机功能处于实验阶段。安装支持 USB 的系统 VISA 及 USBTMC 驱动，用 USB Device 口连接。扫描后手动选择仪器，连接仅查询身份。参考 [RIGOL MSO1000Z/DS1000Z Programming Guide 2015-12](https://www.rigol.com/dam/global/downloads/brochures/en/program-guide/oscilloscopes/DS1000Z_ProgrammingGuide_EN.pdf)。仅支持匹配型号的 NORM 屏幕数据，读取会设置波形传输参数，并非深存储采集。打开 CH1，双通道时先停止仪器并打开 CH2。CH1 为输出，CH2 为输入。写入仪器会改变实际设置，请核对回读。云端不开放设备桥接。
+
+报警按连续三帧确认，冷却五秒。增益基准为首次有效值。削顶判据为峰值附近驻留比例，方波也可能触发。刷新率表示软件读取速度。Windows 真机型号、波形误差、控制回读、拔线恢复及 Apple Silicon 实机均待验证。
