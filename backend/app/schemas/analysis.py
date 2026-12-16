@@ -71,6 +71,15 @@ class UploadPreviewResponse(BaseModel):
     total_rows: int
 
 
+class UploadedFileInfo(BaseModel):
+    """Metadata for one CSV persisted in the shared waveform library."""
+
+    file_id: str
+    filename: str
+    size_bytes: int
+    uploaded_at: str
+
+
 class AnalysisRequest(BaseModel):
     """Request payload for waveform extraction or metrics calculation."""
 

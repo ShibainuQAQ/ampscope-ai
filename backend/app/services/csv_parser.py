@@ -1,3 +1,5 @@
+import re
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -5,7 +7,7 @@ from uuid import uuid4
 import numpy as np
 import pandas as pd
 
-from app.schemas.analysis import ColumnMapping
+from app.schemas.analysis import ColumnMapping, UploadedFileInfo
 
 
 def save_uploaded_csv(uploads_dir: Path, filename: str, content: bytes) -> tuple[str, Path]:
@@ -19,13 +21,41 @@ def save_uploaded_csv(uploads_dir: Path, filename: str, content: bytes) -> tuple
 
 
 def resolve_uploaded_csv(uploads_dir: Path, file_id: str) -> Path:
-    """Locate a previously uploaded CSV file by its file ID."""
-    if not uploads_dir.exists():
-        raise FileNotFoundError(f"Uploads directory not found for file_id={file_id}")
-    matches = list(uploads_dir.glob(f"{file_id}__*"))
+    """Locate a previously uploaded CSV file by its generated hexadecimal ID."""
+    if re.fullmatch(r"[a-f0-9]{32}", file_id) is None:
+        raise FileNotFoundError(f"Uploaded file not found: {file_id}")
+    matches = [path for path in uploads_dir.glob(f"{file_id}__*") if path.is_file()]
     if not matches:
         raise FileNotFoundError(f"Uploaded file not found: {file_id}")
     return matches[0]
+
+
+def list_uploaded_csv(uploads_dir: Path) -> list[UploadedFileInfo]:
+    """List persisted waveform files without reading their full CSV contents."""
+    if not uploads_dir.exists():
+        return []
+
+    files: list[UploadedFileInfo] = []
+    for target in uploads_dir.iterdir():
+        if not target.is_file():
+            continue
+        file_id, separator, filename = target.name.partition("__")
+        if (
+            not separator
+            or re.fullmatch(r"[a-f0-9]{32}", file_id) is None
+            or not filename.lower().endswith(".csv")
+        ):
+            continue
+        stat = target.stat()
+        files.append(
+            UploadedFileInfo(
+                file_id=file_id,
+                filename=filename,
+                size_bytes=stat.st_size,
+                uploaded_at=datetime.fromtimestamp(stat.st_mtime, UTC).isoformat(),
+            )
+        )
+    return sorted(files, key=lambda item: item.uploaded_at, reverse=True)
 
 
 def inspect_csv(

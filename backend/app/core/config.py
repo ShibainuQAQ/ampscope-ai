@@ -2,6 +2,7 @@ import os
 import sys
 from pathlib import Path
 
+from pydantic import NonNegativeInt, PositiveInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,8 +12,20 @@ class Settings(BaseSettings):
     moonshot_api_key: str = ""
     kimi_base_url: str = "https://api.moonshot.cn/v1"
     kimi_model: str = "kimi-k2.6"
+    ai_profile: str = ""
+    ai_api_key: str = ""
+    ai_base_url: str = ""
+    ai_model: str = ""
+    ai_protocol: str = ""
     data_dir: Path = Path("./data")
     cors_origins: str = "http://localhost:5173"
+    max_upload_mb: PositiveInt = 20
+    cloud_demo: bool = False
+    demo_storage_mb: PositiveInt = 512
+    demo_retention_hours: NonNegativeInt = 0
+    demo_ai_daily: NonNegativeInt = 100
+    demo_ai_per_minute: PositiveInt = 6
+    demo_ai_concurrency: PositiveInt = 2
 
     model_config = SettingsConfigDict(
         env_file=Path.cwd() / ".env",

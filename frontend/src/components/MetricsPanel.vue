@@ -20,7 +20,7 @@ const metricsKey = computed<string>(() => {
 
 <template>
   <section class="panel-card metrics-panel">
-    <h2 class="panel-title"><span class="panel-index">04</span>实测指标<span class="panel-note">FFT / THD</span></h2>
+    <h2 class="panel-title"><span class="panel-index">05</span>实测指标<span class="panel-note">FFT / THD</span></h2>
 
     <p v-if="selection?.t_start != null && selection?.t_end != null" class="selection-tag">
       选区窗口：[{{ selection.t_start.toExponential(3) }} s, {{ selection.t_end.toExponential(3) }} s]
