@@ -1,5 +1,9 @@
 import logging
 import sqlite3
+from threading import Event, Thread
+from contextlib import asynccontextmanager
+
+from app.services import demo
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, HTTPException, Request
@@ -50,9 +54,25 @@ def _mount_frontend(app: FastAPI, static_dir: Path) -> None:
         return FileResponse(index_file)
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if not settings.cloud_demo or not settings.demo_retention_hours:
+        yield
+        return
+    stop = Event()
+    worker = Thread(target=demo.cleanup_periodically, args=(stop,), daemon=True)
+    worker.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        worker.join(timeout=5)
+
+
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application instance."""
     app = FastAPI(
+        lifespan=lifespan,
         title="AmpScope AI",
         description="放大电路波形交互式诊断工作台后端服务",
         version="0.1.0",
@@ -69,6 +89,10 @@ def create_app() -> FastAPI:
     )
 
     api_router = APIRouter(prefix="/api")
+    @api_router.get("/runtime")
+    def runtime():
+        return {"cloud": settings.cloud_demo, "hours": settings.demo_retention_hours}
+
     api_router.include_router(health.router)
     api_router.include_router(upload.router)
     api_router.include_router(analysis.router)

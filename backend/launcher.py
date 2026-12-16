@@ -1,7 +1,7 @@
 import errno
 import socket
 import time
-from ctypes import windll
+import sys
 from threading import Thread
 from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, build_opener
@@ -94,10 +94,11 @@ def wait_until_healthy(base_url: str, thread: Thread) -> None:
 def main() -> None:
     if not (settings.static_dir / "index.html").is_file():
         raise RuntimeError("缺少界面文件。请先运行 scripts/build_exe.ps1。")
-    from webview.platforms.winforms import is_chromium
+    if sys.platform == "win32":
+        from webview.platforms.winforms import is_chromium
 
-    if not is_chromium:
-        raise RuntimeError("请安装 Microsoft Edge WebView2 Runtime 后重新启动 AmpScope AI。")
+        if not is_chromium:
+            raise RuntimeError("请安装 Microsoft Edge WebView2 Runtime 后重新启动 AmpScope AI。")
 
     ai_credentials.desktop_enabled = True
 
@@ -119,7 +120,7 @@ def main() -> None:
                 "AmpScope AI", base_url, width=1440, height=900, min_size=(760, 520),
                 background_color="#15191C", js_api=bridge,
             )
-            webview.start(gui="edgechromium")
+            webview.start(gui="cocoa" if sys.platform == "darwin" else "edgechromium")
         except KeyboardInterrupt:
             pass
         finally:
@@ -131,5 +132,8 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
+        if sys.platform != "win32":
+            raise
+        from ctypes import windll
         windll.user32.MessageBoxW(None, str(exc), "AmpScope AI", 0x10)
         raise SystemExit(1) from exc

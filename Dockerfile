@@ -10,6 +10,7 @@ RUN npm run build
 FROM python:3.12-slim-bookworm AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    CLOUD_DEMO=true \
     DATA_DIR=/data
 WORKDIR /app
 

@@ -1,3 +1,4 @@
+import { runtime, loadRuntime } from '../utils/runtime'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import {
@@ -190,6 +191,16 @@ export const useSessionStore = defineStore('session', () => {
       return
     }
 
+    if (!runtime.value) await loadRuntime()
+    if (!runtime.value) {
+      uploadError.value = '无法确认文件存储位置，请稍后重试'
+      return
+    }
+    if (runtime.value.cloud) {
+      const hours = runtime.value.hours
+      const policy = hours ? `各自保存约 ${hours} 小时后自动清理` : '由管理员手动清理'
+      if (!window.confirm(`文件和诊断历史对所有访客可见，${policy}。请仅使用公开样本。确认上传？`)) return
+    }
     resetWaveform()
     uploading.value = true
     const ver = contextVersion
@@ -216,7 +227,7 @@ export const useSessionStore = defineStore('session', () => {
       if (ver === contextVersion) applyUploadPreview(res)
     } catch (err: unknown) {
       if (ver === contextVersion) {
-        uploadError.value = extractErrorMessage(err, '加载云端波形失败')
+        uploadError.value = extractErrorMessage(err, '加载波形失败')
       }
     } finally {
       if (ver === contextVersion) uploading.value = false

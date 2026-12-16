@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { runtime } from "../utils/runtime"
 import { ref } from 'vue'
 import { useSessionStore } from '../stores/session'
 
@@ -55,7 +56,7 @@ function triggerSelect() {
         <span v-if="store.uploading" class="btn-spinner" aria-hidden="true" />
         {{ store.uploading ? '上传并解析中...' : '选择或拖拽 CSV 文件' }}
       </button>
-      <p class="drop-hint">支持示波器 / 仿真 CSV，上传后自动保存到云端</p>
+      <p class="drop-hint">{{ runtime?.cloud ? '只上传公开样本，所有访客可查看文件与诊断记录' : '支持示波器 / 仿真 CSV' }}</p>
     </div>
 
     <p v-if="store.fileId" class="reupload-tip">

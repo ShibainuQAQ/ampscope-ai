@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { runtime } from "../utils/runtime"
 import { onMounted, ref, watch } from 'vue'
 import {
   deleteUploadedCsv,
@@ -21,7 +22,7 @@ async function refresh() {
   try {
     files.value = await fetchUploads()
   } catch (err: unknown) {
-    errorMessage.value = extractErrorMessage(err, '云端波形列表加载失败')
+    errorMessage.value = extractErrorMessage(err, '波形列表加载失败')
   } finally {
     loading.value = false
   }
@@ -39,7 +40,7 @@ async function openFile(file: UploadedFileInfo) {
 }
 
 async function removeFile(file: UploadedFileInfo) {
-  if (!window.confirm(`确定从云端删除“${file.filename}”吗？此操作不可撤销。`)) return
+  if (!window.confirm(`确定从本机删除“${file.filename}”吗？此操作不可撤销。`)) return
   deletingId.value = file.file_id
   errorMessage.value = ''
   try {
@@ -47,7 +48,7 @@ async function removeFile(file: UploadedFileInfo) {
     if (store.fileId === file.file_id) store.resetWaveform()
     await refresh()
   } catch (err: unknown) {
-    errorMessage.value = extractErrorMessage(err, '删除云端波形失败')
+    errorMessage.value = extractErrorMessage(err, '删除本机波形失败')
   } finally {
     deletingId.value = null
   }
@@ -79,13 +80,13 @@ watch(() => store.fileId, (value, previous) => {
   <section class="panel-card cloud-library" aria-labelledby="cloud-library-title">
     <div class="library-heading">
       <h2 id="cloud-library-title" class="panel-title">
-        <span class="panel-index">02</span>云端波形库
+        <span class="panel-index">02</span>{{ runtime?.cloud ? '共享波形库' : '本机波形库' }}
       </h2>
       <button
         type="button"
         class="refresh-button"
         :disabled="loading"
-        title="刷新云端波形列表"
+        title="刷新波形列表"
         @click="refresh"
       >
         {{ loading ? '同步中' : '刷新' }}
@@ -95,7 +96,7 @@ watch(() => store.fileId, (value, previous) => {
 
     <p v-if="errorMessage" class="library-error" role="alert">{{ errorMessage }}</p>
     <p v-else-if="!loading && files.length === 0" class="library-empty">
-      还没有云端波形。上传 CSV 后会自动保存在这里。
+      暂无波形。导入的 CSV 会保存在这里。
     </p>
 
     <ul v-if="files.length" class="file-list">
@@ -115,6 +116,7 @@ watch(() => store.fileId, (value, previous) => {
         </button>
         <button
           type="button"
+          v-if="runtime?.cloud === false"
           class="file-delete"
           :disabled="deletingId !== null || openingId !== null"
           :title="`删除 ${file.filename}`"

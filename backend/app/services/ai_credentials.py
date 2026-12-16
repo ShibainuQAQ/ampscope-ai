@@ -1,3 +1,4 @@
+import sys
 import json
 import re
 from dataclasses import dataclass, field
@@ -13,6 +14,7 @@ PREFERENCES = "AI preferences"
 MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/#-]{0,95}\Z")
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 PROTOCOL_ALIASES = {
+    "google-generative-ai": "google-generative-ai",
     "openai": "openai",
     "openai-completions": "openai",
     "openai-responses": "openai-responses",
@@ -43,6 +45,11 @@ class ConfigurationError(ValueError):
 
 
 def _vault():
+    if sys.platform == "darwin":
+        from keyring.backends.macOS import Keyring
+
+        return Keyring()
+
     from keyring.backends.Windows import WinVaultKeyring
 
     return WinVaultKeyring()
@@ -54,7 +61,7 @@ def _account(profile_id: str) -> str:
 
 def _is_local_url(url: str) -> bool:
     host = (urlsplit(url).hostname or "").lower()
-    return host in LOCAL_HOSTS or host.endswith(".local")
+    return host in LOCAL_HOSTS
 
 
 def _preferences() -> tuple[str, dict[str, str], dict[str, str], dict[str, str]]:
@@ -97,7 +104,7 @@ def _connection(
             profile,
             model,
             saved,
-            "windows",
+            "keychain" if sys.platform == "darwin" else "windows",
             override_url or profile.base_url,
             resolved_protocol,
         )
@@ -128,7 +135,7 @@ def _connection(
             resolved_protocol,
         )
     resolved_url = override_url or profile.base_url
-    if profile.key_optional or _is_local_url(resolved_url):
+    if _is_local_url(resolved_url):
         return Connection(profile, model, "", "local", resolved_url, resolved_protocol)
     return Connection(profile, model, "", "none", resolved_url, resolved_protocol)
 
@@ -201,7 +208,7 @@ def status(profile_id: str | None = None) -> dict[str, str | bool]:
             "base_url": conn.base_url,
             "default_base_url": conn.profile.base_url,
             "protocol": conn.effective_protocol,
-            "key_optional": bool(conn.profile.key_optional or _is_local_url(conn.base_url)),
+            "key_optional": _is_local_url(conn.base_url),
             "endpoint_override": effective_url != default_url,
             "verified": bool(
                 (conn.key or conn.source == "local")

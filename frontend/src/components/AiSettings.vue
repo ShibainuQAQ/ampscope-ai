@@ -24,28 +24,36 @@ const REQUEST_TEMPLATES: RequestTemplate[] = [
     model: 'deepseek-v4.1-flash-free',
   },
   {
-    id: 'opencode-gemini',
-    label: 'OpenCode · Chat',
-    profileId: 'opencode-gemini',
-    baseUrl: 'https://opencode.ai/inference/openai/v1',
+    id: 'opencode-openai',
+    label: 'OpenCode OpenAI',
+    profileId: 'opencode-openai',
+    baseUrl: 'https://opencode.ai/zen/v1',
     protocol: 'openai',
-    model: 'gemini-3.8-flash',
+    model: 'deepseek-v4.1-flash',
   },
   {
-    id: 'opencode-claude',
-    label: 'OpenCode · Claude',
-    profileId: 'opencode-claude',
-    baseUrl: 'https://opencode.ai/inference/anthropic',
+    id: 'opencode-anthropic',
+    label: 'OpenCode Anthropic',
+    profileId: 'opencode-anthropic',
+    baseUrl: 'https://opencode.ai/zen',
     protocol: 'anthropic',
-    model: 'claude-sonnet-5-5',
+    model: 'claude-sonnet-4-6',
   },
   {
-    id: 'opencode-zen-gpt',
-    label: 'OpenCode · Responses',
-    profileId: 'opencode-zen-gpt',
-    baseUrl: 'https://opencode.ai/inference/openai/v1',
+    id: 'opencode-google',
+    label: 'OpenCode Google',
+    profileId: 'opencode-google',
+    baseUrl: 'https://opencode.ai/zen/v1',
+    protocol: 'google-generative-ai',
+    model: 'gemini-3.5-flash',
+  },
+  {
+    id: 'opencode-responses',
+    label: 'OpenCode Responses',
+    profileId: 'opencode-responses',
+    baseUrl: 'https://opencode.ai/zen/v1',
     protocol: 'openai-responses',
-    model: 'gpt-6-astra',
+    model: 'gpt-5',
   },
   {
     id: 'custom',
@@ -57,10 +65,11 @@ const REQUEST_TEMPLATES: RequestTemplate[] = [
   },
 ]
 
-const PROTOCOL_OPTIONS: Array<{ value: AiProtocol; label: string; suffix: string }> = [
-  { value: 'openai', label: 'OpenAI Chat (openai-completions)', suffix: '/chat/completions' },
-  { value: 'openai-responses', label: 'OpenAI Responses (openai-responses)', suffix: '/responses' },
-  { value: 'anthropic', label: 'Anthropic Messages (anthropic-messages)', suffix: '/messages' },
+const PROTOCOL_OPTIONS: Array<{ value: AiProtocol; label: string }> = [
+  { value: 'openai', label: 'OpenAI Chat (openai-completions)' },
+  { value: 'openai-responses', label: 'OpenAI Responses (openai-responses)' },
+  { value: 'anthropic', label: 'Anthropic Messages (anthropic-messages)' },
+  { value: 'google-generative-ai', label: 'Google Gemini (google-generative-ai)' },
 ]
 
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -90,13 +99,17 @@ const endpointModified = computed(
   () => Boolean(profile.value) && normalizedBaseUrl.value !== '' && normalizedBaseUrl.value !== selectedDefaultUrl.value,
 )
 const isLocalEndpoint = computed(
-  () => Boolean(profile.value?.key_optional)
-    || /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]|[^/]+\.local)(:|\/|$)/i.test(normalizedBaseUrl.value),
+  () => /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i.test(normalizedBaseUrl.value || selectedDefaultUrl.value),
 )
 const previewEndpoint = computed(() => {
-  const base = normalizedBaseUrl.value || selectedDefaultUrl.value || 'https://api.example.com/v1'
-  const suffix = PROTOCOL_OPTIONS.find(item => item.value === protocol.value)?.suffix ?? '/chat/completions'
-  return `${base}${suffix}`
+  const base = normalizedBaseUrl.value || selectedDefaultUrl.value || 'https://opencode.ai/zen/v1'
+  if (protocol.value === 'anthropic') {
+    return base.endsWith('/v1') || base.endsWith('/inference/anthropic') ? `${base}/messages` : `${base}/v1/messages`
+  }
+  if (protocol.value === 'google-generative-ai') {
+    return `${base}/models/${model.value || '{model}'}:generateContent`
+  }
+  return protocol.value === 'openai-responses' ? `${base}/responses` : `${base}/chat/completions`
 })
 const statusLabel = computed(() => label(aiStatus.value))
 const activeModelLabel = computed(() => {
@@ -119,7 +132,7 @@ function label(status: AiStatus | null) {
   if (status.source === 'none') return '未配置'
   if (status.verified) return '已验证'
   if (status.source === 'local') return '本地反代'
-  return status.source === 'windows' ? '已保存' : '文件或环境变量'
+  return ['windows', 'keychain'].includes(status.source) ? '已保存' : '文件或环境变量'
 }
 
 function updateBridge() { desktop.value = Boolean(getAiBridge()?.configure_ai) }
@@ -339,10 +352,10 @@ onBeforeUnmount(() => {
         <div class="actions">
           <button type="submit" class="btn-primary" :disabled="!selected || !model || !normalizedBaseUrl">保存并启用</button>
           <button type="button" class="btn-secondary" :disabled="!canVerify" @click="act('verify')">测试模型</button>
-          <button type="button" class="btn-secondary" :disabled="selected?.source !== 'windows'" @click="act('clear')">清除此套餐密钥</button>
+          <button type="button" class="btn-secondary" :disabled="!['windows', 'keychain'].includes(selected?.source ?? '')" @click="act('clear')">清除此套餐密钥</button>
         </div>
       </fieldset>
-      <p class="muted-tip">密钥按套餐保存到 Windows 凭据管理器；远程接口强制 HTTPS，仅本机环回地址支持 HTTP 与免密调用。</p>
+      <p class="muted-tip">密钥按套餐保存到 系统凭据管理器或 macOS 钥匙串；远程接口强制 HTTPS，仅本机环回地址支持 HTTP 与免密调用。</p>
     </form>
     <p v-else-if="!desktop">在桌面版管理供应商、自定义请求地址与 OpenCode 模板。开发环境可通过本地 <code>.env</code> 配置。</p>
     <p v-if="busy" role="status">正在处理…</p>

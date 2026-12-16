@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { runtime } from "../utils/runtime"
 import { onBeforeUnmount, ref } from 'vue'
 import CloudLibrary from '../components/CloudLibrary.vue'
 import ColumnMapper from '../components/ColumnMapper.vue'
@@ -41,7 +42,7 @@ onBeforeUnmount(() => {
     <header class="workbench-intro">
       <p class="kicker">Lab Workbench · 示波器诊断</p>
       <h1>先测量，再推理。</h1>
-      <p class="lede">从本机或手机上传 CSV，云端波形库可跨设备复用；框选信号，让实测指标先说话，再交给模型给出故障假设。</p>
+      <p class="lede">{{ runtime?.cloud ? '共享演示 · 所有访客都能查看文件和诊断历史，请仅使用公开样本。' : '框选信号，查看实测指标，再由模型给出故障假设。' }}</p>
     </header>
 
     <div v-if="store.errorMessage" class="error-banner">
@@ -65,7 +66,7 @@ onBeforeUnmount(() => {
         <Transition name="collapse">
           <div v-show="sourceOpen" id="source-controls" class="source-controls">
             <CsvUploader />
-            <CloudLibrary />
+            <CloudLibrary v-if="runtime" />
             <ColumnMapper />
           </div>
         </Transition>

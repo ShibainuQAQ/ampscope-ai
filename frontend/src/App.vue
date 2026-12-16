@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { runtime } from "./utils/runtime"
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import FrostOverlay from './components/FrostOverlay.vue'
@@ -108,7 +109,7 @@ async function loadSample(event: Event) {
           :disabled="store.uploading || sampleLoading"
           @click="picker?.click()"
         >
-          <span class="motion-icon folder-icon" aria-hidden="true" />上传 CSV
+          <span class="motion-icon folder-icon" aria-hidden="true" />{{ runtime?.cloud ? '上传共享 CSV' : '打开 CSV' }}
         </button>
         <select
           class="sample-picker"

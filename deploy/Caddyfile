@@ -2,7 +2,7 @@
 	encode zstd gzip
 
 	request_body {
-		max_size {$MAX_UPLOAD_MB}MB
+		max_size {$REQUEST_LIMIT_MB}MiB
 	}
 
 	basic_auth {

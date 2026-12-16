@@ -1,0 +1,32 @@
+name: macOS Apple Silicon
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/macos.yml', 'scripts/build_macos.sh']
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash scripts/build_macos.sh
+      - name: Verify desktop behavior and archive
+        run: |
+          backend/.venv/bin/python -m pip install pytest
+          (cd backend && .venv/bin/python -m pytest -q)
+          unzip -tq dist/AmpScope-AI-macOS-arm64.zip
+      - name: Publish macOS build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "macos-arm64-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" dist/AmpScope-AI-macOS-arm64.zip \
+            --target "$GITHUB_SHA" --latest=false --title 'AmpScope AI for macOS (Apple Silicon)' \
+            --notes 'Apple Silicon only. Ad-hoc signed, without Apple notarization.'

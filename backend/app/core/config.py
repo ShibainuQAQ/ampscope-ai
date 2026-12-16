@@ -2,6 +2,7 @@ import os
 import sys
 from pathlib import Path
 
+from pydantic import NonNegativeInt, PositiveInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,7 +19,13 @@ class Settings(BaseSettings):
     ai_protocol: str = ""
     data_dir: Path = Path("./data")
     cors_origins: str = "http://localhost:5173"
-    max_upload_mb: int = 20
+    max_upload_mb: PositiveInt = 20
+    cloud_demo: bool = False
+    demo_storage_mb: PositiveInt = 512
+    demo_retention_hours: NonNegativeInt = 0
+    demo_ai_daily: NonNegativeInt = 100
+    demo_ai_per_minute: PositiveInt = 6
+    demo_ai_concurrency: PositiveInt = 2
 
     model_config = SettingsConfigDict(
         env_file=Path.cwd() / ".env",
@@ -69,6 +76,8 @@ def load_settings() -> Settings:
     default_home = repo_root if in_checkout else (
         Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "AmpScope AI"
     )
+    if sys.platform == "darwin" and not in_checkout:
+        default_home = Path.home() / "Library/Application Support/AmpScope AI"
     candidates = (current_dir, default_home, executable_dir)
     env_file = next((path / ".env" for path in candidates if (path / ".env").is_file()), None)
     config = Settings(_env_file=env_file)

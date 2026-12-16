@@ -2,6 +2,7 @@ from fastapi import APIRouter, File, HTTPException, Response, UploadFile
 
 from app.core.config import settings
 from app.schemas.analysis import UploadedFileInfo, UploadPreviewResponse
+from app.services import demo
 from app.services.csv_parser import (
     inspect_csv,
     list_uploaded_csv,
@@ -15,7 +16,8 @@ router = APIRouter(tags=["upload"])
 @router.get("/uploads", response_model=list[UploadedFileInfo])
 def list_waveform_library() -> list[UploadedFileInfo]:
     """List CSV files shared by every visitor to this protected demo site."""
-    return list_uploaded_csv(settings.uploads_dir)
+    with demo.storage_lock:
+        return list_uploaded_csv(settings.uploads_dir)
 
 
 @router.post("/upload", response_model=UploadPreviewResponse)
@@ -35,7 +37,9 @@ async def upload_csv(file: UploadFile = File(...)) -> UploadPreviewResponse:
     if not content:
         raise HTTPException(status_code=400, detail="Uploaded CSV file is empty")
 
-    file_id, target_path = save_uploaded_csv(settings.uploads_dir, filename, content)
+    with demo.storage_lock:
+        demo.check_capacity(len(content))
+        file_id, target_path = save_uploaded_csv(settings.uploads_dir, filename, content)
     try:
         columns, preview_rows, total_rows = inspect_csv(target_path)
     except Exception as exc:
@@ -75,6 +79,8 @@ def get_uploaded_csv(file_id: str) -> UploadPreviewResponse:
 @router.delete("/upload/{file_id}", status_code=204)
 def delete_uploaded_csv(file_id: str) -> Response:
     """Remove a CSV from the shared waveform library."""
+    if settings.cloud_demo:
+        raise HTTPException(403, "共享波形由管理员统一清理。")
     try:
         resolve_uploaded_csv(settings.uploads_dir, file_id).unlink()
     except FileNotFoundError as exc:
