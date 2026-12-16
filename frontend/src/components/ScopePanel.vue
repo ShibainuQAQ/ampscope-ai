@@ -88,13 +88,14 @@ function saveEvent(){
 }
 </script>
 <template>
-<details v-if="api" class="scope">
- <summary>示波器采集　{{model || 'USB / 虚拟示波器'}}　{{running?'连续采集中':''}}</summary>
- <fieldset :disabled="busy || running">
+<section class="scope">
+ <strong>虚拟示波器 / USB 采集　{{model}}　{{running ? '连续采集中' : ''}}</strong>
+ <p v-if="!api">等待桌面连接，请使用 USB 版桌面程序。</p>
+ <fieldset :disabled="!api || busy || running">
   <template v-if="!model">
    <button @click="run('scan')">扫描 USB</button>
    <select v-model="id"><option :value="-1">虚拟示波器</option><option v-for="(d,i) in devices" :key="i" :value="i">{{d}}</option></select>
-   <button @click="run('connect')">连接</button>
+   <button @click="run('connect')">{{id===-1?'启动虚拟示波器':'连接仪器'}}</button>
   </template>
   <template v-else>
    <template v-if="model==='模拟'">
@@ -127,14 +128,16 @@ function saveEvent(){
   </details>
   <button v-if="alerts" @click="saveEvent">{{alerts}} · 保存事件</button>
  </template>
-</details>
+</section>
 </template>
 <style scoped>
-.scope{border:1px solid #7896a655;border-radius:14px;padding:12px;margin-bottom:12px;font-size:13px}
+.scope{display:block;position:relative;z-index:2;background:var(--panel-bg,rgba(128,128,128,.12));border:1px solid #7896a655;border-radius:14px;padding:12px;margin-bottom:12px;font-size:13px}
 summary,button{cursor:pointer;font-weight:600}
 fieldset{border:none;padding:6px 0;display:flex;flex-wrap:wrap;align-items:center}
 button,select,input{margin:4px;border:1px solid #829aaa77;border-radius:8px;padding:6px;background:transparent;color:inherit}
-button:hover{background:#6294af33}button:disabled{opacity:.5}input[type=number]{width:88px}
+fieldset button:last-child{background:#a54024;color:white}button:hover{background:#6294af33}button:disabled{opacity:.5}input[type=number]{width:88px}
 svg{display:block;width:100%;background:#10202c;border-radius:10px;margin:8px 0;fill:none;stroke-width:1.5}
 </style>
+
+
 

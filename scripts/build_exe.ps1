@@ -62,3 +62,22 @@ try {
 finally {
     Pop-Location
 }
+
+# Publish only a complete, verified build to the tracked launcher.
+$BuiltExe = Join-Path $BackendDir 'dist\ampscope-ai.exe'
+$Launcher = Join-Path $RootDir 'ampscope-ai.exe'
+$Stage = Join-Path $RootDir ('.ampscope-' + [guid]::NewGuid() + '.tmp')
+try {
+    Copy-Item -LiteralPath $BuiltExe -Destination $Stage
+    if ((Get-FileHash $Stage).Hash -ne (Get-FileHash $BuiltExe).Hash) {
+        throw 'Executable copy failed verification.'
+    }
+    if (Test-Path -LiteralPath $Launcher) {
+        [IO.File]::Replace($Stage, $Launcher, (Join-Path $BackendDir 'dist\previous-launcher.exe'))
+    } else {
+        [IO.File]::Move($Stage, $Launcher)
+    }
+    Write-Host "Ready: $Launcher"
+} finally {
+    if (Test-Path -LiteralPath $Stage) { Remove-Item -LiteralPath $Stage }
+}

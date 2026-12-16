@@ -2,17 +2,19 @@
 
 基于 **FastAPI + Vue 3 + ECharts** 的放大电路波形交互式诊断工作台，支持选择多家 AI 模型参与诊断。
 
+## Windows 快速启动
+
+克隆主干后，打开仓库根目录，双击 **[ampscope-ai.exe](./ampscope-ai.exe)**。无需安装 Python、Node.js 或编译源码。使用 GitHub 的 Code → Download ZIP 也可以，先解压再启动。
+
+- 打开工作台，点击 **启动虚拟示波器** → **连续采集** → **冻结并分析**。虚拟模式无需仪器、VISA 或 API Key。
+- 如果提示缺少 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，请先安装该运行时。连接真实示波器还需要 USBTMC 驱动和系统 VISA。
+- 旧版 Release 可能缺少最新功能。更新主干前请关闭程序，重新启动时仍使用根目录的 EXE。
+
 ## macOS 桌面版（Apple Silicon）
 
 解压 `AmpScope-AI-macOS-arm64.zip`，将 `AmpScope AI.app` 拖到“应用程序”后双击打开。应用采用临时签名，未经 Apple 公证。密钥保存在 macOS 钥匙串，历史记录默认位于 `~/Library/Application Support/AmpScope AI/data`。
 
 在已安装 Xcode 命令行工具、Python 3.12 和 Node.js 24 的 Apple Silicon Mac 上，从仓库根目录运行 `bash scripts/build_macos.sh`，应用和 ZIP 均输出到 `dist/`。
-
-## Windows 桌面版
-
-- **已克隆仓库**：双击根目录的 [ampscope-ai.exe](./ampscope-ai.exe)。
-- **直接下载**：从 [GitHub Releases](https://github.com/ShibainuQAQ/ampscope-ai/releases) 下载 Windows ZIP，解压后双击 `ampscope-ai.exe`。压缩包包含程序、使用说明和 SHA-256 校验文件。
-- **首次启动**：需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。打开程序后可载入内置样本或上传 CSV。需要真实 AI 诊断时，再到工具栏的「AI 配置」选择供应商、套餐与模型并填入 Key。
 
 前端、后端和内置样本已打包进 EXE。发布包中没有 API Key、用户上传数据或诊断历史。
 
@@ -138,9 +140,7 @@ npm.cmd --prefix frontend ci
 .\scripts\build_exe.ps1
 ```
 
-打包产物为 `backend/dist/ampscope-ai.exe`。可以双击启动，或从仓库根目录运行 `.\backend\dist\ampscope-ai.exe`。程序从 `127.0.0.1:18080` 开始寻找可用端口，健康检查通过后打开 Windows 独立窗口。关闭窗口会停止本地服务。
-
-更新根目录的可执行文件时，从仓库根目录运行 `Copy-Item backend/dist/ampscope-ai.exe ampscope-ai.exe -Force`。
+构建成功后脚本校验并更新根目录的 `ampscope-ai.exe`，上一个版本保存在本地 `backend/dist/previous-launcher.exe`。发布时请将根目录 EXE 与对应源码一起提交。若文件被占用，请退出程序后重新构建。
 
 运行桌面版需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。缺少运行时时，启动器会显示安装提示。前端开发仍可用 Vite，在浏览器中预览工作台。
 
@@ -189,7 +189,7 @@ cp docs/ci-workflow.yml.example .github/workflows/ci.yml
 
 ## 桌面示波器采集
 
-在工作台展开「示波器采集」。选择虚拟示波器并连接，可切换七种信号和时基。连续采集时暂停只影响软件。冻结并分析会将当前屏幕帧作为 CSV 送入原分析流程，模拟文件名带 SIM 标记。保存 CSV 后可重新导入。事件按钮可保存最近一次报警及前后各最多两帧的 JSON，切换配置或断开前请保存。
+在工作台找到「虚拟示波器 / USB 采集」。选择虚拟示波器并连接，可切换七种信号和时基。连续采集时暂停只影响软件。冻结并分析会将当前屏幕帧作为 CSV 送入原分析流程，模拟文件名带 SIM 标记。保存 CSV 后可重新导入。事件按钮可保存最近一次报警及前后各最多两帧的 JSON，切换配置或断开前请保存。
 
 实机功能处于实验阶段。安装支持 USB 的系统 VISA 及 USBTMC 驱动，用 USB Device 口连接。扫描后手动选择仪器，连接仅查询身份。参考 [RIGOL MSO1000Z/DS1000Z Programming Guide 2015-12](https://www.rigol.com/dam/global/downloads/brochures/en/program-guide/oscilloscopes/DS1000Z_ProgrammingGuide_EN.pdf)。仅支持匹配型号的 NORM 屏幕数据，读取会设置波形传输参数，并非深存储采集。打开 CH1，双通道时先停止仪器并打开 CH2。CH1 为输出，CH2 为输入。写入仪器会改变实际设置，请核对回读。云端不开放设备桥接。
 
