@@ -1,0 +1,28 @@
+name: Assemble verified macOS archive
+on:
+  push:
+    branches: [build/transfer-macos-e53a55e]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Validate and publish the desktop package branch
+        run: |
+          set -euo pipefail
+          archive=AmpScope-AI-macOS-arm64.zip
+          cat transfer/part-* > "$archive"
+          echo "13e973d003c708bd21b04743f40484e0a933fd7ea0df94d8c70d13bddc0338f6  $archive" | sha256sum -c -
+          unzip -tq "$archive"
+          git switch --detach e53a55e1e5a51ba19e71678a30ffe5d60d96cf30
+          git restore --source="$GITHUB_SHA" -- README.md .gitignore .gitattributes
+          git add .gitattributes .gitignore README.md "$archive"
+          test "$(git write-tree)" = 6123191085d327c67596d907738f690db943df9b
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Ship Apple Silicon archive for desktop scope build e53a55e"
+          git push origin HEAD:refs/heads/build/macos-e53a55e

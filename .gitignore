@@ -37,3 +37,5 @@ backend/app/static/
 .idea/
 .DS_Store
 Thumbs.db
+
+/AmpScope AI.app/

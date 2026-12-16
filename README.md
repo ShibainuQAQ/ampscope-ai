@@ -12,7 +12,9 @@
 
 ## macOS 桌面版（Apple Silicon）
 
-解压 `AmpScope-AI-macOS-arm64.zip`，将 `AmpScope AI.app` 拖到“应用程序”后双击打开。应用采用临时签名，未经 Apple 公证。密钥保存在 macOS 钥匙串，历史记录默认位于 `~/Library/Application Support/AmpScope AI/data`。
+本次 macOS 包基于 `e53a55e`，包含虚拟示波器和 RIGOL USB 接入。虚拟模式无需仪器。真实设备需另配兼容的 VISA 运行库，尚未在 Mac 上实机验证。
+
+克隆主干后，双击根目录的 [AmpScope-AI-macOS-arm64.zip](./AmpScope-AI-macOS-arm64.zip) 解压，将 `AmpScope AI.app` 拖到“应用程序”后双击打开。应用采用临时签名，未经 Apple 公证。更新时请先退出旧版再替换应用。密钥保存在 macOS 钥匙串，历史记录默认位于 `~/Library/Application Support/AmpScope AI/data`。
 
 在已安装 Xcode 命令行工具、Python 3.12 和 Node.js 24 的 Apple Silicon Mac 上，从仓库根目录运行 `bash scripts/build_macos.sh`，应用和 ZIP 均输出到 `dist/`。
 
