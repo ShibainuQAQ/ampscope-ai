@@ -12,6 +12,7 @@ import webview
 from app.core.config import settings
 from app.main import app
 from app.services import ai_credentials
+from app.services.scope import scope
 from app.services.llm_client import public_ai_error, verify_connection
 
 HOST = "127.0.0.1"
@@ -23,6 +24,12 @@ class AiSettingsBridge:
     def __init__(self, base_url: str) -> None:
         self._origin = urlsplit(base_url).netloc
         self._window = None
+
+    def instrument(self, action, args):
+        url = urlsplit(self._window.get_current_url() or "")
+        if settings.cloud_demo or url.scheme != "http" or url.netloc != self._origin:
+            return {"error": "仅限本地桌面工作台"}
+        return scope.call(action, args)
 
     def _call(self, operation, profile, *args):
         try:
@@ -124,6 +131,7 @@ def main() -> None:
         except KeyboardInterrupt:
             pass
         finally:
+            scope.call("close", {})
             server.should_exit = True
             thread.join()
 
@@ -137,3 +145,4 @@ if __name__ == "__main__":
         from ctypes import windll
         windll.user32.MessageBoxW(None, str(exc), "AmpScope AI", 0x10)
         raise SystemExit(1) from exc
+

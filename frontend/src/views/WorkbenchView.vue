@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { runtime } from "../utils/runtime"
 import { onBeforeUnmount, ref } from 'vue'
+import ScopePanel from '../components/ScopePanel.vue'
 import CloudLibrary from '../components/CloudLibrary.vue'
 import ColumnMapper from '../components/ColumnMapper.vue'
 import CsvUploader from '../components/CsvUploader.vue'
@@ -44,6 +45,7 @@ onBeforeUnmount(() => {
       <h1>先测量，再推理。</h1>
       <p class="lede">{{ runtime?.cloud ? '共享演示 · 所有访客都能查看文件和诊断历史，请仅使用公开样本。' : '框选信号，查看实测指标，再由模型给出故障假设。' }}</p>
     </header>
+    <ScopePanel v-if="!runtime?.cloud" />
 
     <div v-if="store.errorMessage" class="error-banner">
       {{ store.errorMessage }}
@@ -245,3 +247,4 @@ onBeforeUnmount(() => {
   }
 }
 </style>
+

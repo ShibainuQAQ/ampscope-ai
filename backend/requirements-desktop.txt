@@ -2,3 +2,5 @@
 pyinstaller>=6,<7
 pywebview>=6,<7
 keyring>=25,<27
+
+pyvisa>=1.14,<2

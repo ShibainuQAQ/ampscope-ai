@@ -11,6 +11,7 @@ analysis = Analysis(
         (str(backend / "seed_data"), "seed_data"),
     ],
     hiddenimports=[
+        "pyvisa.ctwrapper",
         "fastapi.staticfiles",
         "python_multipart.multipart",
         "uvicorn.lifespan.on",
@@ -29,3 +30,4 @@ exe = EXE(
     icon=str(backend / "ampscope.ico"),
     upx=False,
 )
+
