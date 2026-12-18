@@ -1,0 +1,33 @@
+name: Publish AmpScope AI v1.3.0
+on:
+  push:
+    branches: [release/desktop-v1.3.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8075c0523e5469fefe34464aed125c7535e02ba4
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          files=(ampscope-ai.exe AmpScope-AI-macOS-arm64.zip AmpScope-AI-Linux-amd64.deb AmpScope-AI-Linux-x86_64.AppImage)
+          echo 'b1bb4b0ff8da6b510922ab067dd096acae4e1bf7163bdb31eea18edf1ba96214  ampscope-ai.exe' | sha256sum -c -
+          echo '13e973d003c708bd21b04743f40484e0a933fd7ea0df94d8c70d13bddc0338f6  AmpScope-AI-macOS-arm64.zip' | sha256sum -c -
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          cat > notes.md <<'NOTES'
+          ## v1.3.0 新增 Linux 桌面版
+          - **Ubuntu 24.04 x86_64** 推荐下载 DEB，在下载目录运行 `sudo apt install ./AmpScope-AI-Linux-amd64.deb`，从应用菜单启动。
+          - **AppImage** 同样面向 Ubuntu 24.04 x86_64，依赖系统 GTK、WebKitGTK 与 Python 3.12 GI 绑定。请按 [README](https://github.com/ShibainuQAQ/ampscope-ai/blob/v1.3.0/README.md) 安装依赖并赋予执行权限。
+          - **Windows x64** 双击 ampscope-ai.exe，需要 WebView2。
+          - **macOS Apple Silicon** 解压 ZIP 后打开 AmpScope AI.app。临时签名，未经 Apple 公证。
+
+          本版 Windows 和 macOS 沿用 v1.2.0 安装包。Linux 密钥优先存入 Secret Service，未提供可用钥匙串时仅本次会话有效。
+          可使用虚拟示波器进行模拟采集。RIGOL USB 接入仍处于实验阶段，真实设备需要兼容的系统 VISA 和访问权限，尚未在 Linux 上实机验证。
+          NOTES
+          gh release create v1.3.0 "${files[@]}" SHA256SUMS.txt --target 8075c0523e5469fefe34464aed125c7535e02ba4 --title 'AmpScope AI v1.3.0' --notes-file notes.md --latest
