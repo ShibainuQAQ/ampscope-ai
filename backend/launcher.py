@@ -98,6 +98,21 @@ def wait_until_healthy(base_url: str, thread: Thread) -> None:
     raise RuntimeError(f"服务启动失败或未通过健康检查：{base_url}/api/health")
 
 
+def _check_window(bridge):
+    window = bridge._window
+    try:
+        for _ in range(60):
+            if window.evaluate_js("document.body.textContent.includes('启动虚拟示波器') && typeof window.pywebview?.api?.instrument === 'function'"):
+                if bridge.instrument("connect", {"id": -1}).get("model") == "模拟":
+                    frame = bridge.instrument("read", {"dual": True, "kind": "正弦", "scale": 0.001})
+                    if len(frame.get("y", [])) == 1200:
+                        print("AMPSCOPE_SMOKE_OK", flush=True)
+                return
+            time.sleep(0.25)
+    finally:
+        window.destroy()
+
+
 def main() -> None:
     if not (settings.static_dir / "index.html").is_file():
         raise RuntimeError("缺少界面文件。请先运行 scripts/build_exe.ps1。")
@@ -127,7 +142,14 @@ def main() -> None:
                 "AmpScope AI", base_url, width=1440, height=900, min_size=(760, 520),
                 background_color="#15191C", js_api=bridge,
             )
-            webview.start(gui="cocoa" if sys.platform == "darwin" else "edgechromium")
+            if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
+                # Ubuntu 24.04 supplies the matching CPython 3.12 GI bindings.
+                sys.path.append("/usr/lib/python3/dist-packages")
+            gui = {"darwin": "cocoa", "win32": "edgechromium"}.get(sys.platform, "gtk")
+            if "--smoke-test" in sys.argv:
+                webview.start(_check_window, bridge, gui=gui)
+            else:
+                webview.start(gui=gui)
         except KeyboardInterrupt:
             pass
         finally:

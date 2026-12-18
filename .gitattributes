@@ -3,3 +3,6 @@
 *.exe binary
 
 *.zip binary
+
+*.AppImage binary
+*.deb binary

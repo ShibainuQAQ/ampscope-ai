@@ -17,7 +17,7 @@ export interface AiStatus {
   profile: string
   active_profile: string
   model: string
-  source: 'none' | 'windows' | 'keychain' | 'environment' | 'local'
+  source: 'none' | 'windows' | 'keychain' | 'secret-service' | 'session' | 'environment' | 'local'
   base_url: string
   default_base_url: string
   protocol: AiProtocol
