@@ -2,6 +2,43 @@
 
 基于 **FastAPI + Vue 3 + ECharts** 的放大电路波形交互式诊断工作台，支持选择多家 AI 模型参与诊断。
 
+## v1.3.0 桌面版下载
+
+[GitHub Release 与 SHA-256 校验文件](https://github.com/ShibainuQAQ/ampscope-ai/releases/tag/v1.3.0) · 克隆后也可以直接使用仓库根目录的文件。本版新增 Linux 桌面版，Windows 和 macOS 沿用 v1.2.0 的安装包。
+
+| 平台 | 文件 | 启动方式 |
+| --- | --- | --- |
+| Windows x64 | [ampscope-ai.exe](./ampscope-ai.exe) | 双击运行 |
+| macOS Apple Silicon | [AmpScope-AI-macOS-arm64.zip](./AmpScope-AI-macOS-arm64.zip) | 解压后打开应用 |
+| Ubuntu 24.04 x86_64 | [AmpScope-AI-Linux-amd64.deb](./AmpScope-AI-Linux-amd64.deb) | 推荐，安装后从应用菜单启动 |
+| Ubuntu 24.04 x86_64 | [AmpScope-AI-Linux-x86_64.AppImage](./AmpScope-AI-Linux-x86_64.AppImage) | 赋予执行权限后运行，需系统图形库 |
+
+## Linux 桌面版
+
+目标环境为 Ubuntu 24.04 x86_64 图形桌面，使用系统 Python 3.12 的 GTK 绑定。其他发行版、ARM 和不同 Python ABI 未验证。下列方式任选其一，在下载文件所在目录执行。
+
+**DEB 安装** 由 apt 解析桌面依赖。
+
+```bash
+sudo apt update
+sudo apt install ./AmpScope-AI-Linux-amd64.deb
+ampscope-ai
+```
+
+**AppImage 运行** 首次使用先安装系统依赖。
+
+```bash
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1 libfuse2t64
+chmod +x AmpScope-AI-Linux-x86_64.AppImage
+./AmpScope-AI-Linux-x86_64.AppImage
+```
+
+无法使用 FUSE 时可执行 `./AmpScope-AI-Linux-x86_64.AppImage --appimage-extract-and-run`。请使用普通桌面用户启动。首次体验可点击「启动虚拟示波器」→「连续采集」→「冻结并分析」。虚拟采集无需 VISA 或 API Key。
+
+数据默认保存在 `$XDG_DATA_HOME/ampscope-ai/data`，未设置时为 `~/.local/share/ampscope-ai/data`。密钥优先保存在桌面的 Secret Service 中，启动时不可用则仅在当前会话有效。真实 USB 采集需要另装兼容的系统 VISA 并配置设备访问权限，Linux 真机尚未验证。
+
+重新构建请参考 [Ubuntu 构建和窗口测试](.github/workflows/linux.yml)，用系统 Python 3.12 创建并激活虚拟环境，安装桌面依赖、Node.js 24 和 appimagetool 后运行 `bash scripts/build_linux.sh`。
+
 ## Windows 快速启动
 
 克隆主干后，打开仓库根目录，双击 **[ampscope-ai.exe](./ampscope-ai.exe)**。无需安装 Python、Node.js 或编译源码。使用 GitHub 的 Code → Download ZIP 也可以，先解压再启动。
@@ -152,11 +189,11 @@ npm.cmd --prefix frontend ci
 
 ## 环境变量说明
 
-Windows 桌面版的 **AI 配置** 支持 GPT、Claude、DeepSeek、Kimi 开放平台、Kimi Code、小米 MiMo、Gemini、GLM 和 MiniMax。先选择供应商、套餐及地区，再从预设中选择模型或手动输入模型 ID，点击「保存并启用」。预设是可选示例，模型权限以提供商控制台为准。
+桌面版的 **AI 配置** 支持 GPT、Claude、DeepSeek、Kimi 开放平台、Kimi Code、小米 MiMo、Gemini、GLM 和 MiniMax。先选择供应商、套餐及地区，再从预设中选择模型或手动输入模型 ID，点击「保存并启用」。预设是可选示例，模型权限以提供商控制台为准。
 
 Kimi Code 与 Kimi 开放平台、小米 MiMo Token Plan 与按量付费分别使用各自的官方端点。MiniMax 的订阅 Key 与按量 Key 也按通道分开保存。Google 入口使用 AI Studio API Key，Claude 入口使用 Anthropic API Key。智谱提供开放平台通道，GLM Coding Plan 仅供官方指定环境使用。订阅渠道可能限制应用或使用场景，以服务商的套餐条件为准。
 
-密钥按 API 通道存放在当前用户的 Windows 凭据管理器。切换通道不会复用上一条通道的密钥。旧版窗口已保存的 Kimi 密钥继续供国内开放平台使用；`MOONSHOT_API_KEY`、`KIMI_MODEL` 和 `KIMI_BASE_URL` 仍可用于该通道的本地配置。「测试模型」会向选定模型发送一条简短消息，可能消耗少量额度，波形和电路背景不参与测试。验证状态在本次运行内有效。
+桌面版按 API 通道管理密钥，Windows 使用当前用户的凭据管理器。切换通道不会复用上一条通道的密钥。旧版窗口已保存的 Kimi 密钥继续供国内开放平台使用；`MOONSHOT_API_KEY`、`KIMI_MODEL` 和 `KIMI_BASE_URL` 仍可用于该通道的本地配置。「测试模型」会向选定模型发送一条简短消息，可能消耗少量额度，波形和电路背景不参与测试。验证状态在本次运行内有效。
 
 | 变量名 | 默认值 | 说明 |
 | --- | --- | --- |

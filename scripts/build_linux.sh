@@ -11,7 +11,7 @@ mkdir -p "$app" dist
 python -m PyInstaller --noconfirm --onedir --name ampscope-ai \
   --workpath "$work/build" --specpath "$work" --distpath "$app/opt" \
   --paths "$root/backend" --add-data "$root/backend/app/static:app/static" \
-  --add-data "$root/backend/seed_data:seed_data" --exclude-module gi \
+  --add-data "$root/backend/seed_data:seed_data" --exclude-module gi --hidden-import optparse --hidden-import gettext \
   --hidden-import pyvisa.ctwrapper --hidden-import webview.platforms.gtk \
   --hidden-import keyring.backends.SecretService --collect-all webview \
   --hidden-import python_multipart.multipart --hidden-import uvicorn.lifespan.on \

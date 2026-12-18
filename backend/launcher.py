@@ -102,7 +102,7 @@ def _check_window(bridge):
     window = bridge._window
     try:
         for _ in range(60):
-            if window.evaluate_js("document.body.innerText.includes('启动虚拟示波器') && typeof window.pywebview?.api?.instrument === 'function'"):
+            if window.evaluate_js("document.body.textContent.includes('启动虚拟示波器') && typeof window.pywebview?.api?.instrument === 'function'"):
                 if bridge.instrument("connect", {"id": -1}).get("model") == "模拟":
                     frame = bridge.instrument("read", {"dual": True, "kind": "正弦", "scale": 0.001})
                     if len(frame.get("y", [])) == 1200:
