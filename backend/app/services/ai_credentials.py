@@ -44,7 +44,37 @@ class ConfigurationError(ValueError):
     """A validation error whose message can be shown in the app."""
 
 
+class _SessionVault:
+    def __init__(self):
+        self.entries = {}
+
+    def get_password(self, service, account):
+        return self.entries.get((service, account))
+
+    def set_password(self, service, account, value):
+        self.entries[service, account] = value
+
+    def delete_password(self, service, account):
+        self.entries.pop((service, account), None)
+
+
+_linux_vault = None
+
+
 def _vault():
+    global _linux_vault
+    if sys.platform.startswith("linux"):
+        if _linux_vault is None:
+            try:
+                from keyring.backends.SecretService import Keyring
+
+                candidate = Keyring()
+                candidate.get_password(SERVICE, PREFERENCES)
+                _linux_vault = candidate
+            except Exception:
+                # No unlocked desktop keyring. Never fall back to a file.
+                _linux_vault = _SessionVault()
+        return _linux_vault
     if sys.platform == "darwin":
         from keyring.backends.macOS import Keyring
 
@@ -104,7 +134,8 @@ def _connection(
             profile,
             model,
             saved,
-            "keychain" if sys.platform == "darwin" else "windows",
+            ("session" if isinstance(_linux_vault, _SessionVault) else
+             {"darwin": "keychain", "win32": "windows"}.get(sys.platform, "secret-service")),
             override_url or profile.base_url,
             resolved_protocol,
         )

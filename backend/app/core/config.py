@@ -78,6 +78,9 @@ def load_settings() -> Settings:
     )
     if sys.platform == "darwin" and not in_checkout:
         default_home = Path.home() / "Library/Application Support/AmpScope AI"
+    if sys.platform.startswith("linux") and not in_checkout:
+        root = Path(os.environ.get("XDG_DATA_HOME", ""))
+        default_home = (root if root.is_absolute() else Path.home() / ".local/share") / "ampscope-ai"
     candidates = (current_dir, default_home, executable_dir)
     env_file = next((path / ".env" for path in candidates if (path / ".env").is_file()), None)
     config = Settings(_env_file=env_file)

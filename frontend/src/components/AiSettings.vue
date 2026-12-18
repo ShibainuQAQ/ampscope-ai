@@ -130,9 +130,10 @@ const canVerify = computed(
 function label(status: AiStatus | null) {
   if (!status) return '状态未知'
   if (status.source === 'none') return '未配置'
+  if (status.source === 'session') return status.verified ? '本次会话已验证' : '仅本次会话'
   if (status.verified) return '已验证'
   if (status.source === 'local') return '本地反代'
-  return ['windows', 'keychain'].includes(status.source) ? '已保存' : '文件或环境变量'
+  return ['windows', 'keychain', 'secret-service', 'session'].includes(status.source) ? '已保存' : '文件或环境变量'
 }
 
 function updateBridge() { desktop.value = Boolean(getAiBridge()?.configure_ai) }
@@ -352,10 +353,10 @@ onBeforeUnmount(() => {
         <div class="actions">
           <button type="submit" class="btn-primary" :disabled="!selected || !model || !normalizedBaseUrl">保存并启用</button>
           <button type="button" class="btn-secondary" :disabled="!canVerify" @click="act('verify')">测试模型</button>
-          <button type="button" class="btn-secondary" :disabled="!['windows', 'keychain'].includes(selected?.source ?? '')" @click="act('clear')">清除此套餐密钥</button>
+          <button type="button" class="btn-secondary" :disabled="!['windows', 'keychain', 'secret-service', 'session'].includes(selected?.source ?? '')" @click="act('clear')">清除此套餐密钥</button>
         </div>
       </fieldset>
-      <p class="muted-tip">密钥按套餐保存到 系统凭据管理器或 macOS 钥匙串；远程接口强制 HTTPS，仅本机环回地址支持 HTTP 与免密调用。</p>
+      <p class="muted-tip">密钥按套餐保存到系统凭据管理器、钥匙串或 Secret Service。Linux 无可用钥匙串时仅在本次会话保留；远程接口强制 HTTPS，仅本机环回地址支持 HTTP 与免密调用。</p>
     </form>
     <p v-else-if="!desktop">在桌面版管理供应商、自定义请求地址与 OpenCode 模板。开发环境可通过本地 <code>.env</code> 配置。</p>
     <p v-if="busy" role="status">正在处理…</p>
