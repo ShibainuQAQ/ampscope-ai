@@ -123,7 +123,7 @@ async function exportReport() {
     <div v-else-if="notFound" class="state-box not-found-box" role="alert">
       <p class="state-title">记录不存在</p>
       <p class="muted-tip">
-        找不到编号为 #{{ recordId }} 的诊断记录，可能已被删除，或历史数据库尚未生成该记录。
+        找不到编号为 #{{ recordId }} 的诊断记录，这条记录可能已被删除。
       </p>
       <RouterLink class="btn-secondary link-btn" to="/history">返回历史列表</RouterLink>
     </div>
@@ -219,7 +219,7 @@ async function exportReport() {
   gap: 0.35rem;
 }
 .inline-link {
-  color: var(--as-accent-soft);
+  color: var(--as-accent);
   text-decoration: none;
 }
 .head-actions {
@@ -237,16 +237,13 @@ async function exportReport() {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.7rem;
   font-size: 0.8rem;
-  color: #fecaca;
-  background: #450a0a;
-  border: 1px solid #b91c1c;
-  border-radius: 8px;
   animation: shake-in 0.4s ease both;
 }
+.state-box .muted-tip { color: var(--as-text-sec); }
 .state-box {
   padding: 1.6rem 0.75rem;
   text-align: center;
-  border-radius: 8px;
+  border-radius: var(--as-radius-sm);
   animation: fade-in-soft 0.4s ease both;
 }
 .state-title {
@@ -261,16 +258,17 @@ async function exportReport() {
   margin-top: 0.6rem;
 }
 .not-found-box {
-  background: var(--as-sub-bg);
-  border: 1px dashed #a16207;
+  background: var(--as-warn-bg);
+  border: 1px dashed var(--as-warn-border);
 }
 .not-found-box .state-title {
-  color: #fbbf24;
+  color: var(--as-text);
+  font-weight: 500;
 }
 .error-box {
-  background: #1c0a0a;
-  border: 1px dashed #7f1d1d;
-  color: #fca5a5;
+  background: var(--as-danger-bg);
+  border: 1px dashed var(--as-danger-border);
+  color: var(--as-danger-text);
 }
 .info-grid {
   display: grid;
@@ -306,10 +304,11 @@ async function exportReport() {
 }
 .mock-badge {
   font-size: 0.7rem;
-  color: #fde68a;
-  background: rgba(120, 53, 15, 0.55);
+  color: var(--as-warn-text);
+  background: var(--as-warn-bg);
+  border: 1px solid var(--as-warn-border);
   border-radius: 999px;
-  padding: 0 0.4rem;
+  padding: 0 0.45rem;
   margin-left: 0.3rem;
 }
 .detail-section {
@@ -322,7 +321,7 @@ async function exportReport() {
 .detail-section h3 {
   margin: 0 0 0.55rem;
   font-size: 0.9rem;
-  color: #cbd5e1;
+  color: var(--as-text);
 }
 .data-table {
   width: 100%;

@@ -201,7 +201,7 @@ async function copyMarkdown() {
   gap: 0.35rem;
 }
 .inline-link {
-  color: var(--as-accent-soft);
+  color: var(--as-accent);
   text-decoration: none;
 }
 .report-sub {
@@ -224,16 +224,17 @@ async function copyMarkdown() {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.7rem;
   font-size: 0.8rem;
-  color: var(--as-accent-soft);
-  background: color-mix(in srgb, var(--as-accent) 10%, transparent);
-  border: 1px solid var(--as-badge-border, var(--as-border));
-  border-radius: 9px;
+  color: var(--as-accent);
+  background: var(--as-accent-faint);
+  border: 1px solid var(--as-badge-border);
+  border-radius: var(--as-radius-sm);
   animation: fade-in-soft 0.2s ease both;
 }
+.state-box .muted-tip { color: var(--as-text-sec); }
 .state-box {
   padding: 1.6rem 0.75rem;
   text-align: center;
-  border-radius: 8px;
+  border-radius: var(--as-radius-sm);
   animation: fade-in-soft 0.2s ease both;
 }
 .state-title {
@@ -248,24 +249,38 @@ async function copyMarkdown() {
   margin-top: 0.6rem;
 }
 .not-found-box {
-  background: var(--as-sub-bg);
-  border: 1px dashed #a16207;
+  background: var(--as-warn-bg);
+  border: 1px dashed var(--as-warn-border);
 }
 .not-found-box .state-title {
-  color: #fbbf24;
+  color: var(--as-text);
+  font-weight: 500;
 }
 .error-box {
-  background: rgba(38, 10, 10, 0.55);
-  border: 1px dashed #7f1d1d;
-  color: #fca5a5;
+  background: var(--as-danger-bg);
+  border: 1px dashed var(--as-danger-border);
+  color: var(--as-danger-text);
 }
 .report-paper {
   position: relative;
-  background: var(--as-sub-bg);
+  background: var(--as-paper);
+  color: var(--as-ink);
   border: 1px solid var(--as-border);
-  border-radius: 8px;
-  padding: 1.1rem 1.25rem;
+  border-radius: var(--as-radius-sm);
+  padding: 1.4rem 1.6rem;
+  box-shadow: var(--as-card-shadow);
   animation: fade-in-soft 0.24s ease both;
+}
+.report-paper :deep(.markdown-body) {
+  color: var(--as-ink);
+}
+.report-paper :deep(.markdown-body h1),
+.report-paper :deep(.markdown-body h2),
+.report-paper :deep(.markdown-body h3),
+.report-paper :deep(.markdown-body h4),
+.report-paper :deep(.markdown-body h5),
+.report-paper :deep(.markdown-body h6) {
+  color: var(--as-ink);
 }
 .report-paper :deep(.markdown-body h1) {
   font-size: 1.3rem;
@@ -274,11 +289,28 @@ async function copyMarkdown() {
 .report-paper :deep(.markdown-body h2) {
   font-size: 1.04rem;
   padding-bottom: 0.3rem;
-  border-bottom: 1px solid var(--as-border);
+  border-bottom: 1px solid color-mix(in srgb, var(--as-ink) 14%, transparent);
 }
 .report-paper :deep(.markdown-body h3) {
   font-size: 0.94rem;
-  color: var(--as-text-sec);
+}
+.report-paper :deep(.markdown-body th),
+.report-paper :deep(.markdown-body td) {
+  border-color: color-mix(in srgb, var(--as-ink) 16%, transparent);
+}
+.report-paper :deep(.markdown-body th) {
+  background: var(--as-ink-faint);
+  color: var(--as-ink);
+}
+.report-paper :deep(.markdown-body blockquote),
+.report-paper :deep(.markdown-body pre),
+.report-paper :deep(.markdown-body code) {
+  background: var(--as-ink-faint);
+  border-color: color-mix(in srgb, var(--as-ink) 14%, transparent);
+  color: var(--as-ink);
+}
+.report-paper :deep(.markdown-body a) {
+  color: var(--as-accent);
 }
 .report-actions {
   display: flex;

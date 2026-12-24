@@ -144,7 +144,11 @@ const distortionChannels = (): Array<{
 .reason-tip {
   margin: 0;
   font-size: 0.78rem;
-  color: #fbbf24;
+  color: var(--as-warn-text);
+  background: var(--as-warn-bg);
+  border: 1px solid var(--as-warn-border);
+  border-radius: var(--as-radius-sm);
+  padding: 0.4rem 0.6rem;
 }
 .sub-block h3 {
   font-size: 0.85rem;

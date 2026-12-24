@@ -35,31 +35,32 @@ function retryDiagnosis() {
 <template>
   <section class="panel-card">
     <div class="panel-head">
-      <h2 class="panel-title"><span class="panel-index">06</span>AI 故障归因<span class="panel-note">事实锚定</span></h2>
+      <h2 class="panel-title">AI 辅助诊断</h2>
       <span v-if="store.diagnosis" class="type-badge" :class="{ mock: store.diagnosis.is_mock }">
-        {{ store.diagnosis.is_mock ? '占位结果' : '真实模型' }}
+        {{ store.diagnosis.is_mock ? '本地模拟' : 'AI 模型' }}
       </span>
     </div>
 
-    <p v-if="aiStatus?.source === 'none'" class="availability-tip">
-      当前为占位诊断。<button type="button" class="btn-secondary" @click="openAiSettings">配置 AI</button>
+    <p v-if="aiStatus?.source === 'none'" class="availability-tip model-tip">
+      还没配置 AI 模型，可以先用本地模拟结果体验诊断。
+      <button type="button" class="btn-secondary" @click="openAiSettings">去配置</button>
     </p>
 
     <div class="diag-toolbar">
       <label class="context-label">
-        <span>电路背景补充（可选，如拓扑、电源电压、异常现象）</span>
+        <span>补充一点电路情况（可选）</span>
         <textarea
           v-model="store.circuitContext"
           rows="2"
           maxlength="2000"
-          placeholder="例如：共射放大电路，Vcc = 12V，输入 1kHz 100mV 正弦波，输出疑似顶部削波..."
+          placeholder="比如：共射放大电路，Vcc = 12V，输入 1kHz 100mV 正弦波，感觉顶部有点削平…"
         />
       </label>
 
       <div class="diag-trigger">
-        <p v-if="store.metricsLoading" class="availability-tip">实测指标计算中，请稍候…</p>
+        <p v-if="store.metricsLoading" class="availability-tip">正在计算实测指标…</p>
         <p v-else-if="!store.metrics" class="availability-tip">
-          请先完成列映射并得到实测指标，再发起 AI 诊断。
+          导入波形并算出指标后，就能开始诊断了。
         </p>
         <p v-else class="availability-tip ready">
           当前实测：{{ formatLiveMetricsSummary(store.metrics) }}
@@ -79,10 +80,10 @@ function retryDiagnosis() {
           <span class="diagnose-label">
             {{
               store.diagnosing
-                ? '诊断推理中…'
+                ? '正在分析指标…'
                 : store.diagnosis
-                  ? '按当前上下文重新诊断'
-                  : '基于实测指标发起 AI 诊断'
+                  ? '重新诊断'
+                  : '开始 AI 诊断'
             }}
           </span>
         </button>
@@ -93,8 +94,8 @@ function retryDiagnosis() {
       <div class="pending-head">
         <span class="pending-orbit" aria-hidden="true" />
         <div class="pending-copy">
-          <strong>正在基于实测指标进行事实锚定推理…</strong>
-          <span>模型将严格引用当前选区指标，不虚构未测数据。</span>
+          <strong>正在对照实测指标分析原因…</strong>
+          <span>分析只引用当前算出的数值，不会凭空编造未测参数。</span>
         </div>
       </div>
       <div class="pending-lines" aria-hidden="true">
@@ -118,9 +119,8 @@ function retryDiagnosis() {
 
     <div v-if="store.diagnosis" class="diagnosis-result" aria-live="polite">
       <div v-if="store.diagnosisIsStale" class="stale-banner" role="status">
-        <strong>该结论属于旧上下文</strong>
+        <span>波形或选区刚调整过，下面还是上一次的分析结论，需要的话点「重新诊断」更新。</span>
         <span>结果归属：{{ store.diagnosisContextLabel }}</span>
-        <span>当前文件 / 映射 / 选区已变化，引用前请按当前上下文重新诊断。</span>
       </div>
 
       <div class="diag-meta-bar">
@@ -190,15 +190,15 @@ function retryDiagnosis() {
   color: var(--as-text-sec);
   background: var(--as-sub-bg);
   border: 1px solid var(--as-border-strong);
-  border-radius: 4px;
-  padding: 1px 6px;
+  border-radius: 999px;
+  padding: 2px 9px;
   margin-bottom: 0.75rem;
   white-space: nowrap;
 }
 .type-badge.mock {
-  color: #d9b36a;
-  background: transparent;
-  border-color: rgba(202, 158, 84, 0.4);
+  color: var(--as-warn-text);
+  background: var(--as-warn-bg);
+  border-color: var(--as-warn-border);
 }
 .diag-toolbar {
   display: grid;
@@ -241,8 +241,21 @@ function retryDiagnosis() {
   line-height: 1.45;
   color: var(--as-muted);
 }
+.availability-tip.model-tip {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--as-accent-faint);
+  border: 1px solid var(--as-border);
+  border-radius: var(--as-radius-sm);
+  color: var(--as-text-sec);
+}
 .availability-tip.ready {
   color: var(--as-accent-soft);
+}
+.availability-tip .btn-secondary {
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.74rem;
 }
 .diagnose-btn {
   width: 100%;
@@ -262,10 +275,6 @@ function retryDiagnosis() {
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  background: #450a0a;
-  border: 1px solid #b91c1c;
-  color: #fecaca;
-  border-radius: 9px;
   padding: 0.55rem 0.7rem;
   font-size: 0.8rem;
 }
@@ -274,7 +283,7 @@ function retryDiagnosis() {
   margin-top: 0.85rem;
   padding: 0.8rem;
   border: 1px solid var(--as-border);
-  border-radius: 8px;
+  border-radius: var(--as-radius-sm);
   background: var(--as-sub-bg);
   animation: fade-in-soft 0.2s ease both;
 }
@@ -338,12 +347,10 @@ function retryDiagnosis() {
 .stale-banner {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
   margin: -0.15rem 0 0.75rem;
-  background: rgba(66, 50, 24, 0.35);
-  border: 1px solid rgba(161, 120, 48, 0.5);
-  color: #dcbf85;
-  border-radius: 6px;
+  border: 1px solid var(--as-warn-border);
+  border-radius: var(--as-radius-sm);
   padding: 0.55rem 0.75rem;
   font-size: 0.78rem;
   line-height: 1.45;
@@ -380,10 +387,11 @@ function retryDiagnosis() {
   border-bottom-color: var(--as-text);
 }
 .mock-badge {
-  background: rgba(95, 74, 34, 0.35);
-  color: #dcbf85;
+  background: var(--as-warn-bg);
+  color: var(--as-warn-text);
+  border: 1px solid var(--as-warn-border);
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 999px;
 }
 .context-tag {
   margin: 0;
@@ -417,6 +425,6 @@ function retryDiagnosis() {
 .report-error {
   margin: 0.55rem 0 0;
   font-size: 0.78rem;
-  color: #fca5a5;
+  color: var(--as-danger-text);
 }
 </style>

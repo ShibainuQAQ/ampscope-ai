@@ -9,6 +9,12 @@ const props = defineProps<{
   loading?: boolean
 }>()
 
+const thd = computed(() => {
+  if (props.metrics?.thd_percent == null) return { value: '—', orders: '' }
+  const [value, orders] = formatThd(props.metrics).split('（')
+  return { value, orders: orders?.replace('）', '') }
+})
+
 /** Re-key the grid whenever measured values change so the reveal re-runs. */
 const metricsKey = computed<string>(() => {
   if (!props.metrics) return 'empty'
@@ -20,7 +26,7 @@ const metricsKey = computed<string>(() => {
 
 <template>
   <section class="panel-card metrics-panel">
-    <h2 class="panel-title"><span class="panel-index">05</span>实测指标<span class="panel-note">FFT / THD</span></h2>
+    <h2 class="panel-title">实测指标</h2>
 
     <p v-if="selection?.t_start != null && selection?.t_end != null" class="selection-tag">
       选区窗口：[{{ selection.t_start.toExponential(3) }} s, {{ selection.t_end.toExponential(3) }} s]
@@ -34,8 +40,7 @@ const metricsKey = computed<string>(() => {
     </div>
 
     <div v-else-if="!metrics" class="metrics-empty">
-      <p class="muted-tip">暂无实测指标数据。</p>
-      <p class="muted-tip faint">完成列映射后自动计算基频、Vpp、Vrms、THD 与增益。</p>
+      <p class="muted-tip">载入波形后，这里会自动算出基频、峰峰值、有效值、THD 和增益。</p>
     </div>
 
     <div v-else :key="metricsKey" class="metrics-body" aria-live="polite">
@@ -55,8 +60,8 @@ const metricsKey = computed<string>(() => {
           <strong><AnimatedNumber :value="metrics.vrms" :digits="4" suffix=" V" /></strong>
         </div>
         <div class="metric-item" style="--i: 3">
-          <span class="label">THD</span>
-          <strong>{{ formatThd(metrics) }}</strong>
+          <span class="label">THD<small v-if="thd.orders"> · {{ thd.orders }}</small></span>
+          <strong>{{ thd.value }}</strong>
         </div>
         <div v-if="metrics.gain_db !== null" class="metric-item" style="--i: 4">
           <span class="label">通道增益 (CH1/CH2)</span>
@@ -86,43 +91,59 @@ const metricsKey = computed<string>(() => {
   position: relative;
 }
 .selection-tag {
-  font-size: 0.78rem;
-  color: var(--as-accent-soft);
+  display: inline-block;
+  font-size: 0.72rem;
+  font-family: var(--as-mono);
+  color: var(--as-accent);
+  background: var(--as-accent-faint);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
   margin: 0 0 0.6rem;
   animation: fade-in-soft 0.2s ease both;
 }
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 0.9rem;
+  gap: 0.5rem;
 }
 .metric-item {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  padding: 0.55rem 0.1rem;
-  border-bottom: 1px solid var(--as-border);
+  padding: 0.5rem 0.6rem;
+  background: var(--as-input-bg);
+  border: 1px solid var(--as-border);
+  border-radius: var(--as-radius-sm);
+}
+.metric-item small {
+  font-size: 0.7rem;
+  color: var(--as-muted);
 }
 .metric-item .label {
-  font-size: 0.75rem;
+  white-space: nowrap;
+  font-size: 0.72rem;
   color: var(--as-muted);
 }
 .metric-item strong {
   color: var(--as-text);
-  font-weight: 500;
+  font-family: var(--as-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .metrics-body .metric-item {
   animation: rise-in 0.3s var(--as-ease-out) both;
   animation-delay: calc(var(--i, 0) * 35ms);
 }
 .skeleton-grid {
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 .skeleton-grid .metric-item {
   gap: 0.45rem;
   padding: 0.5rem;
   border: 1px solid var(--as-border);
-  border-radius: 8px;
+  border-radius: var(--as-radius-sm);
+  background: var(--as-input-bg);
 }
 .harmonics-box {
   margin-top: 0.75rem;
@@ -152,18 +173,14 @@ const metricsKey = computed<string>(() => {
   animation-delay: calc(0.1s + var(--i, 0) * 25ms);
 }
 .harmonics-box li:hover {
-  background: var(--as-sub-bg);
+  background: var(--as-accent-faint);
 }
 .metrics-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
   padding: 0.4rem 0;
   text-align: left;
 }
-.metrics-empty .faint {
-  font-size: 0.75rem;
-  opacity: 0.7;
+.metrics-empty .muted-tip {
+  font-size: 0.8rem;
+  line-height: 1.6;
 }
 </style>
