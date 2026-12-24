@@ -34,7 +34,7 @@ jobs:
           sudo apt-get install -y ./AmpScope-AI-Linux-amd64.deb
           export WEBKIT_DISABLE_DMABUF_RENDERER=1
           for binary in /usr/bin/ampscope-ai ./AmpScope-AI-Linux-x86_64.AppImage; do
-            APPIMAGE_EXTRACT_AND_RUN=1 timeout 90s dbus-run-session -- xvfb-run -a "$binary" --smoke-test | tee /tmp/smoke
+            APPIMAGE_EXTRACT_AND_RUN=1 timeout 90s xvfb-run -a dbus-run-session -- "$binary" --smoke-test | tee /tmp/smoke
             grep -q AMPSCOPE_SMOKE_OK /tmp/smoke
           done
       - name: Match v1.4.0 Windows and macOS release files
