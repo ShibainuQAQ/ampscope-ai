@@ -1,0 +1,34 @@
+name: Complete v1.4.0 desktop downloads
+on:
+  push:
+    branches: [release/linux-assets-v1.4.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 72b137091ff97383bfe3c4013653a3c6ad9d40a5
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir previous
+          gh release download v1.4.0 --dir previous -p SHA256SUMS.txt
+          tr -d '\r' < previous/SHA256SUMS.txt | sed '1s/^\xEF\xBB\xBF//' | sha256sum -c -
+          sha256sum ampscope-ai.exe AmpScope-AI-macOS-arm64.zip AmpScope-AI-Linux-amd64.deb AmpScope-AI-Linux-x86_64.AppImage > SHA256SUMS.txt
+          gh release view v1.4.0 --json body --jq .body > notes.md
+          sed -i 's/两个平台均无需/Windows 和 macOS 均无需/' notes.md
+          cat >> notes.md <<'NOTES'
+
+          ## Linux 桌面版（Ubuntu 24.04 x86_64）
+          - 推荐下载 DEB，在下载目录运行 `sudo apt install ./AmpScope-AI-Linux-amd64.deb`。
+          - AppImage 需要系统 GTK、WebKitGTK 和 Python 3.12 GI 绑定。请参阅 [Linux 安装说明](https://github.com/ShibainuQAQ/ampscope-ai/blob/72b137091ff97383bfe3c4013653a3c6ad9d40a5/README.md)。
+          - 两种包均通过虚拟显示器启动和模拟采集测试。真实 USB 仪器仍需另装兼容 VISA 并验证。
+          NOTES
+          gh release upload v1.4.0 AmpScope-AI-Linux-amd64.deb AmpScope-AI-Linux-x86_64.AppImage
+          gh release upload v1.4.0 SHA256SUMS.txt --clobber
+          gh release edit v1.4.0 --notes-file notes.md
