@@ -128,7 +128,7 @@ const html = computed(() => {
 }
 .markdown-body :deep(.markdown-empty) {
   margin: 0;
-  color: #94a3b8;
+  color: var(--as-muted);
 }
 .markdown-body :deep(tbody tr) {
   animation: fade-in-soft 0.2s ease both;

@@ -16,7 +16,7 @@ const props = withDefaults(
   }>(),
   {
     waveformLoading: false,
-    theme: 'claude',
+    theme: 'parchment',
   },
 )
 
@@ -29,29 +29,15 @@ const interactionMode = ref<'pan' | 'brush'>('pan')
 
 let chartInstance: echarts.ECharts | null = null
 let resizeObserver: ResizeObserver | null = null
-let resizeTimer = 0
+let resizeFrame = 0
 let suppressBrushEvent = false
 
-/**
- * Delay chart resizes until the layout change settles. The data-source
- * sidebar toggles the grid track width, which would otherwise trigger a
- * burst of ECharts resizes while the full-screen ambient background and
- * panel backdrop filters are still repainting.
- */
 function scheduleChartResize() {
-  window.clearTimeout(resizeTimer)
-  resizeTimer = window.setTimeout(() => {
-    if (!chartInstance || !chartContainer.value) return
-    const rect = chartContainer.value.getBoundingClientRect()
-    if (rect.width < 2 || rect.height < 2) return
-    if (
-      chartInstance.getWidth() === Math.round(rect.width) &&
-      chartInstance.getHeight() === Math.round(rect.height)
-    ) {
-      return
-    }
-    chartInstance.resize()
-  }, 90)
+  if (resizeFrame) return
+  resizeFrame = window.requestAnimationFrame(() => {
+    resizeFrame = 0
+    chartInstance?.resize()
+  })
 }
 
 interface BrushArea {
@@ -123,69 +109,55 @@ function resetZoom() {
   chartInstance?.dispatchAction({ type: 'dataZoom', start: 0, end: 100 })
 }
 
-const CHART_PALETTES: Record<
-  UiTheme,
-  {
-    ch1: string
-    ch2: string
-    bg: string
-    grid: string
-    axis: string
-    legend: string
-    brushBg: string
-    brushBorder: string
-    tooltipBg: string
-    tooltipText: string
-  }
-> = {
-  claude: {
-    ch1: '#D08B5B',
-    ch2: '#93A78C',
-    bg: '#12100E',
-    grid: '#2A241E',
-    axis: '#8E8273',
-    legend: '#C9BDAC',
-    brushBg: 'rgba(208, 139, 91, 0.12)',
-    brushBorder: '#D08B5B',
-    tooltipBg: '#1A1613',
-    tooltipText: '#EDE5D8',
-  },
+interface ChartPalette {
+  ch1: string
+  ch2: string
+  bg: string
+  grid: string
+  axis: string
+  legend: string
+  brushBg: string
+  brushBorder: string
+  tooltipBg: string
+  tooltipText: string
+  zoomFiller: string
+  zoomHandle: string
+}
+
+const CHART_PALETTES: Record<'parchment' | 'claude', ChartPalette> = {
   parchment: {
-    ch1: '#B85435',
-    ch2: '#5C548A',
-    bg: '#F8F6F0',
-    grid: '#E6E1D6',
-    axis: '#6E685F',
-    legend: '#1A1917',
-    brushBg: 'rgba(201, 100, 66, 0.16)',
-    brushBorder: '#B85435',
-    tooltipBg: '#FCFBF8',
-    tooltipText: '#1A1917',
+    ch1: '#C25634',
+    ch2: '#2F7A6D',
+    bg: '#FCFBF8',
+    grid: '#ECE7DF',
+    axis: '#7B7369',
+    legend: '#59534C',
+    brushBg: 'rgba(194, 86, 52, 0.12)',
+    brushBorder: '#C25634',
+    tooltipBg: '#FFFFFF',
+    tooltipText: '#26221E',
+    zoomFiller: 'rgba(184, 90, 58, 0.14)',
+    zoomHandle: '#B85A3A',
   },
-  graphite: {
-    ch1: '#9ed9bc',
-    ch2: '#E8B64A',
-    bg: '#111719',
-    grid: '#293335',
-    axis: '#a1b0a9',
-    legend: '#ecf1ee',
-    brushBg: 'rgba(158, 217, 188, 0.16)',
-    brushBorder: '#9ed9bc',
-    tooltipBg: '#1c2225',
-    tooltipText: '#ecf1ee',
+  claude: {
+    ch1: '#E0915E',
+    ch2: '#7FB69E',
+    bg: '#181614',
+    grid: '#2B2722',
+    axis: '#92887D',
+    legend: '#B8AFA4',
+    brushBg: 'rgba(224, 145, 94, 0.14)',
+    brushBorder: '#E0915E',
+    tooltipBg: '#262320',
+    tooltipText: '#EFEAE2',
+    zoomFiller: 'rgba(212, 135, 90, 0.16)',
+    zoomHandle: '#D4875A',
   },
-  ocean: {
-    ch1: '#67e8f9',
-    ch2: '#c4b5fd',
-    bg: 'transparent',
-    grid: 'rgba(148, 178, 255, 0.14)',
-    axis: '#8b9cc4',
-    legend: '#eef3ff',
-    brushBg: 'rgba(103, 232, 249, 0.18)',
-    brushBorder: '#67e8f9',
-    tooltipBg: 'rgba(9, 15, 30, 0.94)',
-    tooltipText: '#eef3ff',
-  },
+}
+
+function paletteFor(theme: UiTheme | undefined): ChartPalette {
+  // 旧主题（graphite / ocean）回退到深色「暖炭夜灯」
+  return CHART_PALETTES[theme === 'parchment' ? 'parchment' : 'claude']
 }
 
 function renderChart() {
@@ -198,7 +170,7 @@ function renderChart() {
     return
   }
 
-  const palette = CHART_PALETTES[props.theme ?? 'claude']
+  const palette = paletteFor(props.theme)
   const ch1Color = palette.ch1
   const ch2Color = palette.ch2
   const bgColor = palette.bg
@@ -314,7 +286,13 @@ function renderChart() {
           height: 22,
           showDataShadow: false,
           borderColor: gridColor,
-          fillerColor: 'rgba(208, 139, 91, 0.12)',
+          fillerColor: palette.zoomFiller,
+          handleStyle: { color: palette.zoomHandle },
+          moveHandleStyle: { color: palette.zoomHandle },
+          emphasis: {
+            handleStyle: { color: palette.zoomHandle },
+            moveHandleStyle: { color: palette.zoomHandle },
+          },
           textStyle: { color: axisLabelColor, fontFamily: mono, fontSize: 9 },
         },
       ],
@@ -381,8 +359,8 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  window.clearTimeout(resizeTimer)
-  resizeTimer = 0
+  window.cancelAnimationFrame(resizeFrame)
+  resizeFrame = 0
   resizeObserver?.disconnect()
   resizeObserver = null
   chartInstance?.dispose()
@@ -393,27 +371,28 @@ onBeforeUnmount(() => {
 <template>
   <section class="panel-card osc-panel">
     <div class="osc-header">
-      <h2 class="panel-title osc-title"><span class="panel-index">04</span>示波器</h2>
+      <h2 class="panel-title osc-title">波形视图</h2>
       <div class="osc-controls">
-        <button type="button" class="btn-secondary" :disabled="!waveform" @click="resetZoom">复位缩放</button>
-        <button
-          type="button"
-          class="btn-secondary"
-          :class="{ active: interactionMode === 'pan' }"
-          :disabled="!waveform"
-          @click="setMode('pan')"
-        >
-          缩放/平移
-        </button>
-        <button
-          type="button"
-          class="btn-secondary"
-          :class="{ active: interactionMode === 'brush' }"
-          :disabled="!waveform"
-          @click="setMode('brush')"
-        >
-          框选
-        </button>
+        <div class="seg-group" role="group" aria-label="波形交互方式">
+          <button
+            type="button"
+            class="seg-btn"
+            :class="{ active: interactionMode === 'pan' }"
+            :disabled="!waveform"
+            @click="setMode('pan')"
+          >
+            平移缩放
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            :class="{ active: interactionMode === 'brush' }"
+            :disabled="!waveform"
+            @click="setMode('brush')"
+          >
+            框选区间
+          </button>
+        </div>
         <button
           type="button"
           class="btn-secondary"
@@ -421,6 +400,9 @@ onBeforeUnmount(() => {
           @click="handleClearSelection"
         >
           清除选区
+        </button>
+        <button type="button" class="btn-secondary" :disabled="!waveform" @click="resetZoom">
+          复位
         </button>
       </div>
     </div>
@@ -454,8 +436,8 @@ onBeforeUnmount(() => {
               stroke-linecap="round"
             />
           </svg>
-          <strong>等待波形输入</strong>
-          <p>打开 CSV 或从工具栏载入内置样本</p>
+          <strong>还没有波形</strong>
+          <p>从左侧导入 CSV，或在右上角挑一个示例波形先看看</p>
         </div>
       </div>
     </div>
@@ -480,36 +462,42 @@ onBeforeUnmount(() => {
 }
 .osc-controls {
   display: flex;
-  gap: 0.4rem;
+  align-items: center;
+  gap: 0.45rem;
 }
-.osc-controls .btn-secondary {
-  border-color: transparent;
-  background: transparent;
+.seg-group {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--as-sub-bg);
+  border: 1px solid var(--as-border);
+  border-radius: var(--as-radius-sm);
+}
+.seg-btn {
+  border: 0;
+  padding: 0.28rem 0.7rem;
+  font-family: var(--as-sans);
+  font-size: 12px;
   color: var(--as-muted);
-  padding: 6px 8px;
-  font-family: var(--as-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
-.osc-controls .btn-secondary:hover:not(:disabled) {
-  border-color: transparent;
+.seg-btn:hover:not(:disabled):not(.active) {
   color: var(--as-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
-.osc-controls .btn-secondary.active {
-  background: transparent;
-  border-color: transparent;
-  color: var(--as-accent-soft);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.seg-btn.active {
+  background: var(--as-card-bg);
+  color: var(--as-accent);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
-.btn-secondary.active {
-  background: transparent;
-  border-color: transparent;
-  color: var(--as-accent-soft);
+.osc-controls > .btn-secondary {
+  padding: 0.3rem 0.7rem;
+  font-size: 12px;
 }
-.btn-secondary:disabled {
+.osc-controls .btn-secondary:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -531,10 +519,6 @@ onBeforeUnmount(() => {
   color: var(--as-accent-soft);
 }
 .selection-error {
-  background: #7f1d1d;
-  border: 1px solid #ef4444;
-  color: #fecaca;
-  border-radius: 8px;
   padding: 0.4rem 0.65rem;
   font-size: 0.8rem;
   animation: shake-in 0.4s ease both;

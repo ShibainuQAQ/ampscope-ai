@@ -257,8 +257,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <button type="button" class="ai-config btn-secondary" @click="open">
-    AI 配置 <span>{{ activeModelLabel }}</span>
+  <button type="button" class="ai-config" @click="open">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <rect x="9" y="9" width="6" height="6" />
+      <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
+    </svg>
+    配置模型 <span>{{ activeModelLabel }}</span>
   </button>
   <dialog ref="dialog" class="panel-card ai-dialog" aria-labelledby="ai-title" @close="resetField">
     <header>
@@ -366,15 +371,33 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.ai-config { display: inline-flex; align-items: center; gap: 7px; border-color: var(--as-border-strong); white-space: nowrap; }
-.ai-config span { display: inline-flex; align-items: center; gap: 5px; color: var(--as-muted); font-size: .72rem; }
-.ai-dialog { width: min(590px, calc(100% - 28px)); max-height: calc(100dvh - 32px); color: var(--as-text); padding: 20px; border-radius: 12px; }
+.ai-config {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.4rem 0.7rem;
+  font-family: var(--as-sans);
+  font-size: 13px;
+  color: var(--as-text-sec);
+  background: var(--as-input-bg);
+  border: 1px solid var(--as-border-strong);
+  border-radius: var(--as-radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+.ai-config:hover {
+  color: var(--as-text);
+  border-color: var(--as-muted);
+}
+.ai-config span { display: inline-flex; align-items: center; gap: 5px; color: var(--as-muted); font-size: .72rem; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.ai-dialog { width: min(590px, calc(100% - 28px)); max-height: calc(100dvh - 32px); color: var(--as-text); padding: 22px; border: 1px solid var(--as-border-strong); border-radius: var(--as-radius); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28); }
 .ai-dialog[open] { animation: dialog-in 0.2s var(--as-ease-out) both; }
 @keyframes dialog-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.ai-dialog::backdrop { background: #080d0dcc; animation: fade-in-soft 0.2s ease both; }
+.ai-dialog::backdrop { background: rgba(18, 15, 12, 0.55); animation: fade-in-soft 0.2s ease both; }
 header, .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .panel-title { margin: 0; }
 .active-model { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--as-border); }
@@ -402,6 +425,6 @@ input, select { width: 100%; min-width: 0; padding: 8px; color: var(--as-text); 
 input:focus, select:focus { border-color: color-mix(in srgb, var(--as-accent-soft) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--as-accent) 13%, transparent); outline: none; }
 small, .endpoint { color: var(--as-muted); font-size: 0.76rem; }
 .endpoint, fieldset .muted-tip { margin: 0; }
-.actions { justify-content: flex-start; margin-top: 7px; }
-.error { color: #ff998b; }
+.actions { justify-content: flex-start; margin-top: 10px; }
+.error { color: var(--as-danger-text); }
 </style>

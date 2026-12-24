@@ -88,10 +88,10 @@ async function exportRecord(recordId: number) {
     </div>
 
     <div v-else-if="store.historyList.length === 0" class="state-box empty-box">
-      <p class="empty-title">暂无诊断历史</p>
+      <p class="empty-title">还没有保存过诊断记录</p>
       <p class="muted-tip">
-        请先在<RouterLink to="/" class="inline-link">诊断工作台</RouterLink>
-        完成一次波形分析并成功发起 AI 诊断，结果会自动归档到这里。
+        回<RouterLink to="/" class="inline-link">工作台</RouterLink>
+        导入一段波形、做一次 AI 诊断，结论就会自动留在这里。
       </p>
     </div>
 
@@ -174,38 +174,35 @@ async function exportRecord(recordId: number) {
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  background: #450a0a;
-  border: 1px solid #b91c1c;
-  color: #fecaca;
-  border-radius: 8px;
   padding: 0.55rem 0.75rem;
   font-size: 0.82rem;
   margin-bottom: 0.75rem;
   animation: shake-in 0.4s ease both;
 }
+.state-box .muted-tip { color: var(--as-text-sec); }
 .state-box {
   padding: 1.6rem 0.75rem;
   text-align: center;
+  border-radius: var(--as-radius-sm);
   animation: fade-in-soft 0.24s ease both;
 }
 .error-box {
-  color: #fca5a5;
-  background: rgba(38, 10, 10, 0.35);
-  border: 1px solid rgba(127, 29, 29, 0.6);
-  border-radius: 8px;
+  color: var(--as-danger-text);
+  background: var(--as-danger-bg);
+  border: 1px dashed var(--as-danger-border);
 }
 .empty-box {
-  background: transparent;
+  background: var(--as-input-bg);
   border: 1px dashed var(--as-border-strong);
-  border-radius: 8px;
 }
 .empty-title {
   margin: 0 0 0.35rem;
   font-size: 0.95rem;
-  color: var(--as-text-sec);
+  font-weight: 500;
+  color: var(--as-text);
 }
 .inline-link {
-  color: var(--as-accent-soft);
+  color: var(--as-accent);
   text-decoration: none;
 }
 .history-list {
@@ -221,17 +218,17 @@ async function exportRecord(recordId: number) {
 }
 .history-item {
   position: relative;
-  background: var(--as-sub-bg);
+  background: var(--as-card-bg);
   border: 1px solid var(--as-border);
-  border-radius: 8px;
+  border-radius: var(--as-radius-sm);
   padding: 0.9rem;
   animation: rise-in 0.3s var(--as-ease-out) both;
   animation-delay: calc(var(--i, 0) * 35ms);
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .history-item:hover {
   border-color: var(--as-border-strong);
-  background: color-mix(in srgb, var(--as-sub-bg) 70%, var(--as-card-bg));
+  box-shadow: var(--as-card-shadow);
 }
 .item-head {
   display: flex;
@@ -260,29 +257,15 @@ async function exportRecord(recordId: number) {
   gap: 0.4rem;
   margin-bottom: 0.4rem;
 }
-.model-badge {
-  font-size: 0.72rem;
-  color: var(--as-text-sec);
-  background: var(--as-input-bg);
-  border: 1px solid var(--as-border);
-  border-radius: 4px;
-  padding: 1px 6px;
-}
-.mock-badge {
-  font-size: 0.72rem;
-  color: var(--as-text-sec);
-  background: transparent;
-  border: 1px solid var(--as-border);
-  border-radius: 4px;
-  padding: 1px 6px;
-}
+.model-badge,
+.mock-badge,
 .legacy-badge {
   font-size: 0.72rem;
   color: var(--as-text-sec);
   background: var(--as-input-bg);
   border: 1px solid var(--as-border);
-  border-radius: 4px;
-  padding: 1px 6px;
+  border-radius: 999px;
+  padding: 1px 8px;
 }
 .item-metrics {
   font-size: 0.8rem;

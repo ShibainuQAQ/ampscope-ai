@@ -5,24 +5,24 @@ const THEME_KEY = 'ampscope_ui_theme_v3'
 const FROST_KEY = 'ampscope_frost_mode_v3'
 const MASCOTS_KEY = 'ampscope_mascots_v3'
 
-/** Warm editorial dark ("暖炭") is the default: matte surfaces, hairline borders, serif display type. */
+/** 「暖白纸面」浅色主题为默认主题。 */
 const DEFAULT_THEME: UiTheme = 'parchment'
-const THEME_CYCLE: UiTheme[] = ['claude', 'parchment', 'graphite', 'ocean']
+const THEME_CYCLE: UiTheme[] = ['parchment', 'claude']
 const FROST_CYCLE: FrostMode[] = ['full', 'frame', 'off']
 
 export const THEME_LABELS: Record<UiTheme, string> = {
-  claude: '暖炭',
-  parchment: '羊皮纸',
-  graphite: '石墨',
-  ocean: '冷灰',
+  parchment: '浅色',
+  claude: '深色',
+  graphite: '深色',
+  ocean: '深色',
 }
 
 function readTheme(): UiTheme {
   try {
     const val = localStorage.getItem(THEME_KEY)
-    if (val === 'claude' || val === 'parchment' || val === 'graphite' || val === 'ocean') {
-      return val
-    }
+    if (val === 'claude' || val === 'parchment') return val
+    // 旧主题（graphite / ocean）平滑回退为深色
+    if (val === 'graphite' || val === 'ocean') return 'claude'
   } catch {
     // Ignore storage errors
   }

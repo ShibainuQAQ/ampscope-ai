@@ -80,7 +80,7 @@ watch(() => store.fileId, (value, previous) => {
   <section class="panel-card cloud-library" aria-labelledby="cloud-library-title">
     <div class="library-heading">
       <h2 id="cloud-library-title" class="panel-title">
-        <span class="panel-index">02</span>{{ runtime?.cloud ? '共享波形库' : '本机波形库' }}
+        {{ runtime?.cloud ? '共享波形库' : '本机波形库' }}
       </h2>
       <button
         type="button"
@@ -92,7 +92,9 @@ watch(() => store.fileId, (value, previous) => {
         {{ loading ? '同步中' : '刷新' }}
       </button>
     </div>
-    <p class="library-caption">上传即保存 · 登录后可跨设备加载</p>
+    <p class="library-caption">
+      {{ runtime?.cloud ? '上传后自动保存，换设备也能打开' : '导入过的文件会留在这里，点击可直接重开' }}
+    </p>
 
     <p v-if="errorMessage" class="library-error" role="alert">{{ errorMessage }}</p>
     <p v-else-if="!loading && files.length === 0" class="library-empty">
@@ -166,37 +168,64 @@ watch(() => store.fileId, (value, previous) => {
   color: var(--as-muted);
 }
 .library-error {
-  color: #fecaca;
+  color: var(--as-danger-text);
+  background: var(--as-danger-bg);
+  border: 1px solid var(--as-danger-border);
+  border-radius: var(--as-radius-sm);
+  padding: 0.4rem 0.6rem;
 }
 .file-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 264px;
+  max-height: 160px;
   margin: 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
 }
 .file-item {
+  position: relative;
   display: flex;
   align-items: stretch;
   min-width: 0;
   border: 1px solid var(--as-border);
-  border-radius: 8px;
+  border-radius: var(--as-radius-sm);
   background: var(--as-input-bg);
   transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.file-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--as-accent);
+  opacity: 0;
+  transition: opacity 0.18s ease;
 }
 .file-item:hover {
   border-color: var(--as-border-strong);
 }
+.file-item:has(.file-open.active) {
+  background: var(--as-accent-faint);
+  border-color: var(--as-badge-border);
+}
+.file-item:has(.file-open.active)::before {
+  opacity: 1;
+}
 .file-open {
   flex: 1;
   min-width: 0;
-  padding: 8px 4px 8px 9px;
+  padding: 8px 4px 8px 10px;
   border: 0;
   background: transparent;
   text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
 }
 .file-open.active {
   color: var(--as-accent);
@@ -224,13 +253,22 @@ watch(() => store.fileId, (value, previous) => {
 .file-delete {
   flex: none;
   width: 28px;
-  padding: 0;
+  margin: 4px;
   border: 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--as-muted);
-  font-size: 17px;
+  font-size: 15px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.file-item:hover .file-delete,
+.file-delete:focus-visible {
+  opacity: 1;
 }
 .file-delete:hover {
-  color: #fca5a5;
+  color: var(--as-danger-text);
+  background: var(--as-danger-bg);
 }
 </style>
