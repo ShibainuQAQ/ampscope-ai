@@ -1,7 +1,7 @@
 name: Linux desktop
 on:
   push:
-    branches: [build/linux-v1.3.0]
+    branches: [build/linux-v1.4.0]
     paths-ignore: ['*.deb', '*.AppImage']
 permissions:
   contents: write
@@ -37,10 +37,18 @@ jobs:
             APPIMAGE_EXTRACT_AND_RUN=1 timeout 90s dbus-run-session -- xvfb-run -a "$binary" --smoke-test | tee /tmp/smoke
             grep -q AMPSCOPE_SMOKE_OK /tmp/smoke
           done
+      - name: Match v1.4.0 Windows and macOS release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.4.0 -p AmpScope-AI-macOS-arm64.zip --clobber
+          echo '9a693133cc133b9d509568733374e72b23c6de92cba2fb8b7039e468d7121e08  AmpScope-AI-macOS-arm64.zip' | sha256sum -c -
+          echo '3879eb934ea29ed474e5dfe18ed6fa01b97a177ca25dd0dc1531185f5b0b7716  ampscope-ai.exe' | sha256sum -c -
+          unzip -tq AmpScope-AI-macOS-arm64.zip
       - name: Commit validated packages
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add AmpScope-AI-Linux-amd64.deb AmpScope-AI-Linux-x86_64.AppImage
-          git commit -m 'Ship verified Linux x86_64 packages'
-          git push origin HEAD:build/linux-v1.3.0
+          git add AmpScope-AI-macOS-arm64.zip AmpScope-AI-Linux-amd64.deb AmpScope-AI-Linux-x86_64.AppImage
+          git commit -m 'Sync macOS release and ship tested Linux packages for v1.4.0'
+          git push origin HEAD:build/linux-v1.4.0

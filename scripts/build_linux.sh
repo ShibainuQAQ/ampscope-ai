@@ -41,7 +41,7 @@ cp "$app/ampscope-ai.desktop" "$pkg/usr/share/applications/"
 cp "$app/ampscope-ai.png" "$pkg/usr/share/pixmaps/"
 cat > "$pkg/DEBIAN/control" <<'CONTROL'
 Package: ampscope-ai
-Version: 1.3.0
+Version: 1.4.0
 Architecture: amd64
 Maintainer: AmpScope AI <ShibainuQAQ@users.noreply.github.com>
 Depends: python3-gi, python3-gi-cairo, python3 (>= 3.12), python3 (<< 3.13), gir1.2-gtk-3.0, gir1.2-webkit2-4.1, libc6 (>= 2.39)
