@@ -2,9 +2,9 @@
 
 基于 **FastAPI + Vue 3 + ECharts** 的放大电路波形交互式诊断工作台，支持选择多家 AI 模型参与诊断。
 
-## v1.3.0 桌面版下载
+## v1.4.0 桌面版下载
 
-[GitHub Release 与 SHA-256 校验文件](https://github.com/ShibainuQAQ/ampscope-ai/releases/tag/v1.3.0) · 克隆后也可以直接使用仓库根目录的文件。本版新增 Linux 桌面版，Windows 和 macOS 沿用 v1.2.0 的安装包。
+[GitHub Release 与 SHA-256 校验文件](https://github.com/ShibainuQAQ/ampscope-ai/releases/tag/v1.4.0) · 克隆后也可以直接使用仓库根目录的文件。本版更新工作台布局和浅色、深色主题。「示波器直连」默认折叠，展开即可连接仪器或启动模拟。
 
 | 平台 | 文件 | 启动方式 |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ chmod +x AmpScope-AI-Linux-x86_64.AppImage
 ./AmpScope-AI-Linux-x86_64.AppImage
 ```
 
-无法使用 FUSE 时可执行 `./AmpScope-AI-Linux-x86_64.AppImage --appimage-extract-and-run`。请使用普通桌面用户启动。首次体验可点击「启动虚拟示波器」→「连续采集」→「冻结并分析」。虚拟采集无需 VISA 或 API Key。
+无法使用 FUSE 时可执行 `./AmpScope-AI-Linux-x86_64.AppImage --appimage-extract-and-run`。请使用普通桌面用户启动。首次体验请展开「示波器直连」，点击「启动虚拟示波器」→「连续采集」→「冻结并分析」。虚拟采集无需 VISA 或 API Key。
 
 数据默认保存在 `$XDG_DATA_HOME/ampscope-ai/data`，未设置时为 `~/.local/share/ampscope-ai/data`。密钥优先保存在桌面的 Secret Service 中，启动时不可用则仅在当前会话有效。真实 USB 采集需要另装兼容的系统 VISA 并配置设备访问权限，Linux 真机尚未验证。
 
@@ -43,13 +43,13 @@ chmod +x AmpScope-AI-Linux-x86_64.AppImage
 
 克隆主干后，打开仓库根目录，双击 **[ampscope-ai.exe](./ampscope-ai.exe)**。无需安装 Python、Node.js 或编译源码。使用 GitHub 的 Code → Download ZIP 也可以，先解压再启动。
 
-- 打开工作台，点击 **启动虚拟示波器** → **连续采集** → **冻结并分析**。虚拟模式无需仪器、VISA 或 API Key。
+- 打开工作台，展开「示波器直连」，点击 **启动虚拟示波器** → **连续采集** → **冻结并分析**。虚拟模式无需仪器、VISA 或 API Key。
 - 如果提示缺少 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，请先安装该运行时。连接真实示波器还需要 USBTMC 驱动和系统 VISA。
 - 旧版 Release 可能缺少最新功能。更新主干前请关闭程序，重新启动时仍使用根目录的 EXE。
 
 ## macOS 桌面版（Apple Silicon）
 
-本次 macOS 包基于 `e53a55e`，包含虚拟示波器和 RIGOL USB 接入。虚拟模式无需仪器。真实设备需另配兼容的 VISA 运行库，尚未在 Mac 上实机验证。
+本次 macOS 包基于 `af579fe`，包含虚拟示波器和 RIGOL USB 接入。虚拟模式无需仪器。真实设备需另配兼容的 VISA 运行库，尚未在 Mac 上实机验证。
 
 克隆主干后，双击根目录的 [AmpScope-AI-macOS-arm64.zip](./AmpScope-AI-macOS-arm64.zip) 解压，将 `AmpScope AI.app` 拖到“应用程序”后双击打开。应用采用临时签名，未经 Apple 公证。更新时请先退出旧版再替换应用。密钥保存在 macOS 钥匙串，历史记录默认位于 `~/Library/Application Support/AmpScope AI/data`。
 
@@ -228,7 +228,7 @@ cp docs/ci-workflow.yml.example .github/workflows/ci.yml
 
 ## 桌面示波器采集
 
-在工作台找到「虚拟示波器 / USB 采集」。选择虚拟示波器并连接，可切换七种信号和时基。连续采集时暂停只影响软件。冻结并分析会将当前屏幕帧作为 CSV 送入原分析流程，模拟文件名带 SIM 标记。保存 CSV 后可重新导入。事件按钮可保存最近一次报警及前后各最多两帧的 JSON，切换配置或断开前请保存。
+在工作台找到「示波器直连」。选择虚拟示波器并连接，可切换七种信号和时基。连续采集时暂停只影响软件。冻结并分析会将当前屏幕帧作为 CSV 送入原分析流程，模拟文件名带 SIM 标记。保存 CSV 后可重新导入。事件按钮可保存最近一次报警及前后各最多两帧的 JSON，切换配置或断开前请保存。
 
 实机功能处于实验阶段。安装支持 USB 的系统 VISA 及 USBTMC 驱动，用 USB Device 口连接。扫描后手动选择仪器，连接仅查询身份。参考 [RIGOL MSO1000Z/DS1000Z Programming Guide 2015-12](https://www.rigol.com/dam/global/downloads/brochures/en/program-guide/oscilloscopes/DS1000Z_ProgrammingGuide_EN.pdf)。仅支持匹配型号的 NORM 屏幕数据，读取会设置波形传输参数，并非深存储采集。打开 CH1，双通道时先停止仪器并打开 CH2。CH1 为输出，CH2 为输入。写入仪器会改变实际设置，请核对回读。云端不开放设备桥接。
 

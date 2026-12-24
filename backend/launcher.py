@@ -101,8 +101,10 @@ def wait_until_healthy(base_url: str, thread: Thread) -> None:
 def _check_window(bridge):
     window = bridge._window
     try:
-        for _ in range(60):
-            if window.evaluate_js("(document.body.textContent.includes('示波器直连') || document.body.textContent.includes('启动虚拟示波器')) && typeof window.pywebview?.api?.instrument === 'function'"):
+        for attempt in range(100):
+            if attempt in (3, 40, 95):
+                print(window.evaluate_js("[document.readyState, document.body.innerText.slice(0, 150), typeof window.pywebview?.api?.instrument]"), flush=True)
+            if window.evaluate_js("!!document.querySelector('.scope-title') && typeof window.pywebview?.api?.instrument === 'function'"):
                 if bridge.instrument("connect", {"id": -1}).get("model") == "模拟":
                     frame = bridge.instrument("read", {"dual": True, "kind": "正弦", "scale": 0.001})
                     if len(frame.get("y", [])) == 1200:
