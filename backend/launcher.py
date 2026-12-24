@@ -42,7 +42,7 @@ class AiSettingsBridge:
             return {"error": str(exc)}
         except Exception as exc:
             message = public_ai_error(exc) if operation is verify_connection else (
-                "无法更新 Windows 凭据，请确认输入有效且凭据管理器可用。"
+                "无法更新系统凭据，请确认输入有效且钥匙串或凭据管理器可用。"
             )
             return {"error": message}
 
@@ -102,7 +102,7 @@ def _check_window(bridge):
     window = bridge._window
     try:
         for _ in range(60):
-            if window.evaluate_js("document.body.textContent.includes('启动虚拟示波器') && typeof window.pywebview?.api?.instrument === 'function'"):
+            if window.evaluate_js("(document.body.textContent.includes('示波器直连') || document.body.textContent.includes('启动虚拟示波器')) && typeof window.pywebview?.api?.instrument === 'function'"):
                 if bridge.instrument("connect", {"id": -1}).get("model") == "模拟":
                     frame = bridge.instrument("read", {"dual": True, "kind": "正弦", "scale": 0.001})
                     if len(frame.get("y", [])) == 1200:
@@ -140,7 +140,7 @@ def main() -> None:
             bridge = AiSettingsBridge(base_url)
             bridge._window = webview.create_window(
                 "AmpScope AI", base_url, width=1440, height=900, min_size=(760, 520),
-                background_color="#15191C", js_api=bridge,
+                background_color="#F7F5F0", js_api=bridge,
             )
             if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
                 # Ubuntu 24.04 supplies the matching CPython 3.12 GI bindings.
