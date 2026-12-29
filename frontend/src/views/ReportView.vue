@@ -143,7 +143,7 @@ async function copyMarkdown() {
     <div v-else-if="notFound" class="state-box not-found-box" role="alert">
       <p class="state-title">报告不存在</p>
       <p class="muted-tip">
-        找不到编号为 #{{ recordId }} 的诊断记录，报告无法生成。记录可能已被删除。
+        找不到编号为 <span class="numeric">#{{ recordId }}</span> 的诊断记录，报告无法生成。记录可能已被删除。
       </p>
       <RouterLink class="btn-secondary link-btn" to="/history">返回历史列表</RouterLink>
     </div>
@@ -184,7 +184,6 @@ async function copyMarkdown() {
 .report-shell {
   max-width: 1100px;
   margin: 0 auto;
-  animation: fade-in-soft 0.35s ease both;
 }
 .report-head {
   display: flex;
@@ -228,14 +227,12 @@ async function copyMarkdown() {
   background: var(--as-accent-faint);
   border: 1px solid var(--as-badge-border);
   border-radius: var(--as-radius-sm);
-  animation: fade-in-soft 0.2s ease both;
 }
 .state-box .muted-tip { color: var(--as-text-sec); }
 .state-box {
   padding: 1.6rem 0.75rem;
   text-align: center;
   border-radius: var(--as-radius-sm);
-  animation: fade-in-soft 0.2s ease both;
 }
 .state-title {
   margin: 0 0 0.35rem;
@@ -268,8 +265,6 @@ async function copyMarkdown() {
   border: 1px solid var(--as-border);
   border-radius: var(--as-radius-sm);
   padding: 1.4rem 1.6rem;
-  box-shadow: var(--as-card-shadow);
-  animation: fade-in-soft 0.24s ease both;
 }
 .report-paper :deep(.markdown-body) {
   color: var(--as-ink);
@@ -284,7 +279,6 @@ async function copyMarkdown() {
 }
 .report-paper :deep(.markdown-body h1) {
   font-size: 1.3rem;
-  letter-spacing: -0.015em;
 }
 .report-paper :deep(.markdown-body h2) {
   font-size: 1.04rem;
@@ -338,5 +332,9 @@ async function copyMarkdown() {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+}
+.report-sub, .numeric {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

@@ -194,27 +194,12 @@ watch(() => store.fileId, (value, previous) => {
   background: var(--as-input-bg);
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
-.file-item::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--as-accent);
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
 .file-item:hover {
   border-color: var(--as-border-strong);
 }
 .file-item:has(.file-open.active) {
-  background: var(--as-accent-faint);
-  border-color: var(--as-badge-border);
-}
-.file-item:has(.file-open.active)::before {
-  opacity: 1;
+  background: var(--as-sub-bg);
+  border-color: var(--as-border-strong);
 }
 .file-open {
   flex: 1;
@@ -226,9 +211,6 @@ watch(() => store.fileId, (value, previous) => {
   cursor: pointer;
   color: inherit;
   font: inherit;
-}
-.file-open.active {
-  color: var(--as-accent);
 }
 .file-name,
 .file-meta {
@@ -243,7 +225,8 @@ watch(() => store.fileId, (value, previous) => {
   font-weight: 500;
 }
 .file-open.active .file-name {
-  color: var(--as-accent);
+  color: var(--as-text);
+  font-weight: 600;
 }
 .file-meta {
   margin-top: 3px;
@@ -270,5 +253,9 @@ watch(() => store.fileId, (value, previous) => {
 .file-delete:hover {
   color: var(--as-danger-text);
   background: var(--as-danger-bg);
+}
+.file-meta {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

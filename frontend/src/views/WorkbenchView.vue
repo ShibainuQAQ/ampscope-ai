@@ -128,8 +128,8 @@ const sourceOpen = ref(true)
   padding: 0 2px;
 }
 .col-left-title {
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--as-muted);
 }
 .source-toggle {

@@ -142,7 +142,7 @@ def main() -> None:
             bridge = AiSettingsBridge(base_url)
             bridge._window = webview.create_window(
                 "AmpScope AI", base_url, width=1440, height=900, min_size=(760, 520),
-                background_color="#F7F5F0", js_api=bridge,
+                background_color="#F3F4F5", js_api=bridge,
             )
             if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
                 # Ubuntu 24.04 supplies the matching CPython 3.12 GI bindings.

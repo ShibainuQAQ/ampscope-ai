@@ -41,7 +41,7 @@ async function exportRecord(recordId: number) {
       <div>
         <h2 class="panel-title">诊断历史</h2>
         <p class="history-sub">
-          共 {{ store.historyList.length }} 条记录 · 点击条目查看详情，或直接导出 Markdown 报告
+          共 <span class="numeric">{{ store.historyList.length }}</span> 条记录 · 点击条目查看详情，或直接导出 Markdown 报告
         </p>
       </div>
       <button
@@ -97,14 +97,13 @@ async function exportRecord(recordId: number) {
 
     <div v-else class="history-list">
       <article
-        v-for="(item, index) in store.historyList"
+        v-for="item in store.historyList"
         :key="item.id"
         class="history-item"
-        :style="{ '--i': index }"
       >
         <header class="item-head">
           <RouterLink class="item-title" :to="`/history/${item.id}`">
-            <strong>#{{ item.id }} · {{ item.filename || '未命名文件' }}</strong>
+            <strong><span class="numeric">#{{ item.id }}</span> · {{ item.filename || '未命名文件' }}</strong>
           </RouterLink>
           <span class="item-time">{{ formatDateTime(item.created_at) }}</span>
         </header>
@@ -177,14 +176,12 @@ async function exportRecord(recordId: number) {
   padding: 0.55rem 0.75rem;
   font-size: 0.82rem;
   margin-bottom: 0.75rem;
-  animation: shake-in 0.4s ease both;
 }
 .state-box .muted-tip { color: var(--as-text-sec); }
 .state-box {
   padding: 1.6rem 0.75rem;
   text-align: center;
   border-radius: var(--as-radius-sm);
-  animation: fade-in-soft 0.24s ease both;
 }
 .error-box {
   color: var(--as-danger-text);
@@ -214,7 +211,6 @@ async function exportRecord(recordId: number) {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  animation: none;
 }
 .history-item {
   position: relative;
@@ -222,13 +218,10 @@ async function exportRecord(recordId: number) {
   border: 1px solid var(--as-border);
   border-radius: var(--as-radius-sm);
   padding: 0.9rem;
-  animation: rise-in 0.3s var(--as-ease-out) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.18s ease;
 }
 .history-item:hover {
   border-color: var(--as-border-strong);
-  box-shadow: var(--as-card-shadow);
 }
 .item-head {
   display: flex;
@@ -264,7 +257,7 @@ async function exportRecord(recordId: number) {
   color: var(--as-text-sec);
   background: var(--as-input-bg);
   border: 1px solid var(--as-border);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 1px 8px;
 }
 .item-metrics {
@@ -305,5 +298,9 @@ async function exportRecord(recordId: number) {
 .btn-spinner.dark {
   border-color: color-mix(in srgb, var(--as-text-sec) 35%, transparent);
   border-top-color: var(--as-text);
+}
+.item-time, .item-metrics, .numeric {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

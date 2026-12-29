@@ -155,7 +155,7 @@ function applyMapping() {
       </span>
 
       <label class="field">
-        <span>CH1 主通道</span>
+        <span class="ch-tag"><i class="ch-swatch ch-swatch--ch1" aria-hidden="true" />CH1 主通道</span>
         <select v-model="store.draftMapping.ch1_col">
           <option value="" disabled>请选择 CH1 列</option>
           <option v-for="col in store.columns" :key="col" :value="col">{{ col }}</option>
@@ -188,7 +188,7 @@ function applyMapping() {
       </span>
 
       <label class="field">
-        <span>CH2（可选）</span>
+        <span class="ch-tag"><i class="ch-swatch ch-swatch--ch2" aria-hidden="true" />CH2（可选）</span>
         <select v-model="store.draftMapping.ch2_col">
           <option :value="null">无 (单通道)</option>
           <option v-for="col in store.columns" :key="col" :value="col">{{ col }}</option>
@@ -278,13 +278,7 @@ function applyMapping() {
   flex-direction: column;
   gap: 0.25rem;
   font-size: 0.85rem;
-  animation: rise-in 0.3s var(--as-ease-out) both;
 }
-.mapper-form > .field:nth-of-type(1) { animation-delay: 40ms; }
-.mapper-form > .field:nth-of-type(2) { animation-delay: 85ms; }
-.mapper-form > .field:nth-of-type(3) { animation-delay: 130ms; }
-.mapper-form > .field:nth-of-type(4) { animation-delay: 175ms; }
-.mapper-form > .field:nth-of-type(5) { animation-delay: 220ms; }
 .field-label {
   font-size: 0.85rem;
 }
@@ -295,7 +289,7 @@ function applyMapping() {
   border: 1px solid var(--as-border-strong);
   border-radius: var(--as-radius-sm);
   padding: 0.4rem 0.5rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 .field select:hover,
 .mapper-form input:hover {
@@ -311,7 +305,6 @@ function applyMapping() {
   padding: 0.5rem 0.7rem 0.5rem 1.3rem;
   font-size: 0.78rem;
   line-height: 1.45;
-  animation: shake-in 0.2s ease both;
 }
 .dirty-tip {
   margin: 0;
@@ -321,12 +314,14 @@ function applyMapping() {
   border: 1px solid var(--as-warn-border);
   border-radius: var(--as-radius-sm);
   padding: 0.4rem 0.6rem;
-  animation: fade-in-soft 0.2s ease both;
 }
 .alert-error {
   padding: 0.45rem 0.65rem;
   font-size: 0.8rem;
   line-height: 1.4;
-  animation: shake-in 0.2s ease both;
+}
+.scale-hint {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

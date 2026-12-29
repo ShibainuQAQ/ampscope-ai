@@ -76,7 +76,7 @@ async function exportReport() {
         <p class="breadcrumb">
           <RouterLink to="/history" class="inline-link">诊断历史</RouterLink>
           <span>/</span>
-          <span>记录 #{{ Number.isInteger(recordId) && recordId > 0 ? recordId : '?' }}</span>
+          <span><span class="numeric">记录 #{{ Number.isInteger(recordId) && recordId > 0 ? recordId : '?' }}</span></span>
         </p>
         <h2 class="panel-title">诊断记录</h2>
       </div>
@@ -123,7 +123,7 @@ async function exportReport() {
     <div v-else-if="notFound" class="state-box not-found-box" role="alert">
       <p class="state-title">记录不存在</p>
       <p class="muted-tip">
-        找不到编号为 #{{ recordId }} 的诊断记录，这条记录可能已被删除。
+        找不到编号为 <span class="numeric">#{{ recordId }}</span> 的诊断记录，这条记录可能已被删除。
       </p>
       <RouterLink class="btn-secondary link-btn" to="/history">返回历史列表</RouterLink>
     </div>
@@ -164,25 +164,29 @@ async function exportReport() {
         </div>
       </div>
 
-      <section class="detail-section" style="--i: 0">
+      <section class="detail-section">
         <h3>列映射</h3>
         <p v-if="!mappingRows" class="muted-tip">该记录未保存列映射信息（可能由旧版本写入）。</p>
         <table v-else class="data-table">
           <tbody>
             <tr v-for="row in mappingRows" :key="row.label">
-              <th>{{ row.label }}</th>
+              <th>
+                <span v-if="row.label.includes('CH1')" class="ch-tag"><i class="ch-swatch ch-swatch--ch1" aria-hidden="true" />{{ row.label }}</span>
+                <span v-else-if="row.label.includes('CH2')" class="ch-tag"><i class="ch-swatch ch-swatch--ch2" aria-hidden="true" />{{ row.label }}</span>
+                <template v-else>{{ row.label }}</template>
+              </th>
               <td>{{ row.value }}</td>
             </tr>
           </tbody>
         </table>
       </section>
 
-      <section class="detail-section" style="--i: 1">
+      <section class="detail-section">
         <h3>实测物理指标</h3>
         <MetricsDetail :metrics="safeMetrics" />
       </section>
 
-      <section class="detail-section" style="--i: 2">
+      <section class="detail-section">
         <h3>AI 故障归因结论</h3>
         <MarkdownBlock
           :source="record.diagnosis"
@@ -192,7 +196,7 @@ async function exportReport() {
 
       <p class="limit-note">
         说明：历史库当前未保存选区范围与波形快照，因此本页与导出报告不含这两项；其余信息均真实取自记录
-        #{{ record.id }}。
+        <span class="numeric">#{{ record.id }}</span>。
       </p>
     </template>
   </section>
@@ -202,7 +206,6 @@ async function exportReport() {
 .detail-shell {
   max-width: 1100px;
   margin: 0 auto;
-  animation: fade-in-soft 0.35s ease both;
 }
 .detail-head {
   display: flex;
@@ -237,14 +240,12 @@ async function exportReport() {
   margin: 0 0 0.75rem;
   padding: 0.5rem 0.7rem;
   font-size: 0.8rem;
-  animation: shake-in 0.4s ease both;
 }
 .state-box .muted-tip { color: var(--as-text-sec); }
 .state-box {
   padding: 1.6rem 0.75rem;
   text-align: center;
   border-radius: var(--as-radius-sm);
-  animation: fade-in-soft 0.4s ease both;
 }
 .state-title {
   margin: 0 0 0.35rem;
@@ -285,14 +286,6 @@ async function exportReport() {
   flex-direction: column;
   gap: 0.2rem;
 }
-.info-grid .info-item {
-  animation: rise-in 0.3s var(--as-ease-out) both;
-}
-.info-grid .info-item:nth-child(1) { animation-delay: 40ms; }
-.info-grid .info-item:nth-child(2) { animation-delay: 80ms; }
-.info-grid .info-item:nth-child(3) { animation-delay: 120ms; }
-.info-grid .info-item:nth-child(4) { animation-delay: 160ms; }
-.info-grid .info-item:nth-child(5) { animation-delay: 200ms; }
 .info-item .label {
   font-size: 0.74rem;
   color: var(--as-muted);
@@ -307,7 +300,7 @@ async function exportReport() {
   color: var(--as-warn-text);
   background: var(--as-warn-bg);
   border: 1px solid var(--as-warn-border);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 0 0.45rem;
   margin-left: 0.3rem;
 }
@@ -315,8 +308,6 @@ async function exportReport() {
   margin-top: 0.9rem;
   padding-top: 0.8rem;
   border-top: 1px solid var(--as-border);
-  animation: rise-in 0.3s var(--as-ease-out) both;
-  animation-delay: calc(0.24s + var(--i, 0) * 80ms);
 }
 .detail-section h3 {
   margin: 0 0 0.55rem;
@@ -337,7 +328,7 @@ async function exportReport() {
 .data-table th {
   width: 220px;
   background: var(--as-input-bg);
-  color: var(--as-muted);
+  color: var(--as-text-sec);
   font-weight: 500;
 }
 .limit-note {
@@ -365,5 +356,9 @@ async function exportReport() {
   border: 1px solid var(--as-border);
   border-radius: 8px;
   background: var(--as-sub-bg);
+}
+.data-table td, .info-item strong, .numeric {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>
