@@ -391,13 +391,8 @@ onBeforeUnmount(() => {
   border-color: var(--as-muted);
 }
 .ai-config span { display: inline-flex; align-items: center; gap: 5px; color: var(--as-muted); font-size: .72rem; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
-.ai-dialog { width: min(590px, calc(100% - 28px)); max-height: calc(100dvh - 32px); color: var(--as-text); padding: 22px; border: 1px solid var(--as-border-strong); border-radius: var(--as-radius); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28); }
-.ai-dialog[open] { animation: dialog-in 0.2s var(--as-ease-out) both; }
-@keyframes dialog-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.ai-dialog::backdrop { background: rgba(18, 15, 12, 0.55); animation: fade-in-soft 0.2s ease both; }
+.ai-dialog { width: min(590px, calc(100% - 28px)); max-height: calc(100dvh - 32px); color: var(--as-text); padding: 22px; border: 1px solid var(--as-border-strong); border-radius: var(--as-radius); background: var(--as-card-bg); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18); }
+.ai-dialog::backdrop { background: rgba(18, 20, 22, 0.5); }
 header, .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .panel-title { margin: 0; }
 .active-model { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--as-border); }
@@ -408,23 +403,30 @@ header, .actions { display: flex; align-items: center; justify-content: space-be
   border-radius: 4px;
   border: 1px solid var(--as-border-strong);
   background: var(--as-input-bg);
-  color: var(--as-accent-soft);
+  color: var(--as-accent);
 }
 fieldset { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .template-strip { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--as-border); border-radius: 8px; background: var(--as-sub-bg); }
 .template-heading { font-size: 0.76rem; color: var(--as-muted); font-weight: 500; }
 .template-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .template-pill { padding: 4px 9px; font-size: 0.76rem; border-radius: 6px; }
-.template-pill.active { border-color: var(--as-accent-soft); color: var(--as-text); }
+.template-pill.active { border-color: var(--as-accent); color: var(--as-text); }
 .profile-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
 .profile-fields label { grid-row: 1; }
 .endpoint-editor { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--as-border); border-radius: 8px; background: var(--as-sub-bg); }
 .endpoint-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.reset-link { background: transparent; border: 0; padding: 0; color: var(--as-accent-soft); font-size: 0.76rem; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-input, select { width: 100%; min-width: 0; padding: 8px; color: var(--as-text); background: var(--as-input-bg); border: 1px solid var(--as-border-strong); border-radius: 8px; transition: border-color .25s ease, box-shadow .25s ease; }
-input:focus, select:focus { border-color: color-mix(in srgb, var(--as-accent-soft) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--as-accent) 13%, transparent); outline: none; }
+.reset-link { background: transparent; border: 0; padding: 0; color: var(--as-accent); font-size: 0.76rem; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+input, select { width: 100%; min-width: 0; padding: 8px; color: var(--as-text); background: var(--as-input-bg); border: 1px solid var(--as-border-strong); border-radius: 8px; transition: border-color .25s ease; }
+input:focus, select:focus {
+  border-color: var(--as-accent);
+  outline: 2px solid var(--as-accent-faint);
+}
 small, .endpoint { color: var(--as-muted); font-size: 0.76rem; }
 .endpoint, fieldset .muted-tip { margin: 0; }
 .actions { justify-content: flex-start; margin-top: 10px; }
 .error { color: var(--as-danger-text); }
+input[type="number"] {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
+}
 </style>

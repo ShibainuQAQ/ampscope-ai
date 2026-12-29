@@ -160,7 +160,6 @@ function triggerSelect() {
   border: 1px solid var(--as-border);
   border-radius: var(--as-radius-sm);
   background: var(--as-input-bg);
-  animation: fade-in-soft 0.24s ease both;
 }
 .file-name {
   margin: 0;
@@ -180,7 +179,6 @@ function triggerSelect() {
   margin: 0.5rem 0 0;
   font-size: 0.72rem;
   color: var(--as-muted);
-  animation: fade-in-soft 0.4s ease both;
 }
 .cloud-tip {
   margin: 0.6rem 0 0;
@@ -215,5 +213,9 @@ function triggerSelect() {
 .preview-table th {
   background: var(--as-sub-bg);
   color: var(--as-text-sec);
+}
+.file-meta, .preview-table td {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

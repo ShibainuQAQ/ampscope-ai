@@ -134,7 +134,7 @@ function retryDiagnosis() {
             </RouterLink>
           </span>
           <span v-else class="muted-inline">未写入历史库</span>
-          <span v-if="store.diagnosisReceivedAt">
+          <span v-if="store.diagnosisReceivedAt" class="received-at">
             生成于 {{ formatDateTime(store.diagnosisReceivedAt) }}
           </span>
         </div>
@@ -190,7 +190,7 @@ function retryDiagnosis() {
   color: var(--as-text-sec);
   background: var(--as-sub-bg);
   border: 1px solid var(--as-border-strong);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 2px 9px;
   margin-bottom: 0.75rem;
   white-space: nowrap;
@@ -228,12 +228,11 @@ function retryDiagnosis() {
   resize: vertical;
   min-height: 60px;
   font-family: inherit;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.18s ease;
 }
 .context-label textarea:focus {
-  border-color: color-mix(in srgb, var(--as-accent) 50%, var(--as-border-strong));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--as-accent) 10%, transparent);
-  outline: none;
+  border-color: var(--as-accent);
+  outline: 2px solid var(--as-accent-faint);
 }
 .availability-tip {
   margin: 0;
@@ -244,13 +243,13 @@ function retryDiagnosis() {
 .availability-tip.model-tip {
   margin-bottom: 12px;
   padding: 8px 12px;
-  background: var(--as-accent-faint);
+  background: var(--as-sub-bg);
   border: 1px solid var(--as-border);
   border-radius: var(--as-radius-sm);
   color: var(--as-text-sec);
 }
 .availability-tip.ready {
-  color: var(--as-accent-soft);
+  color: var(--as-accent);
 }
 .availability-tip .btn-secondary {
   margin-left: 0.5rem;
@@ -285,7 +284,6 @@ function retryDiagnosis() {
   border: 1px solid var(--as-border);
   border-radius: var(--as-radius-sm);
   background: var(--as-sub-bg);
-  animation: fade-in-soft 0.2s ease both;
 }
 .pending-head {
   display: flex;
@@ -298,7 +296,7 @@ function retryDiagnosis() {
   width: 15px;
   height: 15px;
   border: 2px solid color-mix(in srgb, var(--as-muted) 35%, transparent);
-  border-top-color: var(--as-accent-soft);
+  border-top-color: var(--as-accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -327,7 +325,6 @@ function retryDiagnosis() {
   border-radius: 8px;
   background: var(--as-sub-bg);
   border: 1px solid var(--as-border);
-  animation: rise-in 0.24s var(--as-ease-out) both;
 }
 .diagnosis-result :deep(.markdown-body) {
   font-size: 0.9rem;
@@ -377,7 +374,7 @@ function retryDiagnosis() {
   opacity: 0.8;
 }
 .record-link {
-  color: var(--as-accent-soft);
+  color: var(--as-accent);
   text-decoration: none;
   border-bottom: 1px dashed color-mix(in srgb, var(--as-accent-soft) 45%, transparent);
   transition: color 0.2s ease, border-color 0.2s ease;
@@ -391,7 +388,7 @@ function retryDiagnosis() {
   color: var(--as-warn-text);
   border: 1px solid var(--as-warn-border);
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 .context-tag {
   margin: 0;
@@ -426,5 +423,9 @@ function retryDiagnosis() {
   margin: 0.55rem 0 0;
   font-size: 0.78rem;
   color: var(--as-danger-text);
+}
+.availability-tip.ready, .received-at, .context-tag, .record-link {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

@@ -2,7 +2,7 @@
 import * as echarts from 'echarts'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { SelectionRange, WaveformResponse } from '../api/client'
-import type { UiTheme } from '../utils/frost'
+import type { UiTheme } from '../utils/theme'
 import { formatSeconds } from '../utils/units'
 
 const props = withDefaults(
@@ -119,45 +119,28 @@ interface ChartPalette {
   brushBg: string
   brushBorder: string
   tooltipBg: string
+  tooltipBorder: string
+  zoomBorder: string
   tooltipText: string
   zoomFiller: string
   zoomHandle: string
 }
 
-const CHART_PALETTES: Record<'parchment' | 'claude', ChartPalette> = {
-  parchment: {
-    ch1: '#C25634',
-    ch2: '#2F7A6D',
-    bg: '#FCFBF8',
-    grid: '#ECE7DF',
-    axis: '#7B7369',
-    legend: '#59534C',
-    brushBg: 'rgba(194, 86, 52, 0.12)',
-    brushBorder: '#C25634',
-    tooltipBg: '#FFFFFF',
-    tooltipText: '#26221E',
-    zoomFiller: 'rgba(184, 90, 58, 0.14)',
-    zoomHandle: '#B85A3A',
-  },
-  claude: {
-    ch1: '#E0915E',
-    ch2: '#7FB69E',
-    bg: '#181614',
-    grid: '#2B2722',
-    axis: '#92887D',
-    legend: '#B8AFA4',
-    brushBg: 'rgba(224, 145, 94, 0.14)',
-    brushBorder: '#E0915E',
-    tooltipBg: '#262320',
-    tooltipText: '#EFEAE2',
-    zoomFiller: 'rgba(212, 135, 90, 0.16)',
-    zoomHandle: '#D4875A',
-  },
-}
-
-function paletteFor(theme: UiTheme | undefined): ChartPalette {
-  // 旧主题（graphite / ocean）回退到深色「暖炭夜灯」
-  return CHART_PALETTES[theme === 'parchment' ? 'parchment' : 'claude']
+const palette: ChartPalette = {
+  ch1: '#F2C230',
+  ch2: '#35C4D8',
+  bg: '#0C0F10',
+  grid: 'rgba(255, 255, 255, 0.07)',
+  axis: '#8C949C',
+  legend: '#8C949C',
+  brushBg: 'rgba(255, 255, 255, 0.08)',
+  brushBorder: '#E8EAED',
+  tooltipBg: '#1A1D20',
+  tooltipText: '#E8EAED',
+  zoomFiller: 'rgba(255, 255, 255, 0.08)',
+  zoomHandle: '#9AA1A9',
+  tooltipBorder: '#2A2E33',
+  zoomBorder: 'rgba(255, 255, 255, 0.12)',
 }
 
 function renderChart() {
@@ -170,16 +153,14 @@ function renderChart() {
     return
   }
 
-  const palette = paletteFor(props.theme)
   const ch1Color = palette.ch1
   const ch2Color = palette.ch2
   const bgColor = palette.bg
   const gridColor = palette.grid
   const axisLabelColor = palette.axis
-  const legendColor = palette.legend
   const brushColor = palette.brushBg
   const brushBorder = palette.brushBorder
-  const mono = "'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace"
+  const mono = getComputedStyle(document.documentElement).getPropertyValue('--as-mono').trim()
 
   const { time, ch1, ch2 } = props.waveform
   const hasCh2 = Boolean(ch2 && ch2.length === time.length)
@@ -201,6 +182,7 @@ function renderChart() {
   const yAxes: echarts.YAXisComponentOption[] = [
     {
       type: 'value',
+      splitNumber: 8,
       name: 'CH1 (V)',
       nameTextStyle: { color: axisLabelColor, fontFamily: mono, fontSize: 10 },
       axisLine: { show: false },
@@ -242,16 +224,10 @@ function renderChart() {
         trigger: 'axis',
         axisPointer: { type: 'cross' },
         backgroundColor: palette.tooltipBg,
-        borderColor: gridColor,
+        borderColor: palette.tooltipBorder,
         textStyle: { color: palette.tooltipText, fontFamily: mono },
       },
-      legend: {
-        top: 6,
-        data: hasCh2 ? ['CH1 (V)', 'CH2 (V)'] : ['CH1 (V)'],
-        textStyle: { color: legendColor, fontFamily: mono, fontSize: 10 },
-        itemWidth: 14,
-        itemHeight: 2,
-      },
+      legend: { show: false },
       toolbox: { show: false },
       brush: {
         xAxisIndex: 0,
@@ -265,6 +241,7 @@ function renderChart() {
       },
       grid: { left: 60, right: hasCh2 ? 60 : 24, top: 48, bottom: 84 },
       xAxis: {
+        splitNumber: 10,
         type: 'value',
         name: '时间 (s)',
         nameLocation: 'middle',
@@ -285,7 +262,7 @@ function renderChart() {
           bottom: 14,
           height: 22,
           showDataShadow: false,
-          borderColor: gridColor,
+          borderColor: palette.zoomBorder,
           fillerColor: palette.zoomFiller,
           handleStyle: { color: palette.zoomHandle },
           moveHandleStyle: { color: palette.zoomHandle },
@@ -408,6 +385,8 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="osc-status-bar">
+      <span v-if="waveform" class="ch-tag"><i class="ch-swatch ch-swatch--ch1" aria-hidden="true" />CH1 (V)</span>
+      <span v-if="waveform?.ch2 && waveform.ch2.length === waveform.time.length" class="ch-tag"><i class="ch-swatch ch-swatch--ch2" aria-hidden="true" />CH2 (V)</span>
       <span class="status-selection">{{ selectionText }}</span>
       <span v-if="waveform" class="status-points">
         显示 {{ waveform.returned_points }} / {{ waveform.total_points }} 点
@@ -474,7 +453,7 @@ onBeforeUnmount(() => {
   border-radius: var(--as-radius-sm);
 }
 .seg-btn {
-  border: 0;
+  border: 1px solid transparent;
   padding: 0.28rem 0.7rem;
   font-family: var(--as-sans);
   font-size: 12px;
@@ -489,9 +468,10 @@ onBeforeUnmount(() => {
 }
 .seg-btn.active {
   background: var(--as-card-bg);
-  color: var(--as-accent);
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  color: var(--as-text);
+  font-weight: 500;
+  border: 1px solid var(--as-border);
+  box-shadow: none;
 }
 .osc-controls > .btn-secondary {
   padding: 0.3rem 0.7rem;
@@ -510,31 +490,24 @@ onBeforeUnmount(() => {
   color: var(--as-muted);
 }
 .status-selection {
-  color: var(--as-accent-soft);
+  color: var(--as-accent);
 }
 .status-loading {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--as-accent-soft);
+  color: var(--as-accent);
 }
 .selection-error {
   padding: 0.4rem 0.65rem;
   font-size: 0.8rem;
-  animation: shake-in 0.4s ease both;
 }
 .osc-stage {
+  background: var(--as-scope-bg);
+  color: var(--as-scope-axis);
   position: relative;
   width: 100%;
   height: clamp(300px, 56vh, 600px);
-  border: 1px solid var(--as-border);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--as-input-bg);
-  transition: border-color 0.18s ease;
-}
-.osc-stage:hover {
-  border-color: var(--as-border-strong);
 }
 .osc-canvas {
   width: 100%;
@@ -547,8 +520,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--as-muted);
-  background: var(--as-input-bg);
+  color: var(--as-scope-axis);
+  background: var(--as-scope-bg);
   pointer-events: none;
 }
 .osc-empty-overlay .empty-card {
@@ -561,10 +534,10 @@ onBeforeUnmount(() => {
 }
 .empty-mark {
   margin-bottom: 8px;
-  color: color-mix(in srgb, var(--as-muted) 78%, transparent);
+  color: #8C949C;
 }
-.osc-empty-overlay strong { color: var(--as-text-sec); font-size: 15px; font-weight: 500; }
-.osc-empty-overlay p { margin: 0; font-size: 12px; color: var(--as-muted); }
+.osc-empty-overlay strong { color: #D4D8DD; font-size: 15px; font-weight: 500; }
+.osc-empty-overlay p { margin: 0; font-size: 12px; color: #8C949C; }
 .osc-loading-overlay {
   position: absolute;
   inset: 0;
@@ -575,14 +548,17 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 12px;
   border-radius: inherit;
-  background: var(--as-input-bg);
-  color: var(--as-muted);
+  background: var(--as-scope-bg);
+  color: var(--as-scope-axis);
   pointer-events: none;
-  animation: fade-in-soft 0.2s ease both;
 }
 .osc-loading-overlay p {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--as-muted);
+  color: var(--as-scope-axis);
+}
+.osc-status-bar {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

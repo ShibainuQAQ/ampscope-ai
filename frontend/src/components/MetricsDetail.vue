@@ -27,27 +27,27 @@ const distortionChannels = (): Array<{
     <p v-if="!metrics" class="muted-tip">该记录未保存实测物理指标。</p>
     <template v-else>
       <div class="metric-grid">
-        <div class="metric-item" style="--i: 0">
+        <div class="metric-item">
           <span class="label">基频</span>
           <strong><AnimatedNumber :value="metrics.freqFundamental" :digits="2" suffix=" Hz" /></strong>
         </div>
-        <div class="metric-item" style="--i: 1">
+        <div class="metric-item">
           <span class="label">峰峰值 Vpp</span>
           <strong><AnimatedNumber :value="metrics.vpp" :digits="4" suffix=" V" /></strong>
         </div>
-        <div class="metric-item" style="--i: 2">
+        <div class="metric-item">
           <span class="label">有效值 Vrms</span>
           <strong><AnimatedNumber :value="metrics.vrms" :digits="4" suffix=" V" /></strong>
         </div>
-        <div class="metric-item" style="--i: 3">
+        <div class="metric-item">
           <span class="label">THD</span>
           <strong>{{ metrics.thdText }}</strong>
         </div>
-        <div class="metric-item" style="--i: 4">
+        <div class="metric-item">
           <span class="label">通道增益（CH1/CH2）</span>
           <strong><AnimatedNumber :value="metrics.gainDb" :digits="2" suffix=" dB" /></strong>
         </div>
-        <div class="metric-item" style="--i: 5">
+        <div class="metric-item">
           <span class="label">样本数</span>
           <strong><AnimatedNumber :value="metrics.sampleCount" :digits="0" /></strong>
         </div>
@@ -94,7 +94,11 @@ const distortionChannels = (): Array<{
           </thead>
           <tbody>
             <tr v-for="channel in distortionChannels()" :key="channel.name">
-              <td>{{ channel.name }}</td>
+              <td>
+                <span v-if="channel.name === 'CH1'" class="ch-tag"><i class="ch-swatch ch-swatch--ch1" aria-hidden="true" />{{ channel.name }}</span>
+                <span v-else-if="channel.name === 'CH2'" class="ch-tag"><i class="ch-swatch ch-swatch--ch2" aria-hidden="true" />{{ channel.name }}</span>
+                <template v-else>{{ channel.name }}</template>
+              </td>
               <td>{{ formatNumber(channel.evidence?.positivePeakV, 4, 'V') }}</td>
               <td>{{ formatNumber(channel.evidence?.negativePeakV, 4, 'V') }}</td>
               <td>{{ formatNumber(channel.evidence?.halfWaveAsymmetryPercent, 2, '%') }}</td>
@@ -130,8 +134,6 @@ const distortionChannels = (): Array<{
   border-radius: 8px;
   background: var(--as-sub-bg);
   border: 1px solid var(--as-border);
-  animation: rise-in 0.3s var(--as-ease-out) both;
-  animation-delay: calc(var(--i, 0) * 30ms);
   transition: border-color 0.18s ease;
 }
 .metric-item:hover {
@@ -169,13 +171,17 @@ const distortionChannels = (): Array<{
 }
 .data-table th {
   background: var(--as-input-bg);
-  color: var(--as-muted);
+  color: var(--as-text-sec);
   font-weight: 500;
 }
 .data-table tbody tr {
   transition: background-color 0.2s ease;
 }
 .data-table tbody tr:hover {
-  background: color-mix(in srgb, var(--as-accent-soft) 6%, transparent);
+  background: var(--as-sub-bg);
+}
+.data-table td, .metric-item strong {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

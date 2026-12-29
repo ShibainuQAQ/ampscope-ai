@@ -1,11 +1,13 @@
 import { ref } from 'vue'
-import type { FrostMode, UiTheme } from './frost'
+
+export type FrostMode = 'full' | 'frame' | 'off'
+export type UiTheme = 'claude' | 'parchment' | 'graphite' | 'ocean'
 
 const THEME_KEY = 'ampscope_ui_theme_v3'
 const FROST_KEY = 'ampscope_frost_mode_v3'
 const MASCOTS_KEY = 'ampscope_mascots_v3'
 
-/** 「暖白纸面」浅色主题为默认主题。 */
+/** 默认浅色，可切换为深色。 */
 const DEFAULT_THEME: UiTheme = 'parchment'
 const THEME_CYCLE: UiTheme[] = ['parchment', 'claude']
 const FROST_CYCLE: FrostMode[] = ['full', 'frame', 'off']

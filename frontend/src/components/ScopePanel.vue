@@ -162,7 +162,7 @@ function saveEvent(){
 .scope-title strong{font-size:0.92rem;font-weight:600}
 .scope-sub{display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--as-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status-dot{width:7px;height:7px;border-radius:50%;background:var(--as-muted);flex:none}
-.status-dot.live{background:var(--as-accent);box-shadow:0 0 0 3px var(--as-accent-faint)}
+.status-dot.live{background:#2E9E5B}
 .scope-toggle{padding:0.3rem 0.7rem;font-size:12px}
 .scope-body{margin-top:0.6rem;display:flex;flex-direction:column;gap:0.55rem}
 .scope-note{margin:0;font-size:0.78rem;color:var(--as-muted)}
@@ -183,6 +183,10 @@ svg{display:block;width:100%;background:var(--as-scope-bg);border:1px solid var(
 .limits-grid{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:0.5rem}
 .limits-grid label{display:inline-flex;align-items:center;gap:6px;font-size:0.76rem;color:var(--as-muted)}
 .limits-grid input{width:80px;font-size:0.78rem;padding:0.25rem 0.45rem}
-.alert-pill{align-self:flex-start;border:1px solid var(--as-danger-border);background:var(--as-danger-bg);color:var(--as-danger-text);border-radius:999px;padding:0.3rem 0.8rem;font-size:0.76rem;cursor:pointer;transition:background-color 0.15s ease}
+.alert-pill{align-self:flex-start;border:1px solid var(--as-danger-border);background:var(--as-danger-bg);color:var(--as-danger-text);border-radius:var(--as-radius-sm);padding:0.3rem 0.8rem;font-size:0.76rem;cursor:pointer;transition:background-color 0.15s ease}
 .alert-pill:hover{background:var(--as-accent-faint)}
+.frame-meta {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
+}
 </style>

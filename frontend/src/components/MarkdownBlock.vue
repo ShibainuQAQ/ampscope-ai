@@ -32,7 +32,6 @@ const html = computed(() => {
   line-height: 1.65;
   color: var(--as-text-sec);
   word-break: break-word;
-  animation: fade-in-soft 0.2s ease both;
 }
 .markdown-body :deep(h1),
 .markdown-body :deep(h2),
@@ -73,17 +72,18 @@ const html = computed(() => {
   color: var(--as-muted);
 }
 .markdown-body :deep(pre) {
+  color: var(--as-text);
   margin: 0.6rem 0;
   padding: 0.65rem 0.75rem;
-  background: var(--as-input-bg);
+  background: var(--as-sub-bg);
   border: 1px solid var(--as-border);
   border-radius: 6px;
   overflow-x: auto;
 }
 .markdown-body :deep(code) {
-  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  color: var(--as-text);
   font-size: 0.82rem;
-  background: var(--as-input-bg);
+  background: var(--as-sub-bg);
   border: 1px solid var(--as-border);
   border-radius: 4px;
   padding: 0.05rem 0.3rem;
@@ -112,14 +112,8 @@ const html = computed(() => {
   font-weight: 600;
 }
 .markdown-body :deep(a) {
-  color: var(--as-accent-soft);
-  text-decoration: none;
-  border-bottom: 1px dashed color-mix(in srgb, var(--as-accent-soft) 45%, transparent);
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-.markdown-body :deep(a:hover) {
-  color: var(--as-text);
-  border-bottom-color: var(--as-text);
+  color: var(--as-accent);
+  text-decoration: underline;
 }
 .markdown-body :deep(hr) {
   border: none;
@@ -131,15 +125,13 @@ const html = computed(() => {
   color: var(--as-muted);
 }
 .markdown-body :deep(tbody tr) {
-  animation: fade-in-soft 0.2s ease both;
   transition: background-color 0.2s ease;
 }
-.markdown-body :deep(tbody tr:nth-child(2)) { animation-delay: 0.05s; }
-.markdown-body :deep(tbody tr:nth-child(3)) { animation-delay: 0.1s; }
-.markdown-body :deep(tbody tr:nth-child(4)) { animation-delay: 0.15s; }
-.markdown-body :deep(tbody tr:nth-child(5)) { animation-delay: 0.2s; }
-.markdown-body :deep(tbody tr:nth-child(6)) { animation-delay: 0.25s; }
 .markdown-body :deep(tbody tr:hover) {
-  background: color-mix(in srgb, var(--as-accent-soft) 6%, transparent);
+  background: var(--as-sub-bg);
+}
+.markdown-body :deep(td), .markdown-body :deep(pre), .markdown-body :deep(code) {
+  font-family: var(--as-mono);
+  font-variant-numeric: tabular-nums;
 }
 </style>

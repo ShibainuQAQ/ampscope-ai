@@ -57,8 +57,7 @@ async function loadSample(event: Event) {
     <header class="top-nav">
       <RouterLink to="/" class="brand">
         <img class="brand-logo" src="/ampscope-logo.png" alt="" width="28" height="28" />
-        <span class="brand-name">AmpScope</span>
-        <span class="brand-tag">AI</span>
+        <span class="brand-name">AmpScope AI</span>
       </RouterLink>
       <nav class="nav-links" aria-label="工作区">
         <RouterLink to="/" class="nav-link" exact-active-class="router-link-active">工作台</RouterLink>
@@ -133,8 +132,6 @@ async function loadSample(event: Event) {
   height: 56px;
   padding: 0 clamp(12px, 2vw, 28px);
   background: var(--as-nav-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--as-border);
 }
 .brand {
@@ -152,17 +149,10 @@ async function loadSample(event: Event) {
   display: block;
 }
 .brand-name {
-  font-family: var(--as-serif);
-  font-size: 17px;
+  font-family: var(--as-sans);
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: -0.01em;
   color: var(--as-text);
-}
-.brand-tag {
-  font: 500 9px var(--as-mono);
-  letter-spacing: 0.14em;
-  color: var(--as-muted);
-  transform: translateY(-4px);
 }
 .nav-links,
 .tools {
@@ -180,7 +170,7 @@ async function loadSample(event: Event) {
   color: var(--as-muted);
   text-decoration: none;
   font-size: 13px;
-  border-radius: 7px;
+  border-radius: var(--as-radius-sm);
   transition: color 0.18s ease, background-color 0.18s ease;
 }
 .nav-link:hover {
@@ -188,7 +178,7 @@ async function loadSample(event: Event) {
 }
 .nav-link.router-link-active {
   color: var(--as-text);
-  background: var(--as-accent-faint);
+  font-weight: 500;
 }
 .nav-link.router-link-active::after {
   content: '';
@@ -197,8 +187,8 @@ async function loadSample(event: Event) {
   left: 10px;
   right: 10px;
   height: 2px;
-  border-radius: 2px;
-  background: var(--as-accent);
+  border-radius: 0;
+  background: var(--as-text);
 }
 .open-btn {
   padding: 0.44rem 0.9rem;
